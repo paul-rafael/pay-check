@@ -164,4 +164,4 @@ Quellen: [ÖGK – Veränderliche Werte 2026](https://www.oegk.at/cdscontent/?co
 
 ---
 
-<p align="center"><sub>Entwickelt von <b>Paul-Rafael Hasan-Man</b></sub></p>
+<p align="center"><sub>Entwickelt von <b>Paul-Rafael Hasan-Man</b> · <a href="https://paul-rafael.com">paul-rafael.com</a></sub></p>
