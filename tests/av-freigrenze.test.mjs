@@ -70,24 +70,21 @@ test('AV 2027 im Lohnzettel: Beginn nach dem 31.12.2026 (avNeu) rechnet 1 / 2 / 
   assert.deepEqual(sv(2026, 2500, 2300, true), sv(2026, 2500, 2300, false))
 })
 
-test('Freigrenze §67: 2025 2.570 €, 2026 2.615 €, 2027 2.675 € – genau darauf steuerfrei, 1 Cent darüber 6 %', () => {
+test('Freigrenze §67: maßgeblich ist das Jahressechstel – genau darauf steuerfrei, darüber 6 %', () => {
   for (const [jahr, grenze] of [[2025, 2570], [2026, 2615], [2027, 2675]]) {
     assert.equal(a.run(`werteFuer(${jahr}).w.szFreigrenze`), grenze)
-    // Bemessungsgrundlage = Sonderzahlung − 17,07 % SV; passende Bruttobeträge cent-genau suchen
-    const nach = (ziel) => { for (let c = Math.round(ziel * 120); c < ziel * 122; c++) { const b = c / 100; if (Math.round(b * 100 - Math.round(b * 17.07)) === Math.round(ziel * 100)) return b } }
-    const auf = a.rechne({ jahr, monat: 6, grundgehalt: 3600, urlaubsgeld: nach(grenze) }).lz
-    const ueber = a.rechne({ jahr, monat: 6, grundgehalt: 3600, urlaubsgeld: nach(grenze + 0.01) }).lz
-    assert.equal(Math.round((auf.szBrutto - auf.szSV) * 100), grenze * 100)
-    assert.equal(auf.szLS6, 0)
-    assert.equal(Math.round((ueber.szBrutto - ueber.szSV) * 100), grenze * 100 + 1)
-    assert.equal(ueber.szLS6, Math.round((grenze + 0.01 - 620) * 6) / 100)
+    const l = (grundgehalt, urlaubsgeld) => a.rechne({ jahr, monat: 6, grundgehalt, urlaubsgeld }).lz
+    assert.equal(l(grenze / 2, 1200).szLS6, 0)
+    const u = l(grenze / 2 + 0.01, 1200)
+    assert.equal(u.szLS6, Math.round((1200 - u.szSV - 620) * 6) / 100)
+    assert.ok(l(2800, 2800).szLS6 > 0, 'übliches Gehalt: Urlaubsgeld bleibt steuerpflichtig')
   }
 })
 
-test('Freigrenze §67: gespeicherter Monat behält seine Fassung und zeigt „veraltet“, höhere Sonderzahlung nicht', () => {
+test('Freigrenze §67: gespeicherter Monat behält seine Fassung und zeigt „veraltet“, wenn sich die Steuer ändert', () => {
   const b = ladeApp()
-  b.run('WERTE[2026].szFreigrenze=2100') // Rechnung wie in 3.10.0
-  for (const [m, u] of [[6, 2800], [7, 3600]]) b.run(`ladeMonat(${m},2026);state.grundgehalt=3600;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=${u};render();flushAutosave();speichereMonat()`)
+  b.run('WERTE[2026].szFreigrenze=2100') // alter Wert
+  for (const [m, g] of [[6, 1300], [7, 3600]]) b.run(`ladeMonat(${m},2026);state.grundgehalt=${g};state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=${g};render();flushAutosave();speichereMonat()`)
   const alt = b.run(`JSON.stringify(readMonate()['2026-06'].saved)`)
   b.run('WERTE[2026].szFreigrenze=2615')
   assert.equal(b.run(`recVeraltet(readMonate()['2026-06'])`), true)
