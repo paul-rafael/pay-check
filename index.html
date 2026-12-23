@@ -872,6 +872,10 @@
 "{} Warnung ansehen": "View {} warning",
 "{} Warnungen": "{} warnings",
 "{} Warnungen ansehen": "View {} warnings",
+"{} Hinweis": "{} note",
+"{} Hinweise": "{} notes",
+"{} Annahme": "{} assumption",
+"{} Annahmen": "{} assumptions",
 "{} Zeilen": "{} lines",
 "{} h": "{} h",
 "{} h, bis {} €": "{} h, up to {} €",
@@ -942,6 +946,13 @@
 "– der Monat, in dem du gearbeitet hast. Zuschläge und Taggeld daraus stehen meist am": "– the month in which you worked. Its premiums and daily allowance usually appear on the",
 "→ Lohnzettel": "→ payslip",
 "→ Lohnzettel {} {}": "→ payslip {} {}",
+"Für {} sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.": "For {} the maximum contribution base and the unemployment insurance thresholds are provisional (ÖGK figures, not yet officially published). Once the revaluation factor is published, the result may change.",
+"Für {} hängt die Staffel der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit der bisherigen Staffel.": "For {} the reduced unemployment insurance rates for low pay depend on when the employment began. The calculation uses the previous scale.",
+"Ab {} ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.": "From {} the home office allowance is no longer free of tax and social insurance; it counts fully as regular pay.",
+"Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
+"bis {} € / Tag": "up to {} € / day",
+"entfällt": "no longer applies",
+"* Vorläufig: noch nicht amtlich kundgemacht (Angaben der ÖGK). Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze {} stammen aus der Inflationsanpassungsverordnung {} (BGBl. II {}/{}). Die Überstunden-Grenze {} € / {} Stunden gilt, solange kein Gesetz sie wieder anhebt.": "* Provisional: not yet officially published (ÖGK figures). Tax brackets, commuter tax credit and the special payment exemption limit {} come from the Inflation Adjustment Regulation {} (BGBl. II {}/{}). The overtime limit {} € / {} hours applies unless a law raises it again.",
 "Urlaub": "Leave",
 "Urlaub {}": "Leave {}",
 "Urlaubsentgelt (Durchschnitt)": "Holiday pay (average)",
@@ -2454,6 +2465,27 @@ const WERTE={
     frei68_2:170, frei68_2Std:15,                            // §68/2: erste 15 h, je h max. 50 % Grundlohn
     szFreibetrag:620, szFreigrenze:2100, szSatz:0.06,
     hoMaxTag:3
+  },
+  // 2027 (Stand 31.10.2026, übernommen aus pay-check-app kern/werte.js, Quellen in deren docs/rechenkern.md).
+  // Amtlich belegt: Tarifstufen, Verkehrsabsetzbetrag 508 € und §67-Freigrenze 2.675 € (Inflationsanpassungsverordnung 2027, BGBl. II 260/2026, §3);
+  // §68/2 wieder 120 € / 10 Überstunden (2026 nur befristet, §124b Z 440 lit c EStG); Steuersätze, §67-Freibetrag 620 € und Werbungskostenpauschale 132 € unverändert.
+  // Telearbeitspauschale ab Lohnzahlungszeiträumen nach dem 31.12.2026 nicht mehr steuer- und beitragsfrei (BGBl. I 62/2026) → hoMaxTag 0.
+  // VORLÄUFIG (Aufwertungszahl 2027 bis 23.12.2026 nicht nachprüfbar kundgemacht, ÖGK „vorbehaltlich der offiziellen Kundmachung“):
+  // Höchstbeitragsgrundlage 7.410 € / Sonderzahlungen 14.820 € (§108 Abs 3 ASVG: 231 € × 1,046 + 5 €, auf Euro gerundet, × 30) und AV-Grenzen 2.327 / 2.539 / 2.751 €.
+  // AV-Staffel: ab 2027 abhängig vom Beginn des Dienstverhältnisses (AMPFG §11 Abs 6 idF BGBl. I 62/2026); abgebildet ist die bisherige Staffel.
+  2027:{
+    hbglMonat:7410, hbglSZJahr:14820,
+    svKV:0.0387, svPV:0.1025, svAV:0.0295, svAK:0.005, svWBF:0.005,
+    lehrKV:0.0167, lehrAV:0.0115,
+    avStufen:[2327,2539,2751],
+    tarif:[[13846,0],[22491,0.2],[37285,0.3],[71960,0.4],[107236,0.48],[1000000,0.5],[Infinity,0.55]],
+    vab:508, wkPausch:132,
+    frei68_1:400,
+    frei68_2:120, frei68_2Std:10,
+    szFreibetrag:620, szFreigrenze:2675, szSatz:0.06,
+    hoMaxTag:0,
+    vorlaeufig:['hbglMonat','hbglSZJahr','avStufen'],         // nicht amtlich kundgemacht: im Lohnrechner als Annahme sichtbar
+    avStaffelAnnahme:true
   }
 }
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
@@ -2818,6 +2850,9 @@ function pruefeMonat(d,res){
   const warn=t=>out.push({typ:'warnung',text:t}),info=t=>out.push({typ:'hinweis',text:t}),ann=t=>out.push({typ:'annahme',text:t})
   const tl=t=>WT_LABEL[t.wochentag]+' '+t.datum.getDate()+'.'+(t.datum.getMonth()+1)+'.'
   if(!werte.exakt)warn('Für '+d.jahr+' sind keine Steuer- und SV-Werte hinterlegt – gerechnet wird mit den Werten '+werte.jahr+'.')
+  if(werte.w.vorlaeufig)ann('Für '+werte.jahr+' sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.')
+  if(werte.w.avStaffelAnnahme&&lz.svBasisRoh<=werte.w.avStufen[2])ann('Für '+werte.jahr+' hängt die Staffel der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit der bisherigen Staffel.')
+  if(lz.hoTage>0&&!werte.w.hoMaxTag)info('Ab '+werte.jahr+' ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.')
   if(!(d.grundgehalt>0))warn('Kein Grundgehalt eingetragen.')
   tage.forEach(t=>{
     if(t.gesamtStunden>24)warn(tl(t)+': '+fmtH(t.gesamtStunden)+' h an einem Tag sind nicht möglich.')
@@ -3451,7 +3486,8 @@ function renderKpis(){
 function renderHinweise(){
   const h=state._hinweise,card=$('hinweise-card'),w=h.filter(x=>x.typ==='warnung').length,i=h.filter(x=>x.typ==='hinweis').length
   card.hidden=false
-  $('hinweise-meta').innerHTML=[w?'<b class="warn-count">'+w+(w===1?' Warnung':' Warnungen')+'</b>':'',i?i+(i===1?' Hinweis':' Hinweise'):'',(h.length-w-i)+' Annahmen'].filter(Boolean).join(' · ')
+  const an=h.length-w-i
+  $('hinweise-meta').innerHTML=[w?'<b class="warn-count">'+w+(w===1?' Warnung':' Warnungen')+'</b>':'',i?'<span>'+i+(i===1?' Hinweis':' Hinweise')+'</span>':'','<span>'+an+(an===1?' Annahme':' Annahmen')+'</span>'].filter(Boolean).join(' · ')
   const tag={warnung:'Prüfen',hinweis:'Hinweis',annahme:'Annahme'}
   $('hinweise').innerHTML=h.map(x=>`<div class="note ${x.typ}"><span class="note-tag">${tag[x.typ]}</span><span>${esc(x.text)}</span></div>`).join('')
 }
@@ -4206,10 +4242,12 @@ function modellEntfernen(i){
   persistSettings();renderModelleListe();renderPresets();fillModellSelect($('s-modell').value)
 }
 function renderWerteTabelle(){
-  const j=Object.keys(WERTE),z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
+  const j=Object.keys(WERTE),vl=(k,f)=>(WERTE[k].vorlaeufig||[]).includes(f)?' *':''
+  const z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)+vl(k,'hbglMonat')],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
     ['Steuerfrei bis (Jahr)',k=>fmtE(WERTE[k].tarif[0][0])],['Verkehrsabsetzbetrag',k=>fmtE(WERTE[k].vab)],['§68/1 Sonn-/Feiertag',k=>'bis '+fmtE(WERTE[k].frei68_1)],
-    ['§68/2 Überstundenzuschläge',k=>WERTE[k].frei68_2Std+' h, bis '+fmtE(WERTE[k].frei68_2)],['Sonderzahlung: Freibetrag / Satz',k=>fmtE(WERTE[k].szFreibetrag)+' / '+Math.round(WERTE[k].szSatz*100)+' %']]
+    ['§68/2 Überstundenzuschläge',k=>WERTE[k].frei68_2Std+' h, bis '+fmtE(WERTE[k].frei68_2)],['Sonderzahlung: Freibetrag / Satz',k=>fmtE(WERTE[k].szFreibetrag)+' / '+Math.round(WERTE[k].szSatz*100)+' %'],['Homeoffice-Pauschale steuerfrei',k=>WERTE[k].hoMaxTag?'bis '+fmtE(WERTE[k].hoMaxTag)+' / Tag':'entfällt']]
   $('werte-table').innerHTML=`<table><thead><tr><th>Wert</th>${j.map(k=>`<th class="r">${k}</th>`).join('')}</tr></thead><tbody>${z.map(([l,f])=>`<tr><td>${l}</td>${j.map(k=>`<td class="r">${f(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`+
+    (j.some(k=>WERTE[k].vorlaeufig)?`<p class="hint">* Vorläufig: noch nicht amtlich kundgemacht (Angaben der ÖGK). Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026). Die Überstunden-Grenze 120 € / 10 Stunden gilt, solange kein Gesetz sie wieder anhebt.</p>`:'')+
     `<p class="hint">Für andere Jahre wird das nächstgelegene hinterlegte Jahr verwendet und im Lohnrechner als Warnung angezeigt.</p>`
 }
 function resetSettings(){if(confirm('Formular auf die Standardwerte zurücksetzen? Gespeichert wird erst mit „Speichern“.'))fillSettingsForm({...DEFAULT_SETTINGS,eigeneModelle:settings.eigeneModelle})}

@@ -23,7 +23,7 @@ test('Steuerjahr: 2025 rechnet mit eigenen Werten, unbekannte Jahre mit Ersatz u
   assert.equal(a.werte.jahr, 2025)
   assert.ok(a.lz.ls > b.lz.ls, 'Tarifstufen 2025 sind niedriger → mehr Lohnsteuer')
   const c = app.rechne({ grundgehalt: 3000, jahr: 2030 })
-  assert.equal(c.werte.jahr, 2026)
+  assert.equal(c.werte.jahr, 2027, 'nächstgelegenes früheres Jahr')
   assert.equal(c.werte.exakt, false)
   const warn = app.run(`pruefeMonat({jahr:2030,grundgehalt:3000},rechneMonat({monat:1,jahr:2030,grundgehalt:3000,dayMap:{}})).map(h=>h.text).join('|')`)
   assert.match(warn, /Für 2030 sind keine Steuer- und SV-Werte hinterlegt/)
