@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [3.10.0] – 2026-12-23
 
 ### Neu
 - Steuer- und SV-Werte 2027: Tarifstufen, Verkehrsabsetzbetrag 508 € und Freigrenze für Sonderzahlungen 2.675 € laut Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026); Überstundenzuschläge nach §68 Abs 2 wieder bis 10 h / 120 € (die Anhebung auf 15 h / 170 € galt nur 2026); Homeoffice-Pauschale ab 2027 nicht mehr steuer- und SV-frei. Ab Jänner 2027 rechnet Pay-Check damit statt mit den Werten 2026.
