@@ -14,7 +14,7 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 - „veraltet“ erkennt auch eine geänderte Zahl der Urlaubstage.
 
 ### Geändert
-- Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie geändert werden.
+- Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie geändert werden. Danach bietet der Folgemonat den neuen Endstand der Zeitkonten zum Übernehmen an.
 - Die Sätze der Arbeitslosenversicherung 2027 sind im Lohnrechner als noch nicht amtlich bestätigt gekennzeichnet.
 
 ## [3.10.0] – 2026-12-23

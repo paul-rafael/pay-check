@@ -2449,6 +2449,11 @@ function fmtE(n){return fmt(n)+' €'}
 function nazForDate(date){const dow=date.getDay();return (isFT(date)&&dow!==0&&dow!==6)?0:NAZ[dow]}
 
 // ── Steuer- und SV-Werte je Gültigkeitsjahr (ÖGK, BMF, WKO) ──────────────────
+// Belegstand AV-Staffel 2027 und §67-Freigrenze 2025/2026 (24.12.2026) – vor einer Änderung am Volltext im RIS gegenlesen:
+//   Im Volltext gelesen: nichts davon.
+//   Suchauszug mit Verweis auf die RIS-Seite: AV 0,5 / 1,5 % (Bestand), 1 / 2 % (Beginn ab 2027), Lehrlinge höchstens 1,15 %;
+//     Freigrenze 2.570 € und 2.615 € samt Maßstab Jahressechstel (die Beträge auch in LStR 2002 Rz 1055a und bei der WKO).
+//   Nur Zweitquellen (ÖGK, Dachverband, AK OÖ, LexisNexis): AV 2,5 % (Bestand, 3. Stufe), 2,95 % über 2.539 € (Beginn ab 2027), Grenzen 2.327 / 2.539 / 2.751 €.
 const WERTE={
   2025:{
     hbglMonat:6450, hbglSZJahr:12900,                       // Höchstbeitragsgrundlage lfd / Sonderzahlungen
@@ -2459,7 +2464,7 @@ const WERTE={
     vab:487, wkPausch:132,                                   // Verkehrsabsetzbetrag, Werbungskostenpauschale (jährlich)
     frei68_1:400,                                            // §68/1: Sonn-/Feiertagszuschläge + Feiertagsarbeitsentgelt
     frei68_2:200, frei68_2Std:18,                            // §68/2: Überstundenzuschläge (2024/2025 erhöht)
-    szFreibetrag:620, szFreigrenze:2570, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (RIS, EStG §67 Abs 1 Anm. 1; LStR 2002 Rz 1055a)
+    szFreibetrag:620, szFreigrenze:2570, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   2026:{
@@ -2471,7 +2476,7 @@ const WERTE={
     vab:496, wkPausch:132,
     frei68_1:400,
     frei68_2:170, frei68_2Std:15,                            // §68/2: erste 15 h, je h max. 50 % Grundlohn
-    szFreibetrag:620, szFreigrenze:2615, szSatz:0.06,        // Freigrenze 2026: 2.615 € (RIS, EStG §67 Abs 1, Fassung vom 13.02.2026; LStR 2002 Rz 1055a)
+    szFreibetrag:620, szFreigrenze:2615, szSatz:0.06,        // Freigrenze 2026: 2.615 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   // 2027 (Stand 31.10.2026, übernommen aus pay-check-app kern/werte.js, Quellen in deren docs/rechenkern.md).
