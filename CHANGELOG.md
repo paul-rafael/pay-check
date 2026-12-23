@@ -10,6 +10,12 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 ### Behoben
 - Arbeitslosenversicherung 2027 bei niedrigem Entgelt: Für Dienstverhältnisse, die am 31.12.2026 bestanden haben, gelten 0,5 / 1,5 / 2,5 % (statt 0 / 1 / 2 %), für Lehrlinge 0,5 % und darüber 1,15 % (AMPFG § 11 Abs 6 idF BGBl. I 62/2026). Das gilt getrennt für laufenden Bezug und Sonderzahlung. Begann das Dienstverhältnis später, sind die Sätze höher (neue Einstellung); der Lohnrechner zeigt als Annahme, womit er rechnet. Gespeicherte Monate 2027 mit niedrigem Entgelt oder niedriger Sonderzahlung behalten ihre Fassung und zeigen „veraltet“.
 - Freigrenze für Sonderzahlungen (§ 67 Abs 1 EStG): 2.570 € für 2025 und 2.615 € für 2026 statt 2.100 €. Verglichen wird jetzt in allen Jahren das Jahressechstel (genähert 2 × Grundgehalt) statt der einzelnen Sonderzahlung nach SV. Damit bleiben Sonderzahlungen nur bei niedrigem Grundgehalt ganz steuerfrei; kleinere Sonderzahlungen bei höherem Gehalt werden über dem Freibetrag von 620 € mit 6 % besteuert. Betroffene gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“.
+- Zeitausgleich, Ruhezeit oder Urlaub mit 0 h an einem Arbeitstag: Der Lohnrechner warnt jetzt und nennt die Normalarbeitszeit. Bisher stand dort fälschlich „Tag ohne Normalarbeitszeit“, bei Urlaub gar nichts. Betroffen sind vor allem Karfreitage, die vor 3.10.0 eingetragen wurden.
+- „veraltet“ erkennt auch eine geänderte Zahl der Urlaubstage.
+
+### Geändert
+- Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie geändert werden.
+- Die Sätze der Arbeitslosenversicherung 2027 sind im Lohnrechner als noch nicht amtlich bestätigt gekennzeichnet.
 
 ## [3.10.0] – 2026-12-23
 

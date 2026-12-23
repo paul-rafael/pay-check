@@ -949,8 +949,11 @@
 "Für {} sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.": "For {} the maximum contribution base and the unemployment insurance thresholds are provisional (ÖGK figures, not yet officially published). Once the revaluation factor is published, the result may change.",
 "Dienstverhältnis begann nach dem {}": "Employment began after {}",
 "Wirkt nur ab {} bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher.": "Only affects low pay from {}: the unemployment insurance rate is then higher.",
-"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, tick the box in Settings – the deduction is then higher.",
-"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher. Die Sätze sind noch nicht amtlich bestätigt.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, tick the box in Settings – the deduction is then higher. The rates have not been officially confirmed yet.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}. Die Sätze sind noch nicht amtlich bestätigt.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}. The rates have not been officially confirmed yet.",
+"{}: Zeitausgleich mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: time off in lieu with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
+"{}: Ruhezeit mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: rest time with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
+"{}: Urlaub mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: leave with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
 "Ab {} ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.": "From {} the home office allowance is no longer free of tax and social insurance; it counts fully as regular pay.",
 "Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
 "bis {} € / Tag": "up to {} € / day",
@@ -2849,7 +2852,7 @@ function zusammenfassung(res){
     ruheStart:ruhe.ruheStart,ruheNeu:ruhe.ruheNeu,ruheVerbrauch:ruhe.ruheVerbrauch,ruheEnde:ruhe.ruheEnde,
     werteJahr:werte.jahr,lohnarten:lohnartZeilen(lz)}
 }
-const ERG_VERGLEICH=['brutto','netto','sv','lst','taggeld','zaEnde','ruheEnde']
+const ERG_VERGLEICH=['brutto','netto','sv','lst','taggeld','zaEnde','ruheEnde','urlaubTage']
 function ergGleich(a,b){return ERG_VERGLEICH.every(k=>Math.abs((a[k]||0)-(b[k]||0))<0.005)}
 
 // Plausibilitätsprüfung: Warnungen, fehlende Angaben, getroffene Annahmen
@@ -2859,14 +2862,16 @@ function pruefeMonat(d,res){
   const tl=t=>WT_LABEL[t.wochentag]+' '+t.datum.getDate()+'.'+(t.datum.getMonth()+1)+'.'
   if(!werte.exakt)warn('Für '+d.jahr+' sind keine Steuer- und SV-Werte hinterlegt – gerechnet wird mit den Werten '+werte.jahr+'.')
   if(werte.w.vorlaeufig)ann('Für '+werte.jahr+' sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.')
-  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. '+(res.avNeu?'Gerechnet wird mit Beginn nach dem 31.12.2026.':'Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.'))
+  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. '+(res.avNeu?'Gerechnet wird mit Beginn nach dem 31.12.2026.':'Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.')+' Die Sätze sind noch nicht amtlich bestätigt.')
   if(lz.hoTage>0&&!werte.w.hoMaxTag)info('Ab '+werte.jahr+' ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.')
   if(!(d.grundgehalt>0))warn('Kein Grundgehalt eingetragen.')
   tage.forEach(t=>{
     if(t.gesamtStunden>24)warn(tl(t)+': '+fmtH(t.gesamtStunden)+' h an einem Tag sind nicht möglich.')
     else if(t.gesamtStunden>12)warn(tl(t)+': '+fmtH(t.gesamtStunden)+' h – über der Tageshöchstarbeitszeit von 12 h (AZG). Bitte prüfen.')
     if(t.isUrlaub&&t.nazTag===0)info(tl(t)+': Urlaub an einem Wochenend- oder Feiertag zählt nicht als Urlaubstag.')
-    if((t.isZA||t.isRuhe)&&t.abwStunden===0)info(tl(t)+': '+(t.isZA?'Zeitausgleich':'Ruhezeit')+' an einem Tag ohne Normalarbeitszeit bucht 0 h.')
+    const abwArt=t.isZA?'Zeitausgleich':t.isRuhe?'Ruhezeit':t.isUrlaub?'Urlaub':''
+    if(abwArt&&t.nazTag>0&&!(t.abwStunden>0||t.urlaubStunden>0))warn(tl(t)+': '+abwArt+' mit 0 h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist '+fmtH(t.nazTag)+' h.')
+    if((t.isZA||t.isRuhe)&&t.abwStunden===0&&t.nazTag===0)info(tl(t)+': '+(t.isZA?'Zeitausgleich':'Ruhezeit')+' an einem Tag ohne Normalarbeitszeit bucht 0 h.')
     if((t.isZA||t.isRuhe)&&t.abwStunden>0&&t.nazTag===0)warn(tl(t)+': '+(t.isZA?'Zeitausgleich':'Ruhezeit')+' an einem Wochenend- oder Feiertag – ist das gewollt?')
   })
   const wochen={};tage.forEach(t=>{wochen[t.kw]=(wochen[t.kw]||0)+t.gesamtStunden})
@@ -3138,6 +3143,35 @@ function recBadges(rec,opt={}){
   if(recGeaendert(rec))h+='<span class="badge b-geaendert" title="Eingaben weichen von der gespeicherten Fassung ab">geändert</span>'
   if(recVeraltet(rec))h+='<span class="badge b-veraltet" title="Neuberechnung ergibt andere Werte – bewusst aktualisieren">veraltet</span>'
   return h
+}
+
+// Karfreitage aus der Zeit vor 3.10.0: Damals galt der Tag als Feiertag, Zeitausgleich, Ruhezeit und Urlaub wurden mit 0 h eingetragen.
+// Gelistet wird der aktuelle Eingabestand; geändert wird nur auf ausdrückliche Bestätigung (karfreitageKorrigieren).
+function istKarfreitag(date){const k=easterSunday(date.getFullYear());k.setDate(k.getDate()-2);return dateKey(k)===dateKey(date)}
+function karfreitageOhneStunden(){
+  flushAutosave()
+  const recs=readMonate(),out=[]
+  Object.keys(recs).sort().forEach(key=>{
+    const d=recDatenRoh(recs[key]);if(!d)return
+    Object.keys(d.dayMap||{}).sort().forEach(tag=>{
+      const x=d.dayMap[tag],date=keyToDate(tag)
+      if(x&&istAbwModus(x.mode)&&!(x.stunden>0)&&istKarfreitag(date)&&nazForDate(date)>0)out.push({key,tag,mode:x.mode,stunden:nazForDate(date),gespeichert:!!recs[key].saved})
+    })
+  })
+  return out
+}
+// Setzt die genannten Tage auf die Normalarbeitszeit – nur im Eingabestand. Eine festgehaltene Fassung bleibt unverändert,
+// der Monat zeigt danach „geändert“ und wird erst durch bewusstes Speichern aktualisiert (alte Werte im Verlauf).
+function karfreitageKorrigieren(tage){
+  const liste=karfreitageOhneStunden().filter(x=>tage.includes(x.tag)),recs=readMonate();if(!liste.length)return 0
+  liste.forEach(({key,tag,stunden})=>{
+    const rec=recs[key],data=clone(rec.draft?rec.draft.data:rec.saved.data)
+    data.dayMap[tag].stunden=stunden
+    rec.draft={data,at:Date.now()}
+  })
+  if(!writeMonate(recs))return 0
+  if(liste.some(x=>x.key===curKey()))ladeMonat(state.monat,state.jahr)
+  return liste.length
 }
 
 let autosaveT=null
