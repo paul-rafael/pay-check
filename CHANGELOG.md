@@ -2,6 +2,18 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.10.0] – 2026-12-23
+
+### Neu
+- Steuer- und SV-Werte 2027: Tarifstufen, Verkehrsabsetzbetrag 508 € und Freigrenze für Sonderzahlungen 2.675 € laut Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026); Überstundenzuschläge nach §68 Abs 2 wieder bis 10 h / 120 € (die Anhebung auf 15 h / 170 € galt nur 2026); Homeoffice-Pauschale ab 2027 nicht mehr steuer- und SV-frei. Ab Jänner 2027 rechnet Pay-Check damit statt mit den Werten 2026.
+- **Vorläufig:** Höchstbeitragsgrundlage 7.410 € (Sonderzahlungen 14.820 €) und die Grenzen der Arbeitslosenversicherung 2.327 / 2.539 / 2.751 € stammen aus ÖGK-Angaben vor der amtlichen Kundmachung. Der Lohnrechner zeigt das als Annahme, die Wertetabelle in den Einstellungen mit Stern. Die ab 2027 vom Beginn des Dienstverhältnisses abhängige AV-Staffel ist nicht abgebildet (sichtbare Annahme).
+
+### Behoben
+- Englisch: Die Zahl der Hinweise und Annahmen wird übersetzt; „1 Annahme“ statt „1 Annahmen“.
+
+### Geändert
+- Karfreitag ist in Österreich kein Feiertag mehr (seit 2019; stattdessen der „persönliche Feiertag“ als Urlaubstag). Arbeit am Karfreitag zählt als normaler Freitag mit 5,5 h Normalarbeitszeit, ohne Feiertagszuschlag und ohne Feiertagsentgelt. Für andere Länder (z. B. Deutschland bei Montage im Ausland) bleibt der Karfreitag Feiertag. Gespeicherte Monate mit Arbeit am Karfreitag behalten ihre Fassung und zeigen „veraltet“; ein bewusstes Neuberechnen übernimmt die neue Regel.
+
 ## [3.9.0] – 2026-11-27
 
 ### Neu
