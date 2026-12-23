@@ -6,6 +6,7 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 
 ### Neu
 - Einstellung „Dienstverhältnis begann nach dem 31.12.2026“ (Einstellungen → Grunddaten): Ab 2027 gelten dann bei niedrigem Entgelt die höheren Sätze der Arbeitslosenversicherung (1 / 2 / 2,95 %, Lehrlinge 1 / 1,15 %). Standard ist aus. Die Einstellung gilt für alle Monate; gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“, wenn sich das Ergebnis ändert.
+- Karte „Alte Karfreitage prüfen“ unter Gespeicherte Monate: listet Karfreitage, die vor 3.10.0 mit 0 h als Zeitausgleich, Ruhezeit oder Urlaub eingetragen wurden, und setzt sie auf Wunsch auf 5,5 h. „So lassen“ blendet sie dauerhaft aus. Gespeicherte Abrechnungen bleiben unverändert; der Monat zeigt „geändert“, bis er neu gespeichert wird.
 
 ### Behoben
 - Arbeitslosenversicherung 2027 bei niedrigem Entgelt: Für Dienstverhältnisse, die am 31.12.2026 bestanden haben, gelten 0,5 / 1,5 / 2,5 % (statt 0 / 1 / 2 %), für Lehrlinge 0,5 % und darüber 1,15 % (AMPFG § 11 Abs 6 idF BGBl. I 62/2026). Das gilt getrennt für laufenden Bezug und Sonderzahlung. Begann das Dienstverhältnis später, sind die Sätze höher (neue Einstellung); der Lohnrechner zeigt als Annahme, womit er rechnet. Gespeicherte Monate 2027 mit niedrigem Entgelt oder niedriger Sonderzahlung behalten ihre Fassung und zeigen „veraltet“.
@@ -14,7 +15,7 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 - „veraltet“ erkennt auch eine geänderte Zahl der Urlaubstage.
 
 ### Geändert
-- Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie geändert werden. Danach bietet der Folgemonat den neuen Endstand der Zeitkonten zum Übernehmen an.
+- Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie über die neue Karte oder im Kalender geändert werden. Danach bietet der Folgemonat den neuen Endstand der Zeitkonten zum Übernehmen an.
 - Die Sätze der Arbeitslosenversicherung 2027 sind im Lohnrechner als noch nicht amtlich bestätigt gekennzeichnet.
 
 ## [3.10.0] – 2026-12-23

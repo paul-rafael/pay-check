@@ -955,6 +955,13 @@
 "{}: Ruhezeit mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: rest time with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
 "{}: Urlaub mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: leave with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
 "Ab {} ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.": "From {} the home office allowance is no longer free of tax and social insurance; it counts fully as regular pay.",
+"Alte Karfreitage prüfen": "Check old Good Fridays",
+"Der Karfreitag ist in Österreich ein normaler Arbeitstag mit {} h. Diese Tage wurden früher mit {} h eingetragen und buchen deshalb nichts:": "Good Friday is a normal working day in Austria with {} h. These days were previously entered with {} h and therefore book nothing:",
+"Gespeicherte Abrechnungen bleiben unverändert. Der Monat zeigt danach „geändert“, bis du ihn neu speicherst.": "Saved payrolls stay unchanged. The month then shows “changed” until you save it again.",
+"Auf {} h setzen": "Set to {} h",
+"So lassen": "Leave as is",
+"{} Karfreitag auf {} h gesetzt": "{} Good Friday set to {} h",
+"{} Karfreitage auf {} h gesetzt": "{} Good Fridays set to {} h",
 "Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
 "bis {} € / Tag": "up to {} € / day",
 "entfällt": "no longer applies",
@@ -2011,6 +2018,16 @@ details.card.fold>summary>.info-ecke{right:28px;}
       <div class="card-head"><h2 class="panel-title">Zeitkonten: Stand am Monatsende</h2></div>
       <div class="chart-legend" id="konto-legend"></div>
       <div class="chart" id="konto-chart"></div>
+    </div>
+    <div class="card" id="karfreitag-card" hidden>
+      <div class="card-head"><h2 class="panel-title">Alte Karfreitage prüfen</h2></div>
+      <p class="hint">Der Karfreitag ist in Österreich ein normaler Arbeitstag mit 5,5 h. Diese Tage wurden früher mit 0 h eingetragen und buchen deshalb nichts:</p>
+      <div id="karfreitag-list"></div>
+      <p class="hint">Gespeicherte Abrechnungen bleiben unverändert. Der Monat zeigt danach „geändert“, bis du ihn neu speicherst.</p>
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;">
+        <button class="btn small secondary" onclick="karfreitageBestaetigen()">Auf 5,5 h setzen</button>
+        <button class="btn small ghost" onclick="karfreitageBelassen()">So lassen</button>
+      </div>
     </div>
     <div class="card" data-info="Alle erfassten Monate mit Status: offen (automatisch gesichert), gespeichert (Ergebnis festgehalten), abgerechnet (Lohnzettel verglichen), geändert (Eingaben weichen ab), veraltet (Neuberechnung ergibt andere Werte – nur bewusst aktualisieren, die alte Fassung bleibt im Verlauf). Haken setzen, um Monate zu vergleichen.">
       <div class="card-head">
@@ -3969,10 +3986,21 @@ function zeigeView(){
 function renderAktiveView(){
   const v=aktiveView()
   if(MONATS_VIEWS.includes(v))renderRechner()
-  else if(v==='monate'){renderJahr();renderAbrechnungen()}
+  else if(v==='monate'){renderKarfreitage();renderJahr();renderAbrechnungen()}
   else if(v==='einstellungen')fillSettingsForm(settings)
   else if(v==='hilfe')renderHilfe()
 }
+// Liste alter Karfreitage mit 0 h; „So lassen“ blendet genau diese Tage dauerhaft aus
+function karfreitageOffen(){const l=settings.karfreitagBelassen||[];return karfreitageOhneStunden().filter(x=>!l.includes(x.tag))}
+function renderKarfreitage(){
+  const l=karfreitageOffen();$('karfreitag-card').hidden=!l.length
+  $('karfreitag-list').innerHTML=l.map(x=>{const d=keyToDate(x.tag);return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--pr-border);"><b>${monatName(x.key)}</b><span class="small muted">${WT_LABEL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</span><span>${MODE_INFO[x.mode].l}</span></div>`}).join('')
+}
+function karfreitageBestaetigen(){
+  const n=karfreitageKorrigieren(karfreitageOffen().map(x=>x.tag))
+  if(n)toast(n+(n===1?' Karfreitag auf 5,5 h gesetzt':' Karfreitage auf 5,5 h gesetzt'));renderAktiveView()
+}
+function karfreitageBelassen(){settings.karfreitagBelassen=[...(settings.karfreitagBelassen||[]),...karfreitageOffen().map(x=>x.tag)];persistSettings();renderAktiveView()}
 function geheZu(v){if(aktiveView()!==v||location.hash!=='#'+v)location.hash=v;else zeigeView()}
 window.addEventListener('hashchange',zeigeView)
 function oeffneMonat(key,view='erfassen'){const [j,m]=key.split('-').map(Number);ladeMonat(m,j);geheZu(view)}
