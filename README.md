@@ -148,7 +148,7 @@ scripts/vendor.mjs      Kopiert die Bibliotheken aus node_modules nach vendor/
 | §68 Abs. 1 EStG | Sonn- und Feiertagszuschläge inkl. Feiertagsarbeitsentgelt bis 400 € steuerfrei |
 | §68 Abs. 2 EStG | Überstundenzuschläge der ersten 15 Stunden, höchstens 170 € steuerfrei |
 | Taggeld | Steuer- und SV-frei bis zum Inlandssatz (30 €) bzw. Auslandsreisesatz des Landes (Länder-Grundsatz, ohne Sondersätze für Städte und Grenzorte); für Serbien, Montenegro, Nordmazedonien, Weißrussland, Kosovo, Andorra und San Marino ist noch kein Satz hinterlegt – dort gilt vorsichtig der Inlandssatz mit Warnung |
-| Sonderzahlungen §67 | 6 % nach Abzug der SV, 620 € Freibetrag, 2.100 € Freigrenze |
+| Sonderzahlungen §67 | 6 % nach Abzug der SV, 620 € Freibetrag, 2.615 € Freigrenze |
 | Stundensatz | Grundgehalt ÷ 143 (einstellbar) |
 | Montageprämie | 500 € ÷ 30 × Montage-Tage, steuer- und SV-pflichtig (einstellbar) |
 

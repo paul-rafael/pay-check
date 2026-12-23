@@ -2451,7 +2451,7 @@ const WERTE={
     vab:487, wkPausch:132,                                   // Verkehrsabsetzbetrag, Werbungskostenpauschale (jährlich)
     frei68_1:400,                                            // §68/1: Sonn-/Feiertagszuschläge + Feiertagsarbeitsentgelt
     frei68_2:200, frei68_2Std:18,                            // §68/2: Überstundenzuschläge (2024/2025 erhöht)
-    szFreibetrag:620, szFreigrenze:2100, szSatz:0.06,        // §67 Sonderzahlungen
+    szFreibetrag:620, szFreigrenze:2570, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (RIS, EStG §67 Abs 1 Anm. 1; LStR 2002 Rz 1055a)
     hoMaxTag:3
   },
   2026:{
@@ -2463,7 +2463,7 @@ const WERTE={
     vab:496, wkPausch:132,
     frei68_1:400,
     frei68_2:170, frei68_2Std:15,                            // §68/2: erste 15 h, je h max. 50 % Grundlohn
-    szFreibetrag:620, szFreigrenze:2100, szSatz:0.06,
+    szFreibetrag:620, szFreigrenze:2615, szSatz:0.06,        // Freigrenze 2026: 2.615 € (RIS, EStG §67 Abs 1, Fassung vom 13.02.2026; LStR 2002 Rz 1055a)
     hoMaxTag:3
   },
   // 2027 (Stand 31.10.2026, übernommen aus pay-check-app kern/werte.js, Quellen in deren docs/rechenkern.md).
@@ -2761,7 +2761,7 @@ function berechneLohnzettel(alleTage,p){
   const szSVR=svSatzSZ(szBrutto,lehrling,w)
   const szSV=r(Math.min(szBrutto,w.hbglSZJahr)*szSVR)
   const svIn=szBrutto>0?r(szSV*szIn/szBrutto):0,svUeber=r(szSV-svIn)
-  // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze 2.100 € (Annahme: erste Sonderzahlung im Jahr)
+  // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze je Jahr in WERTE (Annahme: erste Sonderzahlung im Jahr)
   const basis6=r(szIn-svIn)
   const szLS6=basis6<=w.szFreigrenze?0:r(w.szSatz*Math.max(0,basis6-w.szFreibetrag))
   // Teil über dem Jahressechstel wird wie ein laufender Bezug versteuert

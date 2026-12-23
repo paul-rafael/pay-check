@@ -1,4 +1,4 @@
-// Arbeitslosenversicherung bei geringem Entgelt (AMPFG §2a bis 2026, §11 Abs 6 idF BGBl. I 62/2026 ab 2027)
+// Arbeitslosenversicherung bei geringem Entgelt (AMPFG §2a bis 2026, §11 Abs 6 idF BGBl. I 62/2026 ab 2027) und Freigrenze §67 EStG
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ladeApp } from './helpers.mjs'
@@ -61,4 +61,29 @@ test('AV 2027: gespeicherter Monat behält seine Fassung und zeigt „veraltet�
   assert.equal(b.run(`recVeraltet(readMonate()['2027-02'])`), true)
   assert.equal(b.run(`recVeraltet(readMonate()['2027-03'])`), false)
   assert.equal(b.run(`JSON.stringify(readMonate()['2027-02'].saved)`), alt)
+})
+
+test('Freigrenze §67: 2025 2.570 €, 2026 2.615 €, 2027 2.675 € – genau darauf steuerfrei, 1 Cent darüber 6 %', () => {
+  for (const [jahr, grenze] of [[2025, 2570], [2026, 2615], [2027, 2675]]) {
+    assert.equal(a.run(`werteFuer(${jahr}).w.szFreigrenze`), grenze)
+    // Bemessungsgrundlage = Sonderzahlung − 17,07 % SV; passende Bruttobeträge cent-genau suchen
+    const nach = (ziel) => { for (let c = Math.round(ziel * 120); c < ziel * 122; c++) { const b = c / 100; if (Math.round(b * 100 - Math.round(b * 17.07)) === Math.round(ziel * 100)) return b } }
+    const auf = a.rechne({ jahr, monat: 6, grundgehalt: 3600, urlaubsgeld: nach(grenze) }).lz
+    const ueber = a.rechne({ jahr, monat: 6, grundgehalt: 3600, urlaubsgeld: nach(grenze + 0.01) }).lz
+    assert.equal(Math.round((auf.szBrutto - auf.szSV) * 100), grenze * 100)
+    assert.equal(auf.szLS6, 0)
+    assert.equal(Math.round((ueber.szBrutto - ueber.szSV) * 100), grenze * 100 + 1)
+    assert.equal(ueber.szLS6, Math.round((grenze + 0.01 - 620) * 6) / 100)
+  }
+})
+
+test('Freigrenze §67: gespeicherter Monat behält seine Fassung und zeigt „veraltet“, höhere Sonderzahlung nicht', () => {
+  const b = ladeApp()
+  b.run('WERTE[2026].szFreigrenze=2100') // Rechnung wie in 3.10.0
+  for (const [m, u] of [[6, 2800], [7, 3600]]) b.run(`ladeMonat(${m},2026);state.grundgehalt=3600;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=${u};render();flushAutosave();speichereMonat()`)
+  const alt = b.run(`JSON.stringify(readMonate()['2026-06'].saved)`)
+  b.run('WERTE[2026].szFreigrenze=2615')
+  assert.equal(b.run(`recVeraltet(readMonate()['2026-06'])`), true)
+  assert.equal(b.run(`recVeraltet(readMonate()['2026-07'])`), false)
+  assert.equal(b.run(`JSON.stringify(readMonate()['2026-06'].saved)`), alt)
 })
