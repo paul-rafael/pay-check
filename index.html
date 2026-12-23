@@ -947,7 +947,7 @@
 "→ Lohnzettel": "→ payslip",
 "→ Lohnzettel {} {}": "→ payslip {} {}",
 "Für {} sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.": "For {} the maximum contribution base and the unemployment insurance thresholds are provisional (ÖGK figures, not yet officially published). Once the revaluation factor is published, the result may change.",
-"Für {} hängt die Staffel der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit der bisherigen Staffel.": "For {} the reduced unemployment insurance rates for low pay depend on when the employment began. The calculation uses the previous scale.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, ist der Abzug höher.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, the deduction is higher.",
 "Ab {} ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.": "From {} the home office allowance is no longer free of tax and social insurance; it counts fully as regular pay.",
 "Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
 "bis {} € / Tag": "up to {} € / day",
@@ -2472,20 +2472,21 @@ const WERTE={
   // Telearbeitspauschale ab Lohnzahlungszeiträumen nach dem 31.12.2026 nicht mehr steuer- und beitragsfrei (BGBl. I 62/2026) → hoMaxTag 0.
   // VORLÄUFIG (Aufwertungszahl 2027 bis 23.12.2026 nicht nachprüfbar kundgemacht, ÖGK „vorbehaltlich der offiziellen Kundmachung“):
   // Höchstbeitragsgrundlage 7.410 € / Sonderzahlungen 14.820 € (§108 Abs 3 ASVG: 231 € × 1,046 + 5 €, auf Euro gerundet, × 30) und AV-Grenzen 2.327 / 2.539 / 2.751 €.
-  // AV-Staffel: ab 2027 abhängig vom Beginn des Dienstverhältnisses (AMPFG §11 Abs 6 idF BGBl. I 62/2026); abgebildet ist die bisherige Staffel.
+  // AV-Staffel: AMPFG §2a tritt mit 31.12.2026 außer Kraft; Übergangsrecht in §11 Abs 6 idF BGBl. I 62/2026 (Budgetbegleitgesetz 2027-2028, Art. 66), Sätze je Kalenderjahr:
+  //   Dienstverhältnis bestand am 31.12.2026: 0,5 / 1,5 / 2,5 % (avSaetze, damit wird gerechnet); Beginn danach: 1 / 2 / 2,95 % (avSaetzeNeu); Lehrlinge jeweils höchstens 1,15 %.
+  //   Für 2028 gelten wieder andere Sätze – beim Anlegen des Jahres 2028 nicht übernehmen.
   2027:{
     hbglMonat:7410, hbglSZJahr:14820,
     svKV:0.0387, svPV:0.1025, svAV:0.0295, svAK:0.005, svWBF:0.005,
     lehrKV:0.0167, lehrAV:0.0115,
-    avStufen:[2327,2539,2751],
+    avStufen:[2327,2539,2751], avSaetze:[0.005,0.015,0.025], avSaetzeNeu:[0.01,0.02,0.0295],
     tarif:[[13846,0],[22491,0.2],[37285,0.3],[71960,0.4],[107236,0.48],[1000000,0.5],[Infinity,0.55]],
     vab:508, wkPausch:132,
     frei68_1:400,
     frei68_2:120, frei68_2Std:10,
     szFreibetrag:620, szFreigrenze:2675, szSatz:0.06,
     hoMaxTag:0,
-    vorlaeufig:['hbglMonat','hbglSZJahr','avStufen'],         // nicht amtlich kundgemacht: im Lohnrechner als Annahme sichtbar
-    avStaffelAnnahme:true
+    vorlaeufig:['hbglMonat','hbglSZJahr','avStufen']          // nicht amtlich kundgemacht: im Lohnrechner als Annahme sichtbar
   }
 }
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
@@ -2504,13 +2505,13 @@ const TAGGELD_FREI={AT:30,AL:27.9,BE:35.3,BA:31,BG:31,DK:41.4,DE:35.3,EE:36.8,FI
 // montagePraemie: € je 30 Tage, aliquot je Montage-Tag (laufender Bezug, Lohnart 1050)
 const DEFAULT_SAETZE={onSite:1.4,ho:1,samstag:0.5,lenkzeit:0.5,ueberlauf:0.5,montagePraemie:500}
 
-// AV-Dienstnehmeranteil ist bei geringem Entgelt reduziert
-function avSatz(b,lehrling,w){
-  const [g0,g1,g2]=w.avStufen
-  if(b<=g0)return 0
-  if(b<=g1)return 0.01
-  if(lehrling)return w.lehrAV
-  return b<=g2?0.02:w.svAV
+// AV-Dienstnehmeranteil ist bei geringem Entgelt reduziert (laufender Bezug und Sonderzahlung je für sich betrachtet).
+// Grenzen einschließlich („bis“); ohne avSaetze gilt die Staffel bis 2026 (AMPFG §2a). neu: Dienstverhältnis begann nach dem 31.12.2026
+const AV_SAETZE_BIS_2026=[0,0.01,0.02]
+function avSatz(b,lehrling,w,neu=false){
+  const saetze=(neu&&w.avSaetzeNeu)||w.avSaetze||AV_SAETZE_BIS_2026
+  const i=w.avStufen.findIndex(g=>b<=g),satz=i<0?w.svAV:saetze[i]
+  return lehrling?Math.min(satz,w.lehrAV):satz
 }
 function svSatzLfd(b,lehrling,w){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w):w.svKV+w.svPV+avSatz(b,lehrling,w)+w.svAK+w.svWBF}
 function svSatzSZ(b,lehrling,w){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w):w.svKV+w.svPV+avSatz(b,lehrling,w)}  // ohne AK-Umlage/WBF
@@ -2851,7 +2852,7 @@ function pruefeMonat(d,res){
   const tl=t=>WT_LABEL[t.wochentag]+' '+t.datum.getDate()+'.'+(t.datum.getMonth()+1)+'.'
   if(!werte.exakt)warn('Für '+d.jahr+' sind keine Steuer- und SV-Werte hinterlegt – gerechnet wird mit den Werten '+werte.jahr+'.')
   if(werte.w.vorlaeufig)ann('Für '+werte.jahr+' sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.')
-  if(werte.w.avStaffelAnnahme&&lz.svBasisRoh<=werte.w.avStufen[2])ann('Für '+werte.jahr+' hängt die Staffel der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit der bisherigen Staffel.')
+  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, ist der Abzug höher.')
   if(lz.hoTage>0&&!werte.w.hoMaxTag)info('Ab '+werte.jahr+' ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.')
   if(!(d.grundgehalt>0))warn('Kein Grundgehalt eingetragen.')
   tage.forEach(t=>{
