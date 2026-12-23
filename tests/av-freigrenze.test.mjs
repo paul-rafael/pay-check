@@ -63,6 +63,13 @@ test('AV 2027: gespeicherter Monat behält seine Fassung und zeigt „veraltet�
   assert.equal(b.run(`JSON.stringify(readMonate()['2027-02'].saved)`), alt)
 })
 
+test('AV 2027 im Lohnzettel: Beginn nach dem 31.12.2026 (avNeu) rechnet 1 / 2 / 2,95 %, 2026 ohne Wirkung', () => {
+  const sv = (jahr, g, u, avNeu) => JSON.parse(a.run(`(()=>{const d={monat:2,jahr:${jahr},grundgehalt:${g},urlaubsgeldAktiv:true,urlaubsgeldBetrag:${u},dayMap:{}},r=rechneMonat(d,{teiler:143,avNeu:${avNeu}});return JSON.stringify([r.lz.svB,r.lz.szSV,pruefeMonat(d,r).some(x=>/Gerechnet wird mit Beginn nach dem 31\\.12\\.2026/.test(x.text))])})()`))
+  assert.deepEqual(sv(2027, 2500, 2300, true), [428, 347.76, true]) // 17,12 % / 15,12 %
+  assert.deepEqual(sv(2027, 2500, 2300, false), [415.5, 336.26, false])
+  assert.deepEqual(sv(2026, 2500, 2300, true), sv(2026, 2500, 2300, false))
+})
+
 test('Freigrenze §67: 2025 2.570 €, 2026 2.615 €, 2027 2.675 € – genau darauf steuerfrei, 1 Cent darüber 6 %', () => {
   for (const [jahr, grenze] of [[2025, 2570], [2026, 2615], [2027, 2675]]) {
     assert.equal(a.run(`werteFuer(${jahr}).w.szFreigrenze`), grenze)

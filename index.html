@@ -948,6 +948,7 @@
 "→ Lohnzettel {} {}": "→ payslip {} {}",
 "Für {} sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.": "For {} the maximum contribution base and the unemployment insurance thresholds are provisional (ÖGK figures, not yet officially published). Once the revaluation factor is published, the result may change.",
 "Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, ist der Abzug höher.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, the deduction is higher.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}.",
 "Ab {} ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.": "From {} the home office allowance is no longer free of tax and social insurance; it counts fully as regular pay.",
 "Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
 "bis {} € / Tag": "up to {} € / day",
@@ -2513,8 +2514,8 @@ function avSatz(b,lehrling,w,neu=false){
   const i=w.avStufen.findIndex(g=>b<=g),satz=i<0?w.svAV:saetze[i]
   return lehrling?Math.min(satz,w.lehrAV):satz
 }
-function svSatzLfd(b,lehrling,w){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w):w.svKV+w.svPV+avSatz(b,lehrling,w)+w.svAK+w.svWBF}
-function svSatzSZ(b,lehrling,w){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w):w.svKV+w.svPV+avSatz(b,lehrling,w)}  // ohne AK-Umlage/WBF
+function svSatzLfd(b,lehrling,w,neu){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w,neu):w.svKV+w.svPV+avSatz(b,lehrling,w,neu)+w.svAK+w.svWBF}
+function svSatzSZ(b,lehrling,w,neu){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w,neu):w.svKV+w.svPV+avSatz(b,lehrling,w,neu)}  // ohne AK-Umlage/WBF
 // Lohnsteuer laufender Monatsbezug: Bemessungsgrundlage ×12 → Tarif → − Verkehrsabsetzbetrag → ÷12
 function lstMonat(bmg,w){
   const j=Math.max(0,bmg)*12;let st=0,prev=0
@@ -2747,7 +2748,7 @@ function berechneLohnzettel(alleTage,p){
   // SV laufend: alles außer steuerfreiem Taggeld und HO-Pauschale, gedeckelt bei der Höchstbeitragsgrundlage
   const svBasisRoh=r(lfdBrutto-tgFrei-hoFrei)
   const svBasis=r(Math.min(svBasisRoh,w.hbglMonat))
-  const svR=svSatzLfd(svBasis,lehrling,w)
+  const svR=svSatzLfd(svBasis,lehrling,w,p.avNeu)
   const svB=r(svBasis*svR)
   const stpflB=r(lfdBrutto-tgFrei-hoFrei-frei68_1-frei68_2)
   const bmgLfd=r(stpflB-svB-w.wkPausch/12)
@@ -2758,7 +2759,7 @@ function berechneLohnzettel(alleTage,p){
   const szBrutto=r(ugBrutto+extrasSZ)
   const jahressechstel=r(grundgehalt*2)  // Näherung: 2 Monatsgehälter
   const szIn=r(Math.min(szBrutto,jahressechstel)),szUeber=r(szBrutto-szIn)
-  const szSVR=svSatzSZ(szBrutto,lehrling,w)
+  const szSVR=svSatzSZ(szBrutto,lehrling,w,p.avNeu)
   const szSV=r(Math.min(szBrutto,w.hbglSZJahr)*szSVR)
   const svIn=szBrutto>0?r(szSV*szIn/szBrutto):0,svUeber=r(szSV-svIn)
   // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze je Jahr in WERTE (Annahme: erste Sonderzahlung im Jahr)
@@ -2780,7 +2781,8 @@ function berechneLohnzettel(alleTage,p){
     zaTopfNeu,zaZugang,zaEntnahme,zaTopfSaldo,zaTopfEnde,zaTopfMax,zaTopfStart,stundensatz,taggeld,stundenGesamt,saetze:s}
 }
 
-// Ganzer Monat aus einem Datensatz (Eingaben) und Rechenparametern (Stundenteiler, Sätze)
+// Ganzer Monat aus einem Datensatz (Eingaben) und Rechenparametern (Stundenteiler, Sätze;
+// avNeu: Dienstverhältnis begann nach dem 31.12.2026 – noch ohne Eingabefeld, Standard: bestand schon)
 function rechneMonat(d,cfg={}){
   const teiler=cfg.teiler>0?cfg.teiler:143
   const stundensatz=r((d.grundgehalt||0)/teiler)
@@ -2789,8 +2791,8 @@ function rechneMonat(d,cfg={}){
   const ruhe=verteileAbwesenheit(tage,d.ruheStart||0)
   const lz=berechneLohnzettel(tage,{grundgehalt:d.grundgehalt||0,stundensatz,taggeld:d.taggeld||0,
     zaTopfMax:d.zaTopfMax||0,zaTopfStart:d.zaTopfStart||0,urlaubsgeldAktiv:!!d.urlaubsgeldAktiv,
-    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d)})
-  return{tage,ruhe,lz,werte,teiler}
+    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,avNeu:!!cfg.avNeu,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d)})
+  return{tage,ruhe,lz,werte,teiler,avNeu:!!cfg.avNeu}
 }
 
 // Satz des Urlaubsentgelts: selbst eingetragen (z.B. vom Lohnzettel) oder der beim Rechnen ermittelte Durchschnitt
@@ -2852,7 +2854,7 @@ function pruefeMonat(d,res){
   const tl=t=>WT_LABEL[t.wochentag]+' '+t.datum.getDate()+'.'+(t.datum.getMonth()+1)+'.'
   if(!werte.exakt)warn('Für '+d.jahr+' sind keine Steuer- und SV-Werte hinterlegt – gerechnet wird mit den Werten '+werte.jahr+'.')
   if(werte.w.vorlaeufig)ann('Für '+werte.jahr+' sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.')
-  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, ist der Abzug höher.')
+  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. '+(res.avNeu?'Gerechnet wird mit Beginn nach dem 31.12.2026.':'Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, ist der Abzug höher.'))
   if(lz.hoTage>0&&!werte.w.hoMaxTag)info('Ab '+werte.jahr+' ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.')
   if(!(d.grundgehalt>0))warn('Kein Grundgehalt eingetragen.')
   tage.forEach(t=>{
