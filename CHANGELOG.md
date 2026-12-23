@@ -4,8 +4,11 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 
 ## [Unveröffentlicht]
 
+### Neu
+- Einstellung „Dienstverhältnis begann nach dem 31.12.2026“ (Einstellungen → Grunddaten): Ab 2027 gelten dann bei niedrigem Entgelt die höheren Sätze der Arbeitslosenversicherung (1 / 2 / 2,95 %, Lehrlinge 1 / 1,15 %). Standard ist aus. Die Einstellung gilt für alle Monate; gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“, wenn sich das Ergebnis ändert.
+
 ### Behoben
-- Arbeitslosenversicherung 2027 bei niedrigem Entgelt: Für Dienstverhältnisse, die am 31.12.2026 bestanden haben, gelten 0,5 / 1,5 / 2,5 % (statt 0 / 1 / 2 %), für Lehrlinge 0,5 % und darüber 1,15 % (AMPFG § 11 Abs 6 idF BGBl. I 62/2026). Das gilt getrennt für laufenden Bezug und Sonderzahlung. Begann das Dienstverhältnis später, sind die Sätze höher (1 / 2 / 2,95 %, Lehrlinge 1 / 1,15 %); das ist noch nicht einstellbar und erscheint als Annahme. Gespeicherte Monate 2027 mit niedrigem Entgelt oder niedriger Sonderzahlung behalten ihre Fassung und zeigen „veraltet“.
+- Arbeitslosenversicherung 2027 bei niedrigem Entgelt: Für Dienstverhältnisse, die am 31.12.2026 bestanden haben, gelten 0,5 / 1,5 / 2,5 % (statt 0 / 1 / 2 %), für Lehrlinge 0,5 % und darüber 1,15 % (AMPFG § 11 Abs 6 idF BGBl. I 62/2026). Das gilt getrennt für laufenden Bezug und Sonderzahlung. Begann das Dienstverhältnis später, sind die Sätze höher (neue Einstellung); der Lohnrechner zeigt als Annahme, womit er rechnet. Gespeicherte Monate 2027 mit niedrigem Entgelt oder niedriger Sonderzahlung behalten ihre Fassung und zeigen „veraltet“.
 - Freigrenze für Sonderzahlungen (§ 67 Abs 1 EStG): 2.570 € für 2025 und 2.615 € für 2026 statt 2.100 €. Verglichen wird jetzt in allen Jahren das Jahressechstel (genähert 2 × Grundgehalt) statt der einzelnen Sonderzahlung nach SV. Damit bleiben Sonderzahlungen nur bei niedrigem Grundgehalt ganz steuerfrei; kleinere Sonderzahlungen bei höherem Gehalt werden über dem Freibetrag von 620 € mit 6 % besteuert. Betroffene gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“.
 
 ## [3.10.0] – 2026-12-23

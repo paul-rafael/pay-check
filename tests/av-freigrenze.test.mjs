@@ -91,3 +91,17 @@ test('Freigrenze §67: gespeicherter Monat behält seine Fassung und zeigt „ve
   assert.equal(b.run(`recVeraltet(readMonate()['2026-07'])`), false)
   assert.equal(b.run(`JSON.stringify(readMonate()['2026-06'].saved)`), alt)
 })
+
+test('Einstellung „begann nach dem 31.12.2026“ wird gespeichert und wirkt auf die Rechnung', () => {
+  const b = ladeApp()
+  b.run(`location.hash='einstellungen';zeigeView();document.getElementById('s-avNeu').checked=true;saveSettings()`)
+  assert.equal(b.run('cfg().avNeu'), true)
+  assert.equal(b.run('rechneMonat({monat:2,jahr:2027,grundgehalt:2500,dayMap:{}},cfg()).lz.svB'), 428)
+  assert.equal(b.storage().lzr_settings.avNeu, true)
+  // Standard aus; Umschalten macht nur betroffene gespeicherte Monate „veraltet“
+  const c = ladeApp()
+  assert.equal(c.run('cfg().avNeu'), false)
+  for (const [m, j, g] of [[2, 2027, 2000], [3, 2027, 3600], [6, 2026, 2000]]) c.run(`ladeMonat(${m},${j});state.grundgehalt=${g};render();flushAutosave();speichereMonat()`)
+  c.run('settings.avNeu=true')
+  assert.deepEqual(['2027-02', '2027-03', '2026-06'].map((k) => c.run(`recVeraltet(readMonate()['${k}'])`)), [true, false, false])
+})
