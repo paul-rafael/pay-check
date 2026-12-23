@@ -2,6 +2,11 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unveröffentlicht]
+
+### Geändert
+- Karfreitag ist in Österreich kein Feiertag mehr (seit 2019; stattdessen der „persönliche Feiertag“ als Urlaubstag). Arbeit am Karfreitag zählt als normaler Freitag mit 5,5 h Normalarbeitszeit, ohne Feiertagszuschlag und ohne Feiertagsentgelt. Für andere Länder (z. B. Deutschland bei Montage im Ausland) bleibt der Karfreitag Feiertag. Gespeicherte Monate mit Arbeit am Karfreitag behalten ihre Fassung und zeigen „veraltet“; ein bewusstes Neuberechnen übernimmt die neue Regel.
+
 ## [3.9.0] – 2026-11-27
 
 ### Neu
