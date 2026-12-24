@@ -83,14 +83,18 @@ test('Freigrenze §67: maßgeblich ist das Jahressechstel – genau darauf steue
 })
 
 test('Freigrenze §67: gespeicherter Monat behält seine Fassung und zeigt „veraltet“, wenn sich die Steuer ändert', () => {
-  const b = ladeApp()
-  b.run('WERTE[2026].szFreigrenze=2100') // alter Wert
-  for (const [m, g] of [[6, 1300], [7, 3600]]) b.run(`ladeMonat(${m},2026);state.grundgehalt=${g};state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=${g};render();flushAutosave();speichereMonat()`)
-  const alt = b.run(`JSON.stringify(readMonate()['2026-06'].saved)`)
-  b.run('WERTE[2026].szFreigrenze=2615')
-  assert.equal(b.run(`recVeraltet(readMonate()['2026-06'])`), true)
-  assert.equal(b.run(`recVeraltet(readMonate()['2026-07'])`), false)
-  assert.equal(b.run(`JSON.stringify(readMonate()['2026-06'].saved)`), alt)
+  // Je Fall eigene Daten: Im selben Jahr hinge die zweite Sonderzahlung von der ersten ab
+  const fall = (m, g) => {
+    const b = ladeApp()
+    b.run('WERTE[2026].szFreigrenze=2100') // alter Wert
+    b.run(`ladeMonat(${m},2026);state.grundgehalt=${g};state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=${g};render();flushAutosave();speichereMonat()`)
+    const saved = () => b.run(`JSON.stringify(Object.values(readMonate())[0].saved)`), alt = saved()
+    b.run('WERTE[2026].szFreigrenze=2615')
+    assert.equal(saved(), alt)
+    return b.run(`recVeraltet(Object.values(readMonate())[0])`)
+  }
+  assert.equal(fall(6, 1300), true)
+  assert.equal(fall(7, 3600), false)
 })
 
 test('Einstellung „begann nach dem 31.12.2026“ wird gespeichert und wirkt auf die Rechnung', () => {

@@ -96,7 +96,26 @@
 "Baden-Württemberg": "Baden-Württemberg",
 "Bayern": "Bavaria",
 "Befreiungstag": "Liberation Day",
-"Begünstigt bis zum Jahressechstel (§{} EStG, hier genähert als {} × Grundgehalt). Der Rest wird wie ein laufender Bezug versteuert.": "Taxed at a reduced rate up to one sixth of annual pay (§{} EStG, approximated here as {} × base salary). The rest is taxed like current earnings.",
+"Begünstigt bis zum Jahressechstel (§{} EStG): ein Sechstel der laufenden Bezüge, hochgerechnet aus den Monaten seit {}. Vormonate zählen mit den Eingaben der gespeicherten Fassung, sonst mit dem Entwurf. Der Rest wird wie ein laufender Bezug versteuert.": "Taxed at a reduced rate up to one sixth of annual pay (§{} EStG): one sixth of regular earnings, projected from the months since {}. Previous months count with the entries of the saved version, otherwise with the draft. The rest is taxed like regular earnings.",
+"Sonderzahlungen über {} € im Jahr: Darüber gelten {} % und {} %, gerechnet wird mit {} %. Die Lohnsteuer ist hier zu niedrig.": "Special payments above {} € a year: {} % and {} % apply above that, but the calculation uses {} %. The wage tax shown is too low.",
+"Das Jahressechstel liegt jetzt über der Freigrenze von {} €. Darin enthalten: {} € Lohnsteuer für frühere Sonderzahlungen, die bisher steuerfrei waren.": "One sixth of annual pay is now above the exemption limit of {} €. This month includes {} € wage tax for earlier special payments that were tax-free until now.",
+"Das Jahressechstel liegt jetzt unter der Freigrenze von {} €. Der Arbeitgeber kann bereits abgezogene {} € Lohnsteuer gutschreiben; hier nicht eingerechnet.": "One sixth of annual pay is now below the exemption limit of {} €. Your employer can credit {} € wage tax already deducted; not included here.",
+"Einschleifung: {} € Lohnsteuer auf die Sonderzahlungen des Jahres können zurückkommen – vom Arbeitgeber bei der letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung. Hier nicht eingerechnet.": "Phase-in rule: {} € wage tax on this year’s special payments may be refunded – by your employer with the last special payment or through the employee tax assessment. Not included here.",
+"{} Monat seit {} ist nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen.": "{} month since {} is not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing.",
+"{} Monat seit {} ist nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen. Erst heuer eingetreten? Bitte in den Einstellungen angeben.": "{} month since {} is not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing. Only joined this year? Please enter it in Settings.",
+"{} Monate seit {} sind nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen.": "{} months since {} are not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing.",
+"{} Monate seit {} sind nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen. Erst heuer eingetreten? Bitte in den Einstellungen angeben.": "{} months since {} are not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing. Only joined this year? Please enter it in Settings.",
+"Das Jahressechstel rechnet nach Arbeitsmonaten, nicht nach dem Tag der Auszahlung.": "One sixth of annual pay is based on working months, not on the date of payment.",
+"Kontrollsechstel: {} € an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im {} nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet.": "Year-end check: {} € of special payments were taxed at the reduced rate in excess this year. Your employer taxes this subsequently in {} (exceptions e.g. parental leave, sick pay); not included here.",
+"Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet.": "Year-end check: part of this year’s special payments was taxed at the regular rates although one sixth of annual pay is not used up yet. Your employer must recalculate this at the reduced rate at the end of the year; not included here.",
+"Jahressechstel aus den laufenden Bezügen seit {}: {} €": "One sixth of annual pay, from regular earnings since {}: {} €",
+"Jahressechstel aus den laufenden Bezügen seit {}: {} €, davon schon verbraucht: {} €": "One sixth of annual pay, from regular earnings since {}: {} €, already used: {} €",
+"Lohnsteuer {} % (Freibetrag verbraucht)": "Wage tax {} % (allowance used up)",
+"Lohnsteuer {} % ({} € frei)": "Wage tax {} % ({} € tax-free)",
+"gedeckelt bei der Höchstbeitragsgrundlage für Sonderzahlungen {} € im Jahr": "capped at the maximum contribution basis for special payments of {} € a year",
+"Eintritt (Monat)": "Start of employment (month)",
+"JJJJ-MM": "YYYY-MM",
+"Freiwillig. Nur wichtig, wenn du erst im laufenden Jahr eingetreten bist: Beim Jahressechstel für Sonderzahlungen zählen die Monate vor dem Eintritt mit {}.": "Optional. Only matters if you joined during the current year: for one sixth of annual pay, the months before you joined count as {}.",
 "Bei Einsätzen im Ausland das": "For assignments abroad, choose the",
 "Belgien": "Belgium",
 "Berchtoldstag": "Berchtold's Day",
@@ -1250,7 +1269,7 @@ details.card.fold>summary{font-size:17px;}
 /* ===== Formulare ===== */
 label.field{display:block;min-width:0;}
 label.field>span{display:block;font-size:13px;font-weight:600;color:var(--pr-text-2);margin-bottom:5px;}
-select,input[type=number],input[type=text],input[type=date]{width:100%;font:inherit;font-size:15px;color:var(--pr-text);background:var(--pr-surface);border:1px solid var(--pr-border-strong);border-radius:8px;height:40px;padding:0 12px;outline:none;transition:border-color .2s,box-shadow .2s;}
+select,input[type=number],input[type=text],input[type=date],input[type=month]{width:100%;font:inherit;font-size:15px;color:var(--pr-text);background:var(--pr-surface);border:1px solid var(--pr-border-strong);border-radius:8px;height:40px;padding:0 12px;outline:none;transition:border-color .2s,box-shadow .2s;}
 select:focus,input:focus{border-color:var(--pr-ink);box-shadow:0 0 0 3px var(--pr-ink-ring);}
 input[type=number]{text-align:right;font-variant-numeric:tabular-nums;}
 select{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8a8a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px;padding-right:34px;}
@@ -1931,7 +1950,7 @@ details.card.fold>summary>.info-ecke{right:28px;}
               <label class="check"><input type="checkbox" id="urlaubsgeldAktiv"> Urlaubsgeld in diesem Monat</label>
               <div id="urlaubsgeld-fields" hidden>
                 <label class="field" style="margin-top:6px;max-width:200px;"><span>Betrag (€)</span><input type="number" id="urlaubsgeldBetrag" value="0" step="10" min="0"></label>
-                <p class="hint">Begünstigt bis zum Jahressechstel (§67 EStG, hier genähert als 2 × Grundgehalt). Der Rest wird wie ein laufender Bezug versteuert.</p>
+                <p class="hint">Begünstigt bis zum Jahressechstel (§67 EStG): ein Sechstel der laufenden Bezüge, hochgerechnet aus den Monaten seit Jänner. Vormonate zählen mit den Eingaben der gespeicherten Fassung, sonst mit dem Entwurf. Der Rest wird wie ein laufender Bezug versteuert.</p>
               </div>
               <p class="section-label" style="margin-top:14px;">Prämien &amp; Zulagen</p>
               <div id="extras-list"></div>
@@ -2061,6 +2080,7 @@ details.card.fold>summary>.info-ecke{right:28px;}
         <label class="field"><span>Grundgehalt (€/Monat)</span><input type="number" id="s-grundgehalt" step="10" min="0"></label>
         <label class="field"><span>Stundenteiler</span><input type="number" id="s-teiler" step="1" min="1" title="Stundensatz = Grundgehalt ÷ Stundenteiler"></label>
         <label class="field"><span>Taggeld (€/Tag)</span><input type="number" id="s-taggeld" step="1" min="0"></label>
+        <label class="field"><span>Eintritt (Monat) <button type="button" class="help" data-help="Freiwillig. Nur wichtig, wenn du erst im laufenden Jahr eingetreten bist: Beim Jahressechstel für Sonderzahlungen zählen die Monate vor dem Eintritt mit 0." aria-label="Info">i</button></span><input type="month" id="s-eintritt" placeholder="JJJJ-MM" pattern="[0-9]{4}-(0[1-9]|1[0-2])"></label>
       </div>
       <label class="check" style="margin-top:8px;"><input type="checkbox" id="s-lehrling"> Lehrling (reduzierter SV-Satz)</label>
       <label class="check" style="margin-top:8px;"><input type="checkbox" id="s-avNeu"> Dienstverhältnis begann nach dem 31.12.2026</label>
@@ -2477,7 +2497,7 @@ const WERTE={
     vab:487, wkPausch:132,                                   // Verkehrsabsetzbetrag, Werbungskostenpauschale (jährlich)
     frei68_1:400,                                            // §68/1: Sonn-/Feiertagszuschläge + Feiertagsarbeitsentgelt
     frei68_2:200, frei68_2Std:18,                            // §68/2: Überstundenzuschläge (2024/2025 erhöht)
-    szFreibetrag:620, szFreigrenze:2570, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (EStG §67 Abs 1; Belegstand siehe oben)
+    szFreibetrag:620, szFreigrenze:2570, szEinschleif:2447, szStufe6:25000, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   2026:{
@@ -2489,7 +2509,7 @@ const WERTE={
     vab:496, wkPausch:132,
     frei68_1:400,
     frei68_2:170, frei68_2Std:15,                            // §68/2: erste 15 h, je h max. 50 % Grundlohn
-    szFreibetrag:620, szFreigrenze:2615, szSatz:0.06,        // Freigrenze 2026: 2.615 € (EStG §67 Abs 1; Belegstand siehe oben)
+    szFreibetrag:620, szFreigrenze:2615, szEinschleif:2490, szStufe6:25000, szSatz:0.06,        // Freigrenze 2026: 2.615 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   // 2027 (Stand 31.10.2026, übernommen aus pay-check-app kern/werte.js, Quellen in deren docs/rechenkern.md).
@@ -2510,10 +2530,11 @@ const WERTE={
     vab:508, wkPausch:132,
     frei68_1:400,
     frei68_2:120, frei68_2Std:10,
-    szFreibetrag:620, szFreigrenze:2675, szSatz:0.06,
+    szFreibetrag:620, szFreigrenze:2675, szEinschleif:2547, szStufe6:25000, szSatz:0.06,
     hoMaxTag:0
   }
 }
+// szEinschleif: Grenze der Einschleifung (30 %-Regel) laut §77 Abs 4 und §41 Abs 4 EStG, je Jahr angepasst – Werte am 2026-12-24 im RIS bestätigt.
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
 function werteFuer(jahr){
   if(WERTE[jahr])return{w:WERTE[jahr],jahr,exakt:true}
@@ -2781,17 +2802,30 @@ function berechneLohnzettel(alleTage,p){
   // ── Sonderzahlungen §67 (Urlaubsgeld + begünstigte Prämien) ──────────────
   const ugBrutto=p.urlaubsgeldAktiv?(p.urlaubsgeldBetrag||0):0
   const szBrutto=r(ugBrutto+extrasSZ)
-  const jahressechstel=r(grundgehalt*2)  // Näherung: 2 Monatsgehälter
-  const szIn=r(Math.min(szBrutto,jahressechstel)),szUeber=r(szBrutto-szIn)
+  // Jahressechstel (§67 Abs 2): laufende Bezüge seit Jänner ÷ Monate × 2, der aktuelle Monat zählt mit. Als laufend gilt alles außer
+  // steuerfreiem Taggeld, HO-Pauschale und steuerfreien Prämien – dieselbe Summe wie die ungedeckelte SV-Grundlage.
+  const vor=p.szVor||szVorLuecke(p.monat||1,grundgehalt)
+  const lfdJahr=r(vor.lfd+svBasisRoh),jahressechstel=r(lfdJahr/(vor.monate+1)*2)
+  // Was frühere Sonderzahlungen vom Sechstel verbraucht haben, steht nicht mehr zur Verfügung
+  const szIn=r(Math.min(szBrutto,Math.max(0,jahressechstel-vor.verbraucht))),szUeber=r(szBrutto-szIn)
   const szSVR=svSatzSZ(szBrutto,lehrling,w,p.avNeu)
-  const szSV=r(Math.min(szBrutto,w.hbglSZJahr)*szSVR)
+  // Höchstbeitragsgrundlage für Sonderzahlungen gilt je Kalenderjahr (§54 Abs 1 ASVG): frühere Zahlungen verbrauchen sie. Der AV-Satz richtet
+  // sich weiter nach den Sonderzahlungen dieses Monats in voller Höhe, der Satz wirkt nur auf den Teil bis zur Grenze.
+  const szSVBasis=r(Math.min(szBrutto,Math.max(0,w.hbglSZJahr-vor.svBasis)))
+  const szSV=r(szSVBasis*szSVR)
   const svIn=szBrutto>0?r(szSV*szIn/szBrutto):0,svUeber=r(szSV-svIn)
-  // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze je Jahr in WERTE, gemessen am Jahressechstel (Annahme: erste Sonderzahlung im Jahr)
-  const basis6=r(szIn-svIn)
-  const szLS6=jahressechstel<=w.szFreigrenze?0:  // §67 Abs 1: maßgeblich ist das Jahressechstel, nicht die einzelne Sonderzahlung
-    r(w.szSatz*Math.max(0,basis6-w.szFreibetrag))
+  // 6 % nach Abzug der SV; Freibetrag 620 € einmal im Jahr. Bis zur Freigrenze (gemessen am Jahressechstel) keine Steuer;
+  // liegt es bei einer späteren Sonderzahlung darüber, werden die bisher steuerfreien Beträge nachgeholt.
+  const szBasisJahr=r(vor.basis+szIn-svIn),szPflichtig=r(Math.max(0,szBasisJahr-w.szFreibetrag))
+  const szBesteuert=szBrutto>0&&jahressechstel>w.szFreigrenze
+  const szLS6=szBesteuert?r(w.szSatz*(szPflichtig-vor.versteuert)):0
+  const szNachgeholt=szBesteuert?r(w.szSatz*(Math.max(0,vor.basis-w.szFreibetrag)-vor.versteuert)):0
   // Teil über dem Jahressechstel wird wie ein laufender Bezug versteuert
   const szLSUeber=szUeber>0?r(lstMonat(bmgLfd+szUeber-svUeber,w)-ls):0
+  // Stand nach diesem Monat = Ausgangspunkt des nächsten
+  const szNach={monate:vor.monate+1,lfd:lfdJahr,verbraucht:r(vor.verbraucht+szIn),basis:szBasisJahr,
+    versteuert:szBesteuert?szPflichtig:vor.versteuert,steuer6:r(vor.steuer6+szLS6),anzahl:vor.anzahl+(szBrutto>0?1:0),svBasis:r(vor.svBasis+szSVBasis),
+    ueberhang:r(vor.ueberhang+(szLSUeber>0?szUeber:0)),luecken:vor.luecken}
 
   const summeBrutto=r(lfdBrutto+extrasFrei+szBrutto)
   const netto=r(summeBrutto-svB-szSV-ls-szLS6-szLSUeber)
@@ -2800,15 +2834,43 @@ function berechneLohnzettel(alleTage,p){
     urlaubStd,urlaubTage,urlaubSatz,urlaubB,feiertagStd,feiertagB,
     hoTage:hoTage.length,hoPauschale,hoFrei,tgFrei,tgStpfl,
     topf68_1,frei68_1,topf68_2,topf68_2Std,frei68_2,
-    ugBrutto,extrasSZ,szBrutto,szIn,szUeber,szSV,szSVR,szLS6,szLSUeber,jahressechstel,
+    ugBrutto,extrasSZ,szBrutto,szIn,szUeber,szSV,szSVR,szSVBasis,szLS6,szLSUeber,szNachgeholt,jahressechstel,szVor:vor,szNach,
     extrasCalc,extrasBruttoTotal,extrasFrei,extrasLfd,
     lfdBrutto,summeBrutto,stpflB,svBasis,svBasisRoh,svB,svR,ls,netto,
     zaTopfNeu,zaZugang,zaEntnahme,zaTopfSaldo,zaTopfEnde,zaTopfMax,zaTopfStart,stundensatz,taggeld,stundenGesamt,saetze:s}
 }
 
+// ── Sonderzahlungen im Jahresverlauf ─────────────────────────────────────────
+// Stand vor einem Monat: monate (seit Jänner, auch ohne Bezug), lfd (laufende Bezüge), verbraucht (vom Jahressechstel), basis (begünstigte
+// Sonderzahlungen nach SV), versteuert (davon über dem Freibetrag schon mit 6 % besteuert), steuer6, anzahl,
+// svBasis (bisher SV-pflichtige Sonderzahlungen des Jahres), ueberhang (Teil über dem Sechstel, für den Lohnsteuer nach Tarif anfiel), luecken (geschätzte Monate)
+const SZ_NULL={monate:0,lfd:0,verbraucht:0,basis:0,versteuert:0,steuer6:0,anzahl:0,svBasis:0,ueberhang:0,luecken:[]}
+// Ohne Kenntnis der Vormonate: jeder zählt mit dem Grundgehalt
+function szVorLuecke(monat,grundgehalt){return{...SZ_NULL,monate:monat-1,lfd:r((monat-1)*grundgehalt),luecken:Array.from({length:monat-1},(_,i)=>i+1)}}
+// Rechnet Jänner bis zum Vormonat von d mit den aktuellen Regeln durch. monate: { Monat: Datensatz } desselben Jahres.
+// Fehlt ein Monat, zählt das Grundgehalt des nächstgelegenen erfassten Monats (bei gleichem Abstand des früheren);
+// Monate vor cfg.eintritt ('JJJJ-MM', falls bekannt) zählen mit 0.
+function sonderzahlungsStand(d,monate,cfg={}){
+  let st=SZ_NULL
+  const da=Object.keys(monate).map(Number).filter(m=>m<d.monat),nah=m=>[...da,d.monat].sort((a,b)=>Math.abs(a-m)-Math.abs(b-m)||a-b)[0]
+  for(let m=1;m<d.monat;m++){
+    if(da.includes(m))st=rechneMonat(monate[m],cfg,st).lz.szNach
+    else if(cfg.eintritt&&monatKey(m,d.jahr)<cfg.eintritt)st={...st,monate:m}
+    else{const q=nah(m);st={...st,monate:m,lfd:r(st.lfd+((q===d.monat?d:monate[q]).grundgehalt||0)),luecken:[...st.luecken,m]}}
+  }
+  return st
+}
+// Einschleifung (§77 Abs 4, §41 Abs 4 EStG): höchstens 30 % der Beträge über der Einschleifgrenze. Liefert, um wie viel die 6 %-Steuer
+// des Jahres nach einer Neuberechnung sinkt – nur für den Hinweis, die Monatsabrechnung zieht sie nicht ab.
+function einschleifungErsparnis(lz,w){
+  const n=lz.szNach;if(!(lz.jahressechstel>w.szFreigrenze))return 0
+  return r(Math.max(0,n.steuer6-0.3*Math.max(0,n.basis-w.szEinschleif)))
+}
+
 // Ganzer Monat aus einem Datensatz (Eingaben) und Rechenparametern (Stundenteiler, Sätze;
 // avNeu: Dienstverhältnis begann nach dem 31.12.2026 (Einstellungen), Standard: bestand schon)
-function rechneMonat(d,cfg={}){
+// szVor: Stand der Sonderzahlungen vor diesem Monat (sonderzahlungsStand); ohne Angabe zählen die Vormonate mit dem Grundgehalt
+function rechneMonat(d,cfg={},szVor=null){
   const teiler=cfg.teiler>0?cfg.teiler:143
   const stundensatz=r((d.grundgehalt||0)/teiler)
   const werte=werteFuer(d.jahr)
@@ -2816,7 +2878,7 @@ function rechneMonat(d,cfg={}){
   const ruhe=verteileAbwesenheit(tage,d.ruheStart||0)
   const lz=berechneLohnzettel(tage,{grundgehalt:d.grundgehalt||0,stundensatz,taggeld:d.taggeld||0,
     zaTopfMax:d.zaTopfMax||0,zaTopfStart:d.zaTopfStart||0,urlaubsgeldAktiv:!!d.urlaubsgeldAktiv,
-    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,avNeu:!!cfg.avNeu,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d)})
+    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,avNeu:!!cfg.avNeu,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d),monat:d.monat,szVor})
   return{tage,ruhe,lz,werte,teiler,avNeu:!!cfg.avNeu}
 }
 
@@ -2905,7 +2967,20 @@ function pruefeMonat(d,res){
   mtLaender.filter(l=>TAGGELD_FREI[l]==null).forEach(l=>warn('„'+LAENDER[l]+'“: kein österreichischer Auslandsreisesatz hinterlegt – steuerfreies Taggeld nur bis zum Inlandssatz von '+fmtE(TAGGELD_FREI.AT)+' angenommen. Bitte prüfen.'))
   if(lz.tgStpfl>0)info('Taggeld über dem steuerfreien Satz: '+fmtE(lz.tgStpfl)+' sind steuer- und SV-pflichtig.')
   if(mt.length)ann('Taggeld gilt bis zum Satz des Einsatzlandes als steuerfrei. Ob die Voraussetzungen erfüllt sind (Dauer, Entfernung, Mittelpunkt der Tätigkeit), prüft der Rechner nicht.')
-  if(lz.szBrutto>0)ann('Sonderzahlung: Jahressechstel genähert als 2 × Grundgehalt; Freibetrag 620 € wird als noch nicht verbraucht angenommen.')
+  // Sonderzahlungen im Jahresverlauf: je Sachverhalt höchstens ein Hinweis, nur wenn er diesen Monat betrifft
+  const sv0=lz.szVor,w0=werte.w
+  if(lz.szBrutto>0){
+    const n=sv0.luecken.length,erspart=d.monat===12||sv0.anzahl>0?einschleifungErsparnis(lz,w0):0
+    if(lz.szIn>0&&lz.szNach.basis>w0.szStufe6)warn('Sonderzahlungen über '+fmtE(w0.szStufe6)+' im Jahr: Darüber gelten 27 % und 35,75 %, gerechnet wird mit 6 %. Die Lohnsteuer ist hier zu niedrig.')
+    if(lz.szNachgeholt>0)info('Das Jahressechstel liegt jetzt über der Freigrenze von '+fmtE(w0.szFreigrenze)+'. Darin enthalten: '+fmtE(lz.szNachgeholt)+' Lohnsteuer für frühere Sonderzahlungen, die bisher steuerfrei waren.')
+    if(lz.jahressechstel<=w0.szFreigrenze&&sv0.steuer6>0)info('Das Jahressechstel liegt jetzt unter der Freigrenze von '+fmtE(w0.szFreigrenze)+'. Der Arbeitgeber kann bereits abgezogene '+fmtE(sv0.steuer6)+' Lohnsteuer gutschreiben; hier nicht eingerechnet.')
+    if(erspart>0)info('Einschleifung: '+fmtE(erspart)+' Lohnsteuer auf die Sonderzahlungen des Jahres können zurückkommen – vom Arbeitgeber bei der letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung. Hier nicht eingerechnet.')
+    if(n)info((n===1?'1 Monat seit Jänner ist nicht erfasst.':n+' Monate seit Jänner sind nicht erfasst.')+' Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen.'+(settings.eintritt?'':' Erst heuer eingetreten? Bitte in den Einstellungen angeben.'))
+    ann('Das Jahressechstel rechnet nach Arbeitsmonaten, nicht nach dem Tag der Auszahlung.')
+  }
+  if(d.monat===12&&lz.szNach.verbraucht-lz.jahressechstel>0.005)info('Kontrollsechstel: '+fmtE(lz.szNach.verbraucht-lz.jahressechstel)+' an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im Dezember nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet.')
+  // Gegenrichtung (§77 Abs 4a Z 2 EStG): Überhang versteuert, am Jahresende aber noch Platz im Sechstel
+  else if(d.monat===12&&lz.szNach.ueberhang>0&&lz.jahressechstel-lz.szNach.verbraucht>0.005)info('Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet.')
   if(tage.some(t=>t.istFeiertag&&t.gesamtStunden>0))ann('Feiertagsarbeit: Grundvergütung + 100 % Zuschlag, Feiertagsentgelt zählt zum §68/1-Freibetrag.')
   ann('Lohnsteuer nach Tarif '+werte.jahr+' mit Verkehrsabsetzbetrag und Werbungskostenpauschale – ohne Pendlerpauschale, Familienbonus und andere Absetzbeträge.')
   ann('Stundensatz = Grundgehalt ÷ '+res.teiler+'. Zuschläge und Taggeld eines Monats erscheinen meist am Lohnzettel des Folgemonats.')
@@ -3040,7 +3115,7 @@ function rhythmusMonat(modell,start,monat,jahr,t,land,region){
 // ═══════════════════════════════════════════════════════════════════════════
 // App – Oberfläche, Speicherung, Navigation
 // ═══════════════════════════════════════════════════════════════════════════
-const APP_VERSION='3.10.1'
+const APP_VERSION='3.11.0'
 
 // Quelltext der Seite im Originalzustand (vor jeder JS-Änderung) — Basis zum Zurückschreiben der Einstellungen
 const SOURCE_HTML=(()=>{const c=window.pcQuelle?window.pcQuelle():document.documentElement.cloneNode(true);c.removeAttribute('data-theme');return'<!DOCTYPE html>\n'+c.outerHTML})()
@@ -3053,7 +3128,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}}
 
 // ── Einstellungen (in HTML eingebettet + localStorage, neuere Quelle gewinnt) ─
-const DEFAULT_SETTINGS={grundgehalt:0,teiler:143,land:'AT',region:'',taggeld:0,zaTopfMax:0,lehrling:false,avNeu:false,
+const DEFAULT_SETTINGS={grundgehalt:0,teiler:143,land:'AT',region:'',taggeld:0,zaTopfMax:0,lehrling:false,avNeu:false,eintritt:'',
   buero:8.25,bueroFr:5.5,ho:8.25,hoFr:5.5,montage:10,reiseArbeit:10,reisezeit:0,theme:'light',
   turnus:{customOn:12,customOff:2,stunden:10,reise:false,reiseArbeit:0,reisezeit:8,za:true},
   modell:'',modellStart:'',eigeneModelle:[],saetze:{...DEFAULT_SAETZE},toleranz:1,urlaubAnspruch:25,urlaubMonate:3,urlaubMitPraemie:false,urlaubStaende:{},writeFile:false,lang:'de',zeitCodes:{},_hellV23:true}
@@ -3076,7 +3151,7 @@ function loadSettings(){
 }
 let settings=loadSettings()
 function persistSettings(){settings._saved=Date.now();lsSet('lzr_settings',settings)}
-function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze,avNeu:!!settings.avNeu}}
+function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze,avNeu:!!settings.avNeu,eintritt:settings.eintritt||''}}
 
 // ── State des geöffneten Monats ──────────────────────────────────────────────
 const DS_FIELDS=['monat','jahr','grundgehalt','taggeld','zaTopfMax','zaTopfStart','ruheStart','lehrling','urlaubsgeldAktiv','urlaubsgeldBetrag','extras','dayMap','urlaubSatz','urlaubDurchschnitt']
@@ -3150,9 +3225,19 @@ function urlaubStand(m,j){
     if(ein(nk)){start=st[nk];dazu=0}else{dazu=km===1?anspruch:0;start=r(ende+dazu)}
   }
 }
+// Monat samt Jahresverlauf rechnen. Vormonate mit gespeicherter Fassung zählen mit deren Eingaben, sonst mit dem Entwurf – immer neu mit den
+// aktuellen Regeln gerechnet, nie mit alten Ergebnisbeträgen. Darum zeigt ein gespeicherter Monat „veraltet“, wenn ein früherer neu gespeichert
+// wird und sich dadurch sein Ergebnis ändert. Nur nötig bei Sonderzahlung und im Dezember (Kontrollsechstel).
+function hatSonderzahlung(d){return!!(d.urlaubsgeldAktiv&&d.urlaubsgeldBetrag>0)||(d.extras||[]).some(e=>e.steuer==='begunstigt'&&e.betrag>0)}
+function rechneImJahr(d,recs){
+  if(!hatSonderzahlung(d)&&d.monat!==12)return rechneMonat(d,cfg())
+  recs=recs||readMonate();const monate={}
+  for(let m=1;m<d.monat;m++){const rec=recs[monatKey(m,d.jahr)],vd=rec&&(rec.saved?rec.saved.data:recDaten(rec));if(vd)monate[m]=vd}
+  return rechneMonat(d,cfg(),sonderzahlungsStand(d,monate,cfg()))
+}
 function recGeaendert(rec){return!!(rec&&rec.saved&&rec.draft&&JSON.stringify(rec.draft.data)!==JSON.stringify(rec.saved.data))}
 // Veraltet: eine Neuberechnung der gespeicherten Eingaben mit aktuellen Regeln und Einstellungen ergibt andere Werte
-function recVeraltet(rec){if(!rec||!rec.saved)return false;try{return!ergGleich(rec.saved.erg,zusammenfassung(rechneMonat(rec.saved.data,cfg())))}catch(e){return false}}
+function recVeraltet(rec){if(!rec||!rec.saved)return false;try{return!ergGleich(rec.saved.erg,zusammenfassung(rechneImJahr(rec.saved.data)))}catch(e){return false}}
 function recBadges(rec,opt={}){
   if(!rec)return'<span class="badge b-fehlt">'+(opt.leer||'nicht erfasst')+'</span>'
   let h=`<span class="badge b-${rec.status}">${{offen:'offen',gespeichert:'gespeichert',abgerechnet:'abgerechnet'}[rec.status]}</span>`
@@ -3211,7 +3296,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function speichereMonat(){
   flushAutosave()
   const key=curKey(),recs=readMonate(),rec=recs[key]||{status:'offen',created:Date.now(),history:[]}
-  const snap=snapshot(),erg=zusammenfassung(rechneMonat(snap,cfg()))
+  const snap=snapshot(),erg=zusammenfassung(rechneImJahr(snap))
   if(rec.saved){
     const gleich=JSON.stringify(rec.saved.data)===JSON.stringify(snap)&&ergGleich(rec.saved.erg,erg)
     if(gleich){toast('Keine Änderungen – '+monatName(key)+' ist aktuell gespeichert');return}
@@ -3227,7 +3312,7 @@ function speichereMonat(){
 // Gespeicherte Fassung bewusst mit aktuellen Regeln neu berechnen (Eingaben bleiben gleich)
 function neuBerechnen(key){
   const recs=readMonate(),rec=recs[key];if(!rec||!rec.saved)return
-  const neu=zusammenfassung(rechneMonat(rec.saved.data,cfg()))
+  const neu=zusammenfassung(rechneImJahr(rec.saved.data))
   const alt=rec.saved.erg
   if(!confirm(monatName(key)+' neu berechnen?\n\nNetto bisher '+fmtE(alt.netto)+' → neu '+fmtE(neu.netto)+'\nBrutto bisher '+fmtE(alt.brutto)+' → neu '+fmtE(neu.brutto)+'\n\nDie bisherige Fassung bleibt im Verlauf erhalten.'))return
   rec.history=[...(rec.history||[]),{at:rec.saved.at,erg:alt,grund:'Neuberechnung'}].slice(-12)
@@ -3467,7 +3552,7 @@ function buildDDContent(key){
 function render(){
   if(!brauchtDurchschnitt(state))state.urlaubDurchschnitt=null
   else if(!state.urlaubDurchschnitt)state.urlaubDurchschnitt=urlaubDurchschnittFuer(snapshot())
-  const snap=snapshot(),res=rechneMonat(snap,cfg())
+  const snap=snapshot(),res=rechneImJahr(snap)
   state.stundensatz=res.lz.stundensatz
   state._res=res
   state._tageMap={};res.tage.forEach(t=>state._tageMap[dateKey(t.datum)]=t)
@@ -3674,9 +3759,10 @@ function renderLohnzettel(){
       (lz.ugBrutto>0?bnRow('Urlaubsgeld',lz.ugBrutto,false,false,true):'')+
       (lz.extrasSZ>0?bnRow('§67-Prämien',lz.extrasSZ,false,false,true):'')+
       bnRow('SV Sonderzahlung '+svLabel(lz.szSVR),-lz.szSV,false,false,true)+
-      bnRow('Lohnsteuer 6 % ('+fmt(w.szFreibetrag)+' € frei)',-lz.szLS6,false,false,true)+
+      (lz.szBrutto>lz.szSVBasis?note('gedeckelt bei der Höchstbeitragsgrundlage für Sonderzahlungen '+fmtE(w.hbglSZJahr)+' im Jahr'):'')+
+      bnRow('Lohnsteuer 6 % ('+(lz.szVor.basis<w.szFreibetrag?fmt(w.szFreibetrag-lz.szVor.basis)+' € frei':'Freibetrag verbraucht')+')',-lz.szLS6,false,false,true)+
       (lz.szUeber>0?bnRow('LSt Teil über Jahressechstel',-lz.szLSUeber,false,false,true):'')+
-      note('Jahressechstel (Näherung 2 × Grundgehalt): '+fmtE(lz.jahressechstel)):'')+
+      note('Jahressechstel aus den laufenden Bezügen seit Jänner: '+fmtE(lz.jahressechstel)+(lz.szVor.verbraucht>0?', davon schon verbraucht: '+fmtE(lz.szVor.verbraucht):'')):'')+
     '<hr class="bn-sep strong">'+
     bnRow('Netto geschätzt',lz.netto,true,true,false)+
     `<p class="hint">Werte ${werte.jahr}: SV gedeckelt bei ${fmtE(w.hbglMonat)}, Lohnsteuer-Tarif inkl. Verkehrsabsetzbetrag, Zuschläge steuerfrei nach §68 (${fmt(w.frei68_1)} € bzw. ${w.frei68_2Std} h / ${fmt(w.frei68_2)} €), Taggeld bis zum Satz des Einsatzlandes. Pendlerpauschale, Familienbonus usw. sind nicht berücksichtigt.</p>`
@@ -4008,7 +4094,7 @@ function jahresDaten(jahr){
   return MONATE.map((name,i)=>{
     const key=monatKey(i+1,jahr),rec=recs[key]
     if(!rec)return{key,name,m:i+1,fehlt:true}
-    const erg=rec.saved?rec.saved.erg:zusammenfassung(rechneMonat(recDaten(rec),cfg()))
+    const erg=rec.saved?rec.saved.erg:zusammenfassung(rechneImJahr(recDaten(rec)))
     const istN=rec.ist&&rec.ist.werte&&rec.ist.werte.netto
     return{key,name,m:i+1,rec,erg,status:rec.status,geschaetzt:!rec.saved,istNetto:istN==null||istN===''?null:+istN}
   })
@@ -4122,7 +4208,7 @@ function renderAbrechnungen(){
   if(!keys.length){el.innerHTML='<p class="hint" style="margin:0;">Noch keine Monate erfasst. Sobald du im Lohnrechner Tage einträgst, wird der Monat hier automatisch als „offen“ geführt.</p>';renderVergleich();return}
   const dt=t=>new Date(t).toLocaleString(window.PC_LOCALE||'de-AT',{dateStyle:'short',timeStyle:'short'})
   el.innerHTML=keys.map(k=>{
-    const rec=recs[k],erg=rec.saved?rec.saved.erg:zusammenfassung(rechneMonat(recDaten(rec),cfg())),ver=recVeraltet(rec)
+    const rec=recs[k],erg=rec.saved?rec.saved.erg:zusammenfassung(rechneImJahr(recDaten(rec))),ver=recVeraltet(rec)
     const meta=rec.saved?'gespeichert '+dt(rec.saved.at)+(rec.saved.aktualisiert?' (aktualisiert)':''):'zuletzt bearbeitet '+dt(rec.draft?rec.draft.at:rec.created)
     const hist=(rec.history||[]).length?' · '+rec.history.length+(rec.history.length===1?' frühere Fassung':' frühere Fassungen'):''
     return`<div class="rec-item"><input type="checkbox" aria-label="${monatName(k)} vergleichen" ${state.vergleich.includes(k)?'checked':''} onchange="vergleichToggle('${k}',this.checked)">
@@ -4151,7 +4237,7 @@ function renderVergleich(){
   const card=$('vergleich-card'),keys=[...state.vergleich].sort()
   if(keys.length<2){card.hidden=true;return}
   card.hidden=false
-  const recs=readMonate(),ergs=keys.map(k=>recs[k].saved?recs[k].saved.erg:zusammenfassung(rechneMonat(recDaten(recs[k]),cfg())))
+  const recs=readMonate(),ergs=keys.map(k=>recs[k].saved?recs[k].saved.erg:zusammenfassung(rechneImJahr(recDaten(recs[k]))))
   const f=(v,e)=>e==='€'?fmtE(v):e==='h'?fmtH(v)+' h':String(v)
   $('vergleich-table').innerHTML=`<table><thead><tr><th></th>${keys.map(k=>`<th class="r">${monatName(k)}${recs[k].saved?'':' *'}</th>`).join('')}<th class="r">Differenz</th></tr></thead><tbody>${
     VERGLEICH_ZEILEN.map(([k,l,e])=>{const a=ergs[0][k]||0,b=ergs[ergs.length-1][k]||0,d=r(b-a)
@@ -4172,7 +4258,7 @@ function monatCSV(key){
   if(key===curKey())flushAutosave()
   const rec=readMonate()[key],data=key===curKey()?snapshot():recDaten(rec)
   if(!data)return null
-  const res=rechneMonat(data,cfg()),lz=res.lz,ist=(rec&&rec.ist)||{},w=ist.werte||{}
+  const res=rechneImJahr(data),lz=res.lz,ist=(rec&&rec.ist)||{},w=ist.werte||{}
   // Gespeicherte Monate exportieren die eingefrorene Fassung, offene die aktuelle Berechnung
   const fest=rec&&rec.saved&&!(key===curKey()&&recGeaendert(rec))
   const erg=fest?rec.saved.erg:zusammenfassung(res),zeilen=erg.lohnarten
@@ -4216,16 +4302,17 @@ function druckeAnsicht(view){
 // ── Import, Migration, Löschen ───────────────────────────────────────────────
 // Altes Format (bis v1.1): benannte Datensätze → je Monat ein gespeicherter Datensatz
 function alterDatensatzZuRec(d,saved,name){
-  const erg=zusammenfassung(rechneMonat(d,cfg()))
+  const erg=zusammenfassung(rechneImJahr(d))
   return{status:'gespeichert',created:saved||Date.now(),history:[],draft:{data:d,at:saved||Date.now()},
     saved:{data:d,erg,at:saved||Date.now(),calcVersion:CALC_VERSION,teiler:cfg().teiler,saetze:clone(cfg().saetze),name}}
 }
 function normDaten(d){const n={...neuerMonatDaten(d.monat,d.jahr),...d};n.extras=n.extras||[];n.dayMap=n.dayMap||{};return n}
 function migriereAlteDatensaetze(){
   if(lsGet('lzr_migriert_v2',false))return 0
-  const alt=lsGet('lzr_datasets',[]),recs=readMonate();let n=0
+  const alt=lsGet('lzr_datasets',[]),recs=readMonate(),neu=new Set();let n=0
   ;[...alt].reverse().forEach(e=>{const d=e&&e.data;if(!d||!d.monat||!d.jahr)return
-    const k=monatKey(d.monat,d.jahr);if(!recs[k]||recs[k].saved?.name){recs[k]=alterDatensatzZuRec(normDaten(d),e.saved,e.name);n++}})
+    const k=monatKey(d.monat,d.jahr);if(!recs[k]||recs[k].saved?.name){recs[k]=alterDatensatzZuRec(normDaten(d),e.saved,e.name);neu.add(k);n++}})
+  neu.forEach(k=>{recs[k].saved.erg=zusammenfassung(rechneImJahr(recs[k].saved.data,recs))})  // erst jetzt ist der Jahresverlauf vollständig
   if(n)writeMonate(recs)
   lsSet('lzr_migriert_v2',true)
   return n
@@ -4273,7 +4360,7 @@ const T_NUM=['customOn','customOff','stunden','reiseArbeit','reisezeit'],T_BOOL=
 const Z_PCT=['samstag','lenkzeit','ueberlauf'],Z_EUR=['onSite','ho','montagePraemie']
 function fillSettingsForm(src){
   SET_NUM.forEach(k=>$('s-'+k).value=src[k]??DEFAULT_SETTINGS[k])
-  $('s-lehrling').checked=!!src.lehrling;$('s-avNeu').checked=!!src.avNeu
+  $('s-lehrling').checked=!!src.lehrling;$('s-avNeu').checked=!!src.avNeu;$('s-eintritt').value=src.eintritt||''
   $('s-urlaubMitPraemie').checked=!!src.urlaubMitPraemie
   $('s-theme').value=src.theme||'auto'
   $('s-lang').value=window.PC_LANG||'de'
@@ -4326,7 +4413,7 @@ function saveSettings(){
   settings.urlaubMonate=Math.min(12,Math.max(1,Math.round(settings.urlaubMonate)||3))
   settings.urlaubMitPraemie=$('s-urlaubMitPraemie').checked
   settings.lehrling=$('s-lehrling').checked
-  settings.avNeu=$('s-avNeu').checked
+  settings.avNeu=$('s-avNeu').checked;settings.eintritt=/^\d{4}-(0[1-9]|1[0-2])$/.test($('s-eintritt').value)?$('s-eintritt').value:''
   settings.theme=$('s-theme').value
   settings.writeFile=$('s-writeFile').checked
   const t=getTurnus()

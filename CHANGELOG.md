@@ -2,6 +2,22 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.11.0] – 2026-12-24
+
+### Neu
+- Einstellung „Eintritt (Monat)“ (Einstellungen → Grunddaten, freiwillig): Bei Eintritt im laufenden Jahr zählen die Monate davor beim Jahressechstel mit 0.
+- Hinweise zu Sonderzahlungen, jeweils nur, wenn sie den Monat betreffen: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung (§ 77 Abs 4, § 41 Abs 4 EStG), Kontrollsechstel im Dezember in beide Richtungen (§ 77 Abs 4a EStG): zu viel begünstigt besteuert, oder ein Teil nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Einschleifung, Gutschrift und Kontrollsechstel sind nicht eingerechnet.
+
+### Behoben
+- Lohnsteuer auf Sonderzahlungen über das ganze Jahr (§ 67 Abs 1 und 2 EStG): Das Jahressechstel ergibt sich aus den laufenden Bezügen seit Jänner samt steuerpflichtigen Zulagen und Überstunden statt aus 2 × Grundgehalt. Der Freibetrag von 620 € gilt nur einmal im Jahr, und was frühere Sonderzahlungen vom Sechstel verbraucht haben, fehlt den späteren; der Teil darüber wird nach Tarif besteuert. Steigt das Sechstel später über die Freigrenze, wird die Steuer auf frühere Sonderzahlungen nachgeholt.
+- Sozialversicherung auf Sonderzahlungen: Die Höchstbeitragsgrundlage (2027: 14.820 €) gilt für alle Sonderzahlungen eines Kalenderjahres zusammen statt für jede einzeln (§ 54 Abs 1 ASVG).
+
+### Geändert
+- Frühere Monate wirken auf spätere: Vormonate zählen mit den Eingaben der gespeicherten Fassung, sonst mit dem Entwurf, immer nach den aktuellen Regeln. Gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“, wenn sich ihr Ergebnis ändert – auch wenn ein früherer Monat neu gespeichert wird.
+
+### Bekannte Einschränkung
+- Das Jahressechstel rechnet nach Arbeitsmonaten, nicht nach dem Tag der Auszahlung. Fehlende Monate zählen mit dem Grundgehalt des nächstgelegenen erfassten Monats. Über 25.000 € begünstigte Sonderzahlungen im Jahr gelten 27 % und 35,75 %; gerechnet wird weiter mit 6 %, die App warnt.
+
 ## [3.10.1] – 2026-12-24
 
 ### Neu
