@@ -264,3 +264,97 @@ test('SV-Jahresgrenze: der Jahreswechsel setzt zurück', () => {
   speichere(b, 1, 9000, 9000, 2027); speichere(b, 6, 9000, 9000, 2027)
   assert.deepEqual([basis(6, 2026), basis(11, 2026), basis(1, 2027), basis(6, 2027)], [9000, 4860, 9000, 5820])
 })
+
+// ── Hinweise, Ergebnis und Einstellung „Eintritt (Monat)“ ────────────────────
+// Speichert die Monate bis auf den letzten, öffnet diesen und liefert seine Hinweise zu Sonderzahlungen
+const SZ_TEXT = /Jahressechstel|Einschleifung|Kontrollsechstel|Sonderzahlungen über/
+const ansicht = (monate, settings = {}) => {
+  const b = ladeApp({ storage: { lzr_migriert_v2: true, lzr_settings: { _saved: 1, _hellV23: true, ...settings } } })
+  for (const [m, x] of Object.entries(monate)) speichere(b, m, x.g, x.sz)
+  return { b, texte: JSON.parse(b.run('JSON.stringify(state._hinweise.map(h=>h.text))')).filter((t) => SZ_TEXT.test(t)) }
+}
+const ANNAHME = /^Das Jahressechstel rechnet nach Arbeitsmonaten/
+const erwarte = (monate, ...muster) => {
+  const { texte } = ansicht(monate)
+  assert.equal(texte.length, muster.length, texte.join(' | '))
+  muster.forEach((m) => assert.ok(texte.some((t) => m.test(t)), m + ' fehlt in: ' + texte.join(' | ')))
+}
+
+test('Hinweise: ohne Sonderzahlung keiner, bei der ersten nur die Annahme', () => {
+  erwarte(reihe(1, 6, { g: 3000 }))
+  erwarte({ ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 3000 } }, ANNAHME)
+})
+
+test('Hinweis Einschleifung: ab der zweiten Sonderzahlung oder im Dezember, mit Betrag und Weg', () => {
+  const v = { ...reihe(1, 5, { g: 1491 }), 6: { g: 1491, sz: 1491 } }
+  erwarte(v, ANNAHME)
+  erwarte({ ...v, ...reihe(7, 10, { g: 1491 }), 11: { g: 1491, sz: 1491 } }, ANNAHME, /^Einschleifung: 115,56 € .*vom Arbeitgeber bei der letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung/)
+  erwarte({ ...reihe(1, 11, { g: 1491 }), 12: { g: 1491, sz: 1491 } }, ANNAHME, /^Einschleifung: 39,18 €/)
+})
+
+test('Hinweise: Freigrenze über- und unterschritten', () => {
+  erwarte({ ...reihe(1, 5, { g: 1200 }), 6: { g: 1200, sz: 1200 }, ...reihe(7, 10, { g: 2500 }), 11: { g: 2500, sz: 1000 } },
+    ANNAHME, /jetzt über der Freigrenze.*24,27 €/, /^Einschleifung: 75,50 €/)
+  erwarte({ 1: { g: 1500 }, 2: { g: 1500, sz: 1500 }, ...reihe(3, 10, { g: 1200 }), 11: { g: 1200, sz: 1000 } },
+    ANNAHME, /jetzt unter der Freigrenze.*39,64 €.*nicht eingerechnet/)
+})
+
+test('Hinweis Kontrollsechstel: nur im Dezember, auch ohne Sonderzahlung in diesem Monat', () => {
+  const v = { ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 6000 }, ...reihe(7, 11, { g: 1300 }) }
+  erwarte(v)
+  // begünstigt 6.000 €, ein Sechstel von 18.000 + 7.800 = 4.300 €
+  const { texte } = ansicht({ ...v, 12: { g: 1300 } })
+  assert.equal(texte.length, 1)
+  assert.match(texte[0].replace(/\s/g, ' '), /^Kontrollsechstel: 1.700,00 €/)
+})
+
+test('Warnung: über 25.000 € begünstigte Sonderzahlungen im Jahr', () => {
+  erwarte({ ...reihe(1, 5, { g: 16000 }), 6: { g: 16000, sz: 16000 }, ...reihe(7, 10, { g: 16000 }), 11: { g: 16000, sz: 16000 } }, ANNAHME, /27 % und 35,75 %/)
+})
+
+test('Hinweis fehlende Monate: Einzahl, Mehrzahl und Verweis auf den Eintritt', () => {
+  erwarte({ ...reihe(2, 5, { g: 3000 }), 6: { g: 3000, sz: 3000 } }, /^1 Monat seit Jänner ist nicht erfasst\..*Erst heuer eingetreten\?/, ANNAHME)
+  erwarte({ 1: { g: 3000 }, 6: { g: 3000, sz: 3000 } }, /^4 Monate seit Jänner sind nicht erfasst\./, ANNAHME)
+  const mit = ansicht({ 5: { g: 3000 }, 6: { g: 3000, sz: 3000 } }, { eintritt: '2027-04' }).texte
+  assert.ok(mit.some((t) => /^1 Monat seit/.test(t) && !/heuer eingetreten/.test(t)))
+})
+
+test('Ergebnis: Freibetrag, verbrauchtes Sechstel und SV-Jahresgrenze stehen in der Rechnung', () => {
+  const bn = (m) => { const { b } = ansicht(m); b.run('geheZu("ergebnis");renderRechner()'); return b.dom.window.document.getElementById('bn-section').textContent }
+  const eins = { ...reihe(1, 5, { g: 9000 }), 6: { g: 9000, sz: 9000 } }
+  assert.match(bn(eins), /Lohnsteuer 6 % \(620,00 € frei\)/)
+  assert.doesNotMatch(bn(eins), /Sonderzahlungen .* im Jahr|schon verbraucht/)
+  const zwei = bn({ ...eins, ...reihe(7, 10, { g: 9000 }), 11: { g: 9000, sz: 9000 } })
+  assert.match(zwei, /Freibetrag verbraucht/)
+  assert.match(zwei, /gedeckelt bei der Höchstbeitragsgrundlage für Sonderzahlungen .* im Jahr/)
+  assert.match(zwei, /davon schon verbraucht: /)
+})
+
+test('Einstellung „Eintritt (Monat)“: wird gespeichert, wirkt auf die Rechnung und lässt sich leeren', () => {
+  const { b } = ansicht({ 5: { g: 3000 }, 6: { g: 3000, sz: 3000 } })
+  const setze = (v) => b.run(`geheZu('einstellungen');fillSettingsForm(settings);document.getElementById('s-eintritt').value='${v}';saveSettings();rechneImJahr(readMonate()['2027-06'].saved.data).lz.jahressechstel`)
+  assert.equal(setze('2027-05'), 2000)     // 6.000 ÷ 6 × 2
+  assert.equal(b.storage().lzr_settings.eintritt, '2027-05')
+  assert.equal(veraltet(b, '2027-06'), true)
+  b.run('fillSettingsForm(settings)')
+  assert.equal(b.run(`document.getElementById('s-eintritt').value`), '2027-05')
+  assert.equal(setze(''), 6000)
+  assert.equal(b.storage().lzr_settings.eintritt, '')
+  assert.equal(veraltet(b, '2027-06'), false)
+})
+
+test('Englisch: alle neuen Hinweise sind übersetzt', () => {
+  const faelle = [
+    { ...reihe(1, 5, { g: 1491 }), 6: { g: 1491, sz: 1491 }, 11: { g: 1491, sz: 1491 } },
+    { 1: { g: 3000 }, 3: { g: 3000, sz: 3000 } },
+    { 1: { g: 1200, sz: 1200 }, 2: { g: 4000, sz: 1000 } },
+    { 1: { g: 1500, sz: 1500 }, 2: { g: 1000, sz: 1000 } },
+    { ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 6000 }, ...reihe(7, 11, { g: 1300 }), 12: { g: 1300 } },
+    { 1: { g: 16000, sz: 16000 }, 2: { g: 16000, sz: 16000 } },
+  ]
+  for (const s of [{}, { eintritt: '2020-01' }]) for (const f of faelle) {
+    const { b, texte } = ansicht(f, { lang: 'en', ...s })
+    assert.ok(texte.length > 0)
+    for (const t of texte) assert.doesNotMatch(b.run(`pcT(${JSON.stringify(t)})`), /[äöüß]|Jahr|Lohnsteuer|Sonderzahlung/, t)
+  }
+})

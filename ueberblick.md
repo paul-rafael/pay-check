@@ -87,7 +87,8 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 ### Hinweise & Annahmen
 - **Warnungen**: über 12 h am Tag, über 60 h pro Woche, ZA-Maximum erreicht, negativer ZA-Saldo, Montage ohne Taggeld, ZA/Ruhezeit an Wochenend- oder Feiertagen, fehlende Steuerwerte für das Jahr
 - **Hinweise**: ZA-Topf fast voll, Ruhezeit reichte nicht, Taggeld über dem steuerfreien Satz, Deutschland ohne Bundesland, nur landesweite Feiertage (CH, ES)
-- **Annahmen**: Taggeld-Voraussetzungen, Jahressechstel, Feiertagsarbeit, Lohnsteuer ohne Absetzbeträge, Stundenteiler
+- **Hinweise zu Sonderzahlungen**: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung, Kontrollsechstel im Dezember; Warnung über 25.000 € im Jahr
+- **Annahmen**: Taggeld-Voraussetzungen, Jahressechstel nach Arbeitsmonaten, Feiertagsarbeit, Lohnsteuer ohne Absetzbeträge, Stundenteiler
 
 ---
 
@@ -169,9 +170,9 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 | Taggeld | steuer- und SV-frei bis zum Satz des Einsatzlandes (AT 30 €, DE 35,30 €, CH 36,80 € …) |
 | Homeoffice | 1 € pro Tag, steuerfrei bis 3 € |
 | §68 EStG | Sonn-/Feiertag bis 400 € steuerfrei; Überstundenzuschläge 2026: 15 h, bis 170 € (2025: 18 h, 200 €) |
-| SV | 18,07 % (Sonderzahlungen 17,07 %), reduzierte AV bei geringem Einkommen, Höchstbeitragsgrundlage |
+| SV | 18,07 % (Sonderzahlungen 17,07 %), reduzierte AV bei geringem Einkommen, Höchstbeitragsgrundlage (Sonderzahlungen: eine Grenze für das ganze Jahr) |
 | Lohnsteuer | Tarif des Jahres inkl. Verkehrsabsetzbetrag und Werbungskostenpauschale |
-| Sonderzahlungen | 6 % bis zum Jahressechstel (genähert 2 × Grundgehalt), 620 € frei, steuerfrei bis zu einem Jahressechstel von 2.615 € (2025: 2.570 €, 2027: 2.675 €) |
+| Sonderzahlungen | 6 % bis zum Jahressechstel (laufende Bezüge seit Jänner ÷ Monate × 2), darüber Tarif; 620 € frei, einmal im Jahr; steuerfrei bis zu einem Jahressechstel von 2.615 € (2025: 2.570 €, 2027: 2.675 €) |
 | Steuerjahre | Werte für 2025 und 2026 hinterlegt; andere Jahre mit Ersatz und Warnung |
 
 Nicht berücksichtigt: Pendlerpauschale, Familienbonus Plus, AVAB/AEAB, Aufrollungen, Freibetragsbescheide, Sachbezüge, Krankenstand, Gewerkschaftsbeitrag, Vorschüsse, Pfändungen, abweichende KV-Regeln.
