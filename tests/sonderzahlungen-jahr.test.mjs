@@ -351,10 +351,37 @@ test('Englisch: alle neuen Hinweise sind übersetzt', () => {
     { 1: { g: 1500, sz: 1500 }, 2: { g: 1000, sz: 1000 } },
     { ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 6000 }, ...reihe(7, 11, { g: 1300 }), 12: { g: 1300 } },
     { 1: { g: 16000, sz: 16000 }, 2: { g: 16000, sz: 16000 } },
+    { 1: { g: 1000, sz: 4000 }, ...reihe(2, 12, { g: 3000 }) },
   ]
   for (const s of [{}, { eintritt: '2020-01' }]) for (const f of faelle) {
     const { b, texte } = ansicht(f, { lang: 'en', ...s })
     assert.ok(texte.length > 0)
     for (const t of texte) assert.doesNotMatch(b.run(`pcT(${JSON.stringify(t)})`), /[äöüß]|Jahr|Lohnsteuer|Sonderzahlung/, t)
   }
+})
+
+test('Hinweis Kontrollsechstel, Gegenrichtung: Überhang versteuert, im Dezember noch Platz im Sechstel (§ 77 Abs 4a Z 2)', () => {
+  const RUECK = /^Kontrollsechstel: Ein Teil .* nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist/
+  const kontrolle = (monate, settings) => ansicht(monate, settings).texte.filter((t) => /^Kontrollsechstel/.test(t))
+  const ab6 = { eintritt: '2027-06' }
+  const g = 3000
+  // Juni: Sechstel 3.000 ÷ 6 × 2 = 1.000 €, Überhang 750 €. Dezember: 21.000 ÷ 12 × 2 = 3.500 €, verbraucht 1.000 + 1.750 = 2.750 €
+  const fall = (nov) => ({ 6: { g, sz: 1750 }, ...reihe(7, 10, { g }), 11: { g, sz: nov } })
+  const { b, texte } = ansicht({ ...fall(1750), 12: { g } }, ab6)
+  assert.equal(texte.length, 1, texte.join(' | '))
+  assert.match(texte[0], RUECK)
+  const st = JSON.parse(b.run(`JSON.stringify((({jahressechstel,szNach})=>[jahressechstel,szNach.verbraucht,szNach.ueberhang])(rechneImJahr(readMonate()['2027-12'].saved.data).lz))`))
+  assert.deepEqual(st, [3500, 2750, 750])
+  // auch mit Sonderzahlung im Dezember, solange danach Platz bleibt
+  assert.match(kontrolle({ ...fall(1750), 12: { g, sz: 500 } }, ab6)[0], RUECK)
+  // November statt Dezember
+  assert.deepEqual(kontrolle(fall(1750), ab6), [])
+  // kein Überhang: Platz im Sechstel allein genügt nicht
+  assert.deepEqual(kontrolle({ ...reihe(1, 5, { g }), 6: { g, sz: 1750 }, ...reihe(7, 12, { g }) }), [])
+  // genau ausgeschöpft: 1.000 + 1.750 im Jahr, im Dezember die restlichen 750 €
+  assert.deepEqual(kontrolle({ ...fall(1750), 12: { g, sz: 750 } }, ab6), [])
+  // andere Richtung trotz Überhang: Juni 6.000 € begünstigt und 1.000 € Überhang, danach sinkt das Sechstel auf 4.300 €
+  const anders = kontrolle({ ...reihe(1, 5, { g }), 6: { g, sz: 7000 }, ...reihe(7, 12, { g: 1300 }) })
+  assert.equal(anders.length, 1)
+  assert.match(anders[0].replace(/\s/g, ' '), /^Kontrollsechstel: 1.700,00 € .* zu viel begünstigt/)
 })

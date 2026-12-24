@@ -6,7 +6,7 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 
 ### Neu
 - Einstellung „Eintritt (Monat)“ (Einstellungen → Grunddaten, freiwillig): Bei Eintritt im laufenden Jahr zählen die Monate davor beim Jahressechstel mit 0.
-- Hinweise zu Sonderzahlungen, jeweils nur, wenn sie den Monat betreffen: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung (§ 77 Abs 4, § 41 Abs 4 EStG), Kontrollsechstel im Dezember (§ 77 Abs 4a EStG). Einschleifung, Gutschrift und Kontrollsechstel sind nicht eingerechnet.
+- Hinweise zu Sonderzahlungen, jeweils nur, wenn sie den Monat betreffen: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung (§ 77 Abs 4, § 41 Abs 4 EStG), Kontrollsechstel im Dezember in beide Richtungen (§ 77 Abs 4a EStG): zu viel begünstigt besteuert, oder ein Teil nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Einschleifung, Gutschrift und Kontrollsechstel sind nicht eingerechnet.
 
 ### Behoben
 - Lohnsteuer auf Sonderzahlungen über das ganze Jahr (§ 67 Abs 1 und 2 EStG): Das Jahressechstel ergibt sich aus den laufenden Bezügen seit Jänner samt steuerpflichtigen Zulagen und Überstunden statt aus 2 × Grundgehalt. Der Freibetrag von 620 € gilt nur einmal im Jahr, und was frühere Sonderzahlungen vom Sechstel verbraucht haben, fehlt den späteren; der Teil darüber wird nach Tarif besteuert. Steigt das Sechstel später über die Freigrenze, wird die Steuer auf frühere Sonderzahlungen nachgeholt.

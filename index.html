@@ -107,6 +107,7 @@
 "{} Monate seit {} sind nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen. Erst heuer eingetreten? Bitte in den Einstellungen angeben.": "{} months since {} are not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing. Only joined this year? Please enter it in Settings.",
 "Das Jahressechstel rechnet nach Arbeitsmonaten, nicht nach dem Tag der Auszahlung.": "One sixth of annual pay is based on working months, not on the date of payment.",
 "Kontrollsechstel: {} € an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im {} nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet.": "Year-end check: {} € of special payments were taxed at the reduced rate in excess this year. Your employer taxes this subsequently in {} (exceptions e.g. parental leave, sick pay); not included here.",
+"Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet.": "Year-end check: part of this year’s special payments was taxed at the regular rates although one sixth of annual pay is not used up yet. Your employer must recalculate this at the reduced rate at the end of the year; not included here.",
 "Jahressechstel aus den laufenden Bezügen seit {}: {} €": "One sixth of annual pay, from regular earnings since {}: {} €",
 "Jahressechstel aus den laufenden Bezügen seit {}: {} €, davon schon verbraucht: {} €": "One sixth of annual pay, from regular earnings since {}: {} €, already used: {} €",
 "Lohnsteuer {} % (Freibetrag verbraucht)": "Wage tax {} % (allowance used up)",
@@ -2533,7 +2534,7 @@ const WERTE={
     hoMaxTag:0
   }
 }
-// szEinschleif: Grenze der Einschleifung (30 %-Regel) laut §77 Abs 4 und §41 Abs 4 EStG, je Jahr angepasst – aus Suchauszügen, Gesetzestext noch zu prüfen.
+// szEinschleif: Grenze der Einschleifung (30 %-Regel) laut §77 Abs 4 und §41 Abs 4 EStG, je Jahr angepasst – Werte am 2026-12-24 im RIS bestätigt.
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
 function werteFuer(jahr){
   if(WERTE[jahr])return{w:WERTE[jahr],jahr,exakt:true}
@@ -2823,7 +2824,8 @@ function berechneLohnzettel(alleTage,p){
   const szLSUeber=szUeber>0?r(lstMonat(bmgLfd+szUeber-svUeber,w)-ls):0
   // Stand nach diesem Monat = Ausgangspunkt des nächsten
   const szNach={monate:vor.monate+1,lfd:lfdJahr,verbraucht:r(vor.verbraucht+szIn),basis:szBasisJahr,
-    versteuert:szBesteuert?szPflichtig:vor.versteuert,steuer6:r(vor.steuer6+szLS6),anzahl:vor.anzahl+(szBrutto>0?1:0),svBasis:r(vor.svBasis+szSVBasis),luecken:vor.luecken}
+    versteuert:szBesteuert?szPflichtig:vor.versteuert,steuer6:r(vor.steuer6+szLS6),anzahl:vor.anzahl+(szBrutto>0?1:0),svBasis:r(vor.svBasis+szSVBasis),
+    ueberhang:r(vor.ueberhang+(szLSUeber>0?szUeber:0)),luecken:vor.luecken}
 
   const summeBrutto=r(lfdBrutto+extrasFrei+szBrutto)
   const netto=r(summeBrutto-svB-szSV-ls-szLS6-szLSUeber)
@@ -2841,8 +2843,8 @@ function berechneLohnzettel(alleTage,p){
 // ── Sonderzahlungen im Jahresverlauf ─────────────────────────────────────────
 // Stand vor einem Monat: monate (seit Jänner, auch ohne Bezug), lfd (laufende Bezüge), verbraucht (vom Jahressechstel), basis (begünstigte
 // Sonderzahlungen nach SV), versteuert (davon über dem Freibetrag schon mit 6 % besteuert), steuer6, anzahl,
-// svBasis (bisher SV-pflichtige Sonderzahlungen des Jahres), luecken (geschätzte Monate)
-const SZ_NULL={monate:0,lfd:0,verbraucht:0,basis:0,versteuert:0,steuer6:0,anzahl:0,svBasis:0,luecken:[]}
+// svBasis (bisher SV-pflichtige Sonderzahlungen des Jahres), ueberhang (Teil über dem Sechstel, für den Lohnsteuer nach Tarif anfiel), luecken (geschätzte Monate)
+const SZ_NULL={monate:0,lfd:0,verbraucht:0,basis:0,versteuert:0,steuer6:0,anzahl:0,svBasis:0,ueberhang:0,luecken:[]}
 // Ohne Kenntnis der Vormonate: jeder zählt mit dem Grundgehalt
 function szVorLuecke(monat,grundgehalt){return{...SZ_NULL,monate:monat-1,lfd:r((monat-1)*grundgehalt),luecken:Array.from({length:monat-1},(_,i)=>i+1)}}
 // Rechnet Jänner bis zum Vormonat von d mit den aktuellen Regeln durch. monate: { Monat: Datensatz } desselben Jahres.
@@ -2977,6 +2979,8 @@ function pruefeMonat(d,res){
     ann('Das Jahressechstel rechnet nach Arbeitsmonaten, nicht nach dem Tag der Auszahlung.')
   }
   if(d.monat===12&&lz.szNach.verbraucht-lz.jahressechstel>0.005)info('Kontrollsechstel: '+fmtE(lz.szNach.verbraucht-lz.jahressechstel)+' an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im Dezember nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet.')
+  // Gegenrichtung (§77 Abs 4a Z 2 EStG): Überhang versteuert, am Jahresende aber noch Platz im Sechstel
+  else if(d.monat===12&&lz.szNach.ueberhang>0&&lz.jahressechstel-lz.szNach.verbraucht>0.005)info('Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet.')
   if(tage.some(t=>t.istFeiertag&&t.gesamtStunden>0))ann('Feiertagsarbeit: Grundvergütung + 100 % Zuschlag, Feiertagsentgelt zählt zum §68/1-Freibetrag.')
   ann('Lohnsteuer nach Tarif '+werte.jahr+' mit Verkehrsabsetzbetrag und Werbungskostenpauschale – ohne Pendlerpauschale, Familienbonus und andere Absetzbeträge.')
   ann('Stundensatz = Grundgehalt ÷ '+res.teiler+'. Zuschläge und Taggeld eines Monats erscheinen meist am Lohnzettel des Folgemonats.')
