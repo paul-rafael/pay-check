@@ -87,7 +87,7 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 ### Hinweise & Annahmen
 - **Warnungen**: über 12 h am Tag, über 60 h pro Woche, ZA-Maximum erreicht, negativer ZA-Saldo, Montage ohne Taggeld, ZA/Ruhezeit an Wochenend- oder Feiertagen, fehlende Steuerwerte für das Jahr
 - **Hinweise**: ZA-Topf fast voll, Ruhezeit reichte nicht, Taggeld über dem steuerfreien Satz, Deutschland ohne Bundesland, nur landesweite Feiertage (CH, ES)
-- **Hinweise zu Sonderzahlungen**: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung, Kontrollsechstel im Dezember (beide Richtungen); Warnung über 25.000 € im Jahr
+- **Hinweise zu Sonderzahlungen**: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung, Kontrollsechstel im Dezember (beide Richtungen, mit Anzahl der geschätzten Monate), Eintritt im Widerspruch zu erfassten Monaten; Warnung über 25.000 € im Jahr
 - **Annahmen**: Taggeld-Voraussetzungen, Jahressechstel nach Arbeitsmonaten, Feiertagsarbeit, Lohnsteuer ohne Absetzbeträge, Stundenteiler
 
 ---
@@ -131,7 +131,7 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 - Export als CSV und PDF
 
 ### Alle Monate
-- Status: **offen**, **gespeichert**, **abgerechnet**, **geändert** (Eingaben weichen ab), **veraltet** (Neuberechnung ergibt andere Werte)
+- Status: **offen**, **gespeichert**, **abgerechnet**, **geändert** (Eingaben weichen ab), **veraltet** (Neuberechnung ergibt andere Werte; die Ursache steht dabei)
 - Gespeicherte Fassungen ändern sich nie von selbst; **Neu berechnen** nur bewusst, die alte Fassung bleibt im Verlauf
 - Öffnen, abgerechnet markieren, CSV, löschen
 - **Monatsvergleich**: mehrere Monate nebeneinander mit Differenz
@@ -227,7 +227,7 @@ Nicht berücksichtigt: Pendlerpauschale, Familienbonus Plus, AVAB/AEAB, Aufrollu
 
 - Eine HTML-Datei mit getrenntem Rechenkern und Oberfläche; Lohnzettel-Module in `lohnzettel/` werden nur bei Bedarf geladen
 - Kein Build-Schritt; GitHub Pages liefert `main` direkt aus
-- 63 automatische Tests: Referenzwerte der Berechnung, Zeitkonten, Status, Monatsübertrag, Schaltjahr, Steuerjahre, Export, Parser (Zahlenformate, negative Werte, Rundung, fehlerhafte Texterkennung, Belegstruktur)
+- Automatische Tests (`npm test`): Referenzwerte der Berechnung, Zeitkonten, Status, Monatsübertrag, Schaltjahr, Steuerjahre, Export, Parser (Zahlenformate, negative Werte, Rundung, fehlerhafte Texterkennung, Belegstruktur)
 - Statische Prüfungen: Syntax, keine persönlichen Einstellungen in der Datei, keine Emojis, keine externen Adressen, Prüfsummen der Bibliotheken
 - Releases mit Download `pay-check.html` über den Release-Workflow
 - Browser: getestet in Chromium; für Safari wird eine fehlende Stream-Funktion für PDF.js ergänzt (in Chromium nachgestellt geprüft)

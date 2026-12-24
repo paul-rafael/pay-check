@@ -439,3 +439,39 @@ test('Englisch: Hinweise zu geschätzten Monaten, Veranlagung und Eintritt samt 
     for (const n of b.dom.window.document.querySelectorAll('#bn-section .bn-note')) assert.doesNotMatch(b.run(`pcT(${JSON.stringify(n.textContent)})`), DEUTSCH)
   }
 })
+
+// ── K4: im Mutationslauf über den Diff 3.10.1 → 3.11.0 ohne Test geblieben ─────
+test('K4: Überhang ohne Lohnsteuer (niedriger Bezug) löst kein Kontrollsechstel zur Rückrechnung aus', () => {
+  const k = (g) => {
+    const { b, texte } = ansicht({ 6: { g, sz: g * 0.6 }, ...reihe(7, 10, { g }), 11: { g, sz: g * 0.4 }, 12: { g } }, { eintritt: '2027-06' })
+    const lz = JSON.parse(b.run(`JSON.stringify((l=>[l.szUeber,l.szLSUeber])(rechneImJahr(readMonate()['2027-06'].saved.data).lz))`))
+    return { lz, ueberhang: b.run(`state._res.lz.szNach.ueberhang`), hinweis: texte.some((t) => /^Kontrollsechstel: Ein Teil/.test(t)) }
+  }
+  assert.deepEqual(k(900), { lz: [240, 0], ueberhang: 0, hinweis: false })  // über dem Sechstel, aber keine Lohnsteuer
+  const hoch = k(3000)
+  assert.ok(hoch.lz[1] > 0); assert.equal(hoch.ueberhang, 800); assert.equal(hoch.hinweis, true)
+})
+
+test('K4: Offene Monate rechnen überall mit dem Jahresverlauf – Monatsliste, Vergleich, Jahresübersicht und CSV wie unter Ergebnis', () => {
+  // Zwei Sonderzahlungen, der November bleibt offen: Freibetrag und Teil des Sechstels sind schon verbraucht
+  const { b } = ansicht({ ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 4000 }, ...reihe(7, 10, { g: 3000 }) })
+  b.run(`ladeMonat(11,2027);state.grundgehalt=3000;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=4000;render();flushAutosave()`)
+  const netto = b.run('state._res.lz.netto'), ohne = b.run(`rechneMonat(readMonate()['2027-11'].draft.data,cfg()).lz.netto`)
+  assert.equal(b.run(`!!readMonate()['2027-11'].saved`), false)
+  assert.ok(Math.abs(netto - ohne) > 50, 'der Jahresverlauf muss einen Unterschied machen')
+  b.run('ladeMonat(1,2027)') // CSV des Monats nicht aus dem geöffneten Stand
+  const text = flach(b.run('fmtE(' + netto + ')')), zeile = (sel) => flach(b.dom.window.document.querySelector(sel).textContent)
+  assert.equal(b.run(`jahresDaten(2027).find(d=>d.key==='2027-11').erg.netto`), netto)
+  b.run(`geheZu('monate');state.vergleich=['2027-06','2027-11'];renderAbrechnungen()`)
+  assert.ok(zeile('#rec-list').includes('~ ' + text))
+  assert.ok(zeile('#vergleich-table').includes(text))
+  assert.match(b.run(`monatCSV('2027-11')`), new RegExp('Netto \\(geschätzt\\).*' + String(netto).replace('.', ',')))
+})
+
+test('K4: Eintritt nimmt nur JJJJ-MM an', () => {
+  const { b } = ansicht({ 6: { g: 3000 } })
+  for (const [v, soll] of [['2027-13', ''], ['04.2027', ''], ['2027-04', '2027-04']]) {
+    b.run(`geheZu('einstellungen');fillSettingsForm(settings);$('s-eintritt').type='text';$('s-eintritt').value='${v}';saveSettings()`)
+    assert.equal(b.run('settings.eintritt'), soll)
+  }
+})
