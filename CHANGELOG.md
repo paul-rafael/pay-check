@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [3.11.0] – 2026-12-24
 
 ### Neu
 - Einstellung „Eintritt (Monat)“ (Einstellungen → Grunddaten, freiwillig): Bei Eintritt im laufenden Jahr zählen die Monate davor beim Jahressechstel mit 0.
