@@ -2789,7 +2789,10 @@ function berechneLohnzettel(alleTage,p){
   // Was frühere Sonderzahlungen vom Sechstel verbraucht haben, steht nicht mehr zur Verfügung
   const szIn=r(Math.min(szBrutto,Math.max(0,jahressechstel-vor.verbraucht))),szUeber=r(szBrutto-szIn)
   const szSVR=svSatzSZ(szBrutto,lehrling,w,p.avNeu)
-  const szSV=r(Math.min(szBrutto,w.hbglSZJahr)*szSVR)
+  // Höchstbeitragsgrundlage für Sonderzahlungen gilt je Kalenderjahr (§54 Abs 1 ASVG): frühere Zahlungen verbrauchen sie. Der AV-Satz richtet
+  // sich weiter nach den Sonderzahlungen dieses Monats in voller Höhe, der Satz wirkt nur auf den Teil bis zur Grenze.
+  const szSVBasis=r(Math.min(szBrutto,Math.max(0,w.hbglSZJahr-vor.svBasis)))
+  const szSV=r(szSVBasis*szSVR)
   const svIn=szBrutto>0?r(szSV*szIn/szBrutto):0,svUeber=r(szSV-svIn)
   // 6 % nach Abzug der SV; Freibetrag 620 € einmal im Jahr. Bis zur Freigrenze (gemessen am Jahressechstel) keine Steuer;
   // liegt es bei einer späteren Sonderzahlung darüber, werden die bisher steuerfreien Beträge nachgeholt.
@@ -2801,7 +2804,7 @@ function berechneLohnzettel(alleTage,p){
   const szLSUeber=szUeber>0?r(lstMonat(bmgLfd+szUeber-svUeber,w)-ls):0
   // Stand nach diesem Monat = Ausgangspunkt des nächsten
   const szNach={monate:vor.monate+1,lfd:lfdJahr,verbraucht:r(vor.verbraucht+szIn),basis:szBasisJahr,
-    versteuert:szBesteuert?szPflichtig:vor.versteuert,steuer6:r(vor.steuer6+szLS6),anzahl:vor.anzahl+(szBrutto>0?1:0),luecken:vor.luecken}
+    versteuert:szBesteuert?szPflichtig:vor.versteuert,steuer6:r(vor.steuer6+szLS6),anzahl:vor.anzahl+(szBrutto>0?1:0),svBasis:r(vor.svBasis+szSVBasis),luecken:vor.luecken}
 
   const summeBrutto=r(lfdBrutto+extrasFrei+szBrutto)
   const netto=r(summeBrutto-svB-szSV-ls-szLS6-szLSUeber)
@@ -2810,7 +2813,7 @@ function berechneLohnzettel(alleTage,p){
     urlaubStd,urlaubTage,urlaubSatz,urlaubB,feiertagStd,feiertagB,
     hoTage:hoTage.length,hoPauschale,hoFrei,tgFrei,tgStpfl,
     topf68_1,frei68_1,topf68_2,topf68_2Std,frei68_2,
-    ugBrutto,extrasSZ,szBrutto,szIn,szUeber,szSV,szSVR,szLS6,szLSUeber,szNachgeholt,jahressechstel,szVor:vor,szNach,
+    ugBrutto,extrasSZ,szBrutto,szIn,szUeber,szSV,szSVR,szSVBasis,szLS6,szLSUeber,szNachgeholt,jahressechstel,szVor:vor,szNach,
     extrasCalc,extrasBruttoTotal,extrasFrei,extrasLfd,
     lfdBrutto,summeBrutto,stpflB,svBasis,svBasisRoh,svB,svR,ls,netto,
     zaTopfNeu,zaZugang,zaEntnahme,zaTopfSaldo,zaTopfEnde,zaTopfMax,zaTopfStart,stundensatz,taggeld,stundenGesamt,saetze:s}
@@ -2818,8 +2821,9 @@ function berechneLohnzettel(alleTage,p){
 
 // ── Sonderzahlungen im Jahresverlauf ─────────────────────────────────────────
 // Stand vor einem Monat: monate (seit Jänner, auch ohne Bezug), lfd (laufende Bezüge), verbraucht (vom Jahressechstel), basis (begünstigte
-// Sonderzahlungen nach SV), versteuert (davon über dem Freibetrag schon mit 6 % besteuert), steuer6, anzahl, luecken (geschätzte Monate)
-const SZ_NULL={monate:0,lfd:0,verbraucht:0,basis:0,versteuert:0,steuer6:0,anzahl:0,luecken:[]}
+// Sonderzahlungen nach SV), versteuert (davon über dem Freibetrag schon mit 6 % besteuert), steuer6, anzahl,
+// svBasis (bisher SV-pflichtige Sonderzahlungen des Jahres), luecken (geschätzte Monate)
+const SZ_NULL={monate:0,lfd:0,verbraucht:0,basis:0,versteuert:0,steuer6:0,anzahl:0,svBasis:0,luecken:[]}
 // Ohne Kenntnis der Vormonate: jeder zählt mit dem Grundgehalt
 function szVorLuecke(monat,grundgehalt){return{...SZ_NULL,monate:monat-1,lfd:r((monat-1)*grundgehalt),luecken:Array.from({length:monat-1},(_,i)=>i+1)}}
 // Rechnet Jänner bis zum Vormonat von d mit den aktuellen Regeln durch. monate: { Monat: Datensatz } desselben Jahres.

@@ -139,6 +139,52 @@ test('2024 ohne eigene Werte: rechnet mit den Ersatzwerten 2025', () => {
   assert.ok(m(1285.01).lst > 0)
 })
 
+// ── SV: Höchstbeitragsgrundlage für Sonderzahlungen je Kalenderjahr (§54 Abs 1 ASVG), 2027: 14.820 € ────────
+const hoch = (sz, opt) => rechne(Object.fromEntries(Object.entries(sz).map(([m, x]) => [m, { g: 9000, ...x }])), opt)
+
+test('SV-Jahresgrenze, zwei Sonderzahlungen: knapp darunter, genau darauf, darüber', () => {
+  const zweite = (sz) => hoch({ 6: { sz: 7410 }, 11: { sz } })
+  for (const [sz, basis, sv] of [[7409, 7409, 1264.72], [7410, 7410, 1264.89], [7411, 7410, 1264.89], [9000, 7410, 1264.89]]) {
+    const l = zweite(sz)
+    assert.deepEqual([l.szSVBasis, l.szSV], [basis, sv], 'Zahlung ' + sz) // 17,07 %
+  }
+  assert.equal(zweite(9000).szNach.svBasis, 14820)
+})
+
+test('SV-Jahresgrenze, drei Sonderzahlungen: knapp darunter, genau darauf, darüber, schon verbraucht', () => {
+  const dritte = (sz, zwei = 6000) => hoch({ 3: { sz: 6000 }, 6: { sz: zwei }, 11: { sz } })
+  assert.deepEqual([2819.99, 2820, 2820.01, 6000].map((x) => dritte(x).szSVBasis), [2819.99, 2820, 2820, 2820])
+  assert.equal(dritte(6000).szSV, 481.37)  // 2.820 × 17,07 %
+  assert.equal(dritte(6000, 8820).szSV, 0, 'Grenze schon mit der zweiten Zahlung erreicht')
+})
+
+test('SV-Jahresgrenze: die Lohnsteuer rechnet mit der tatsächlich abgezogenen SV', () => {
+  const l = hoch({ 6: { sz: 9000 }, 11: { sz: 9000 } })
+  assert.equal(l.szSV, 993.47)             // (14.820 − 9.000) × 17,07 %
+  assert.equal(l.szLS6, 480.39)            // (9.000 − 993,47) × 6 %
+  assert.equal(Math.round((l.szNach.basis) * 100) / 100, 15470.23) // 18.000 − 1.536,30 − 993,47
+})
+
+test('SV-Jahresgrenze: der AV-Satz hängt an der Zahlung in voller Höhe, nicht am Rest bis zur Grenze', () => {
+  const l = hoch({ 6: { sz: 13820 }, 11: { sz: 5000 } })
+  assert.equal(l.szSVBasis, 1000)
+  assert.equal(l.szSVR.toFixed(4), '0.1707') // nicht 14,62 % wie bei einer Zahlung von 1.000 €
+  assert.equal(l.szSV, 170.7)
+  // umgekehrt: eine kleine Zahlung behält ihren niedrigen Satz trotz hoher erster Zahlung
+  assert.equal(hoch({ 6: { sz: 9000 }, 11: { sz: 1000 } }).szSV, 146.2)
+})
+
+test('SV-Jahresgrenze: zwei Zahlungen im selben Monat zählen zusammen', () => {
+  const l = hoch({ 6: { sz: 9000, sz2: 9000 } })
+  assert.deepEqual([l.szSVBasis, l.szSV], [14820, 2529.77])
+  assert.equal(hoch({ 6: { sz: 5000, sz2: 5000 }, 11: { sz: 9000 } }).szSVBasis, 4820)
+})
+
+test('SV-Jahresgrenze: je Jahr aus WERTE', () => {
+  for (const [jahr, grenze] of [[2025, 12900], [2026, 13860], [2027, 14820]])
+    assert.equal(hoch({ 6: { sz: 9000 }, 11: { sz: 9000 } }, { jahr }).szSVBasis, grenze - 9000)
+})
+
 // ── Gespeicherte Monate, Import und „veraltet“ ───────────────────────────────
 const app = (monate = {}) => ladeApp({ storage: { lzr_monate: monate, lzr_migriert_v2: true } })
 const speichere = (b, m, g, sz = 0, j = 2027) => b.run(`ladeMonat(${m},${j});state.grundgehalt=${g};state.urlaubsgeldAktiv=${sz > 0};state.urlaubsgeldBetrag=${sz};render();flushAutosave();speichereMonat()`)
@@ -209,4 +255,12 @@ test('Übernahme alter Datensätze (bis v1.1): mit vollständigem Jahr gerechnet
     const b = ladeApp({ storage: { lzr_datasets: l } })
     assert.equal(veraltet(b, '2027-06') || veraltet(b, '2027-11'), false)
   }
+})
+
+test('SV-Jahresgrenze: der Jahreswechsel setzt zurück', () => {
+  const b = app()
+  for (const m of [6, 11]) speichere(b, m, 9000, 9000, 2026)
+  const basis = (m, j) => b.run(`ladeMonat(${m},${j});state._res.lz.szSVBasis`)
+  speichere(b, 1, 9000, 9000, 2027); speichere(b, 6, 9000, 9000, 2027)
+  assert.deepEqual([basis(6, 2026), basis(11, 2026), basis(1, 2027), basis(6, 2027)], [9000, 4860, 9000, 5820])
 })
