@@ -52,3 +52,9 @@ test('K7: ueberblick.md nennt dieselben Werte wie WERTE', () => {
     assert.deepEqual(md1, wert(f), t)
   }
 })
+
+test('F6: „ASSUMPTION“ hat in der englischen Ansicht eine eigene, breitere Spalte und schrumpft nicht', () => {
+  const css = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
+  assert.match(css, /\.note \.note-tag\{flex:none;/)
+  assert.match(css, /html\[lang=en\] \.note \.note-tag\{min-width:84px;\}/)
+})

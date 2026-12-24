@@ -1350,7 +1350,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--pr-accent);width:auto;
 .notes{display:grid;gap:6px;}
 .note{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.45;color:var(--pr-text-2);padding:8px 12px;border-radius:var(--pr-radius-sm);background:var(--pr-surface-2);border-left:2px solid var(--pr-border-strong);}
 .note.warnung{background:var(--pr-signal-soft);border-left-color:var(--pr-signal);color:var(--pr-text);}
-.note .note-tag{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--pr-text-3);min-width:64px;padding-top:2px;}
+.note .note-tag{flex:none;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--pr-text-3);min-width:64px;padding-top:2px;}
+html[lang=en] .note .note-tag{min-width:84px;}
 .note.warnung .note-tag{color:var(--pr-signal-text);}
 .callout{border-left:2px solid var(--pr-accent);background:var(--pr-accent-soft);border-radius:var(--pr-radius-sm);padding:10px 14px;font-size:14px;color:var(--pr-text);display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;}
 .callout.neutral{border-left-color:var(--pr-ink);background:var(--pr-ink-soft);}
