@@ -8,9 +8,12 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 - „veraltet“ erscheint jetzt auch, wenn sich der Durchschnitt der Vormonate ändert, aus dem Urlaubs- und Feiertagsentgelt eines gespeicherten Monats gerechnet sind. „Neu berechnen“ übernimmt den neuen Durchschnitt. Ein selbst eingetragener Satz bleibt. Der Durchschnitt allein macht einen Monat nicht mehr „geändert“. Feiertagsmonate, die vor 3.9.0 oder ohne erfasste Vormonate gespeichert wurden, können dadurch neu „veraltet“ zeigen.
 - Import kurz nach einer Eingabe: Die verzögerte automatische Sicherung überschreibt die importierten Daten nicht mehr. Die Eingabe wird vor dem Import gesichert.
 - „Alte Karfreitage prüfen“ listet jetzt auch Karfreitage, die ein Dienstplan (5/2 oder eigener) vor 3.10.0 als „Frei“ eingetragen hat. Nach Bestätigung wird daraus Zeitausgleich mit 5,5 h; ohne Bestätigung ändert sich nichts. Von Hand auf „Frei“ gestellte Tage in einem Dienstplan-Monat sehen gleich aus und können ebenfalls erscheinen – „So lassen“ behält sie.
+- 2024 rechnet mit eigenen Werten statt mit denen von 2025: Tarif, Verkehrsabsetzbetrag 463 €, Höchstbeitragsgrundlage 6.060 / 12.120 €, Grenzen der Arbeitslosenversicherung, Freigrenze für Sonderzahlungen 2.447 € (§ 124b Z 449 EStG) und Inlands-Taggeld 26,40 €. Die Ersatz-Warnung für 2024 entfällt; Jahre davor nehmen jetzt 2024 als nächstgelegenes Jahr. Betroffene gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“.
 
 ### Geändert
 - „veraltet“ nennt die Ursache (Durchschnitt der Vormonate, früherer Monat des Jahres, Einstellungen, Rechenregeln) – unter Gespeicherte Monate als Zeile, sonst beim Überfahren der Markierung.
+- Wertetabelle in den Einstellungen: neuestes Jahr zuerst, damit 2027 am Handy ohne Wischen sichtbar ist. Darunter steht, dass die AK-Umlage 2027 nicht bestätigt ist.
+- Quellen der Beitragssätze 2027 und der Werte 2024 stehen in `ueberblick.md`.
 
 ## [3.11.0] – 2026-12-24
 

@@ -125,6 +125,7 @@
 "Grund: Ein früherer Monat dieses Jahres hat sich geändert.": "Reason: an earlier month of this year has changed.",
 "Neuberechnung ergibt andere Werte – bewusst aktualisieren": "Recalculating gives different values – update deliberately",
 "laut Dienstplan – wird Zeitausgleich": "from the roster – becomes time off in lieu",
+"AK-Umlage {} nicht bestätigt: Gerechnet wird mit {} %, der gesetzlichen Obergrenze (§ {} AKG). Der Beschluss der Bundesarbeitskammer lag nicht vor.": "Chamber of Labour levy {} not confirmed: calculated at {} %, the statutory maximum (§ {} AKG). The resolution of the Federal Chamber of Labour was not available.",
 "Grund: Einstellungen haben sich geändert.": "Reason: settings have changed.",
 "Grund: Der Durchschnitt der Vormonate hat sich geändert.": "Reason: the average of the previous months has changed.",
 "Berlin": "Berlin",
@@ -2493,7 +2494,24 @@ function nazForDate(date){const dow=date.getDay();return (isFT(date)&&dow!==0&&d
 // ── Steuer- und SV-Werte je Gültigkeitsjahr (ÖGK, BMF, WKO) ──────────────────
 // Belegstand AV-Staffel 2027, §67-Freigrenze 2025/2026 und SV-Werte 2027: in unabhängiger Prüfung am 24.12.2026 im RIS gelesen –
 //   AMPFG §11 Abs 6 idF BGBl. I 62/2026, EStG §67 Abs 1 und BGBl. II 386/2026 (Aufwertungszahl 2027).
+// Fundstellen mit Links: ueberblick.md, Abschnitt „Quellen der Werte“.
 const WERTE={
+  // 2024 (am 24.12.2026 im RIS gelesen): Tarif und Verkehrsabsetzbetrag §33 EStG idF BGBl. I 200/2023; §67-Freigrenze 2.447 € und Einschleifgrenze 2.330 €
+  // statt der im Text stehenden 2.100 / 2.000 € laut §124b Z 449 EStG; §68/2: 18 h / 200 € laut §124b Z 440 lit b; Inlands-Taggeld 26,40 € (§26 Z 4 idF bis 2024).
+  // Höchstbeitragsgrundlage 202 € täglich × 30 bzw. × 60 (BGBl. II 407/2023, §54 Abs 1 ASVG). AV-Grenzen: AMPFG §2a Abs 2, eindeutig zurückgerechnet
+  // aus den Grenzen 2025 und der Aufwertungszahl 1,063 (BGBl. II 417/2024).
+  2024:{
+    hbglMonat:6060, hbglSZJahr:12120,
+    svKV:0.0387, svPV:0.1025, svAV:0.0295, svAK:0.005, svWBF:0.005,
+    lehrKV:0.0167, lehrAV:0.0115,
+    avStufen:[1951,2128,2306],
+    tarif:[[12816,0],[20818,0.2],[34513,0.3],[66612,0.4],[99266,0.48],[1000000,0.5],[Infinity,0.55]],
+    vab:463, wkPausch:132,
+    frei68_1:400,
+    frei68_2:200, frei68_2Std:18,
+    szFreibetrag:620, szFreigrenze:2447, szEinschleif:2330, szStufe6:25000, szSatz:0.06,
+    hoMaxTag:3, tgInland:26.4
+  },
   2025:{
     hbglMonat:6450, hbglSZJahr:12900,                       // Höchstbeitragsgrundlage lfd / Sonderzahlungen
     svKV:0.0387, svPV:0.1025, svAV:0.0295, svAK:0.005, svWBF:0.005,
@@ -2527,6 +2545,10 @@ const WERTE={
   // AV-Staffel: AMPFG §2a tritt mit 31.12.2026 außer Kraft; Übergangsrecht in §11 Abs 6 idF BGBl. I 62/2026 (Budgetbegleitgesetz 2027-2028, Art. 66), Sätze je Kalenderjahr:
   //   Dienstverhältnis bestand am 31.12.2026: 0,5 / 1,5 / 2,5 % (avSaetze, damit wird gerechnet); Beginn danach: 1 / 2 / 2,95 % (avSaetzeNeu); Lehrlinge jeweils höchstens 1,15 %.
   //   Für 2028 gelten wieder andere Sätze – beim Anlegen des Jahres 2028 nicht übernehmen.
+  // Beitragssätze 2027 (am 24.12.2026 im RIS gelesen): Krankenversicherung 3,87 % (Lehrlinge 1,67 %) und Pensionsversicherung 10,25 % laut §51 Abs 3 ASVG idF ab 1.1.2027;
+  //   Arbeitslosenversicherung 5,9 % bzw. Lehrlinge 2,3 %, je zur Hälfte (§2 AMPFG). Wohnbauförderungsbeitrag 0,5 % laut Landesgesetzen aller Länder außer Wien
+  //   (dort 0,75 % seit 1.1.2026, nicht abgebildet). AK-Umlage: §61 Abs 2 AKG nennt nur die Obergrenze 0,5 %, der Beschluss der Bundesarbeitskammer
+  //   für 2027 liegt nicht im RIS → offen markiert (akOffen).
   2027:{
     hbglMonat:7410, hbglSZJahr:14820,
     svKV:0.0387, svPV:0.1025, svAV:0.0295, svAK:0.005, svWBF:0.005,
@@ -2537,7 +2559,7 @@ const WERTE={
     frei68_1:400,
     frei68_2:120, frei68_2Std:10,
     szFreibetrag:620, szFreigrenze:2675, szEinschleif:2547, szStufe6:25000, szSatz:0.06,
-    hoMaxTag:0
+    hoMaxTag:0, akOffen:true
   }
 }
 // szEinschleif: Grenze der Einschleifung (30 %-Regel) laut §77 Abs 4 und §41 Abs 4 EStG, je Jahr angepasst – Werte am 2026-12-24 im RIS bestätigt.
@@ -2553,6 +2575,8 @@ function werteFuer(jahr){
 // Ohne Eintrag gilt vorsichtig der Inlandssatz – die App weist darauf hin.
 const TAGGELD_FREI={AT:30,AL:27.9,BE:35.3,BA:31,BG:31,DK:41.4,DE:35.3,EE:36.8,FI:41.4,FR:32.7,GR:28.6,IE:36.8,IS:37.9,IT:35.8,HR:31,LV:36.8,LI:30.7,LT:36.8,LU:35.3,
   MT:30.1,MD:36.8,MC:32.7,NL:35.3,NO:42.9,PL:32.7,PT:27.9,RO:36.8,RU:36.8,SE:42.9,CH:36.8,SK:27.9,SI:31,ES:34.2,CZ:31,TR:31,UA:36.8,HU:26.6,GB:36.8,CY:28.6}
+// Satz eines Landes im Jahr der Werte w: 2024 galt im Inland noch der niedrigere Satz (tgInland)
+function taggeldFrei(land,w){return land!=='AT'&&TAGGELD_FREI[land]!=null?TAGGELD_FREI[land]:w.tgInland??TAGGELD_FREI.AT}
 // Zulagen- und Zuschlagssätze (in den Einstellungen änderbar)
 // montagePraemie: € je 30 Tage, aliquot je Montage-Tag (laufender Bezug, Lohnart 1050)
 const DEFAULT_SAETZE={onSite:1.4,ho:1,samstag:0.5,lenkzeit:0.5,ueberlauf:0.5,montagePraemie:500}
@@ -2782,7 +2806,7 @@ function berechneLohnzettel(alleTage,p){
   const lfdBrutto=r(grundgehalt+ue50B+ue68_1B+ue68_2B+ueGrundB+onSiteB+tgB+lkB+hoPauschale+mpB+zaUeberlaufZuschlagB+urlaubB+feiertagB+extrasLfd)
 
   // Taggeld: steuer-/SV-frei bis zum Satz des Einsatzlandes, Rest steuerpflichtig
-  const tgFrei=r(mt.reduce((s,t)=>s+Math.min(taggeld,TAGGELD_FREI[t.land]??TAGGELD_FREI.AT),0))
+  const tgFrei=r(mt.reduce((s,t)=>s+Math.min(taggeld,taggeldFrei(t.land,w)),0))
   const tgStpfl=r(tgB-tgFrei)
   const hoFrei=r(Math.min(hoPauschale,hoTage.length*w.hoMaxTag))
 
@@ -2970,7 +2994,7 @@ function pruefeMonat(d,res){
   if(mt.some(t=>t.land==='DE'&&!t.region))info('Montage in Deutschland ohne Bundesland – nur bundesweite Feiertage berücksichtigt.')
   const mtLaender=[...new Set(mt.map(t=>t.land||'AT'))]
   mtLaender.filter(l=>LAND_HINWEIS[l]).forEach(l=>info('„'+LAENDER[l]+'“: '+LAND_HINWEIS[l]))
-  mtLaender.filter(l=>TAGGELD_FREI[l]==null).forEach(l=>warn('„'+LAENDER[l]+'“: kein österreichischer Auslandsreisesatz hinterlegt – steuerfreies Taggeld nur bis zum Inlandssatz von '+fmtE(TAGGELD_FREI.AT)+' angenommen. Bitte prüfen.'))
+  mtLaender.filter(l=>TAGGELD_FREI[l]==null).forEach(l=>warn('„'+LAENDER[l]+'“: kein österreichischer Auslandsreisesatz hinterlegt – steuerfreies Taggeld nur bis zum Inlandssatz von '+fmtE(taggeldFrei('AT',werte.w))+' angenommen. Bitte prüfen.'))
   if(lz.tgStpfl>0)info('Taggeld über dem steuerfreien Satz: '+fmtE(lz.tgStpfl)+' sind steuer- und SV-pflichtig.')
   if(mt.length)ann('Taggeld gilt bis zum Satz des Einsatzlandes als steuerfrei. Ob die Voraussetzungen erfüllt sind (Dauer, Entfernung, Mittelpunkt der Tätigkeit), prüft der Rechner nicht.')
   // Sonderzahlungen im Jahresverlauf: je Sachverhalt höchstens ein Hinweis, nur wenn er diesen Monat betrifft
@@ -4444,12 +4468,14 @@ function modellEntfernen(i){
   persistSettings();renderModelleListe();renderPresets();fillModellSelect($('s-modell').value)
 }
 function renderWerteTabelle(){
-  const j=Object.keys(WERTE)
+  const j=Object.keys(WERTE).reverse()  // neuestes Jahr zuerst: am Handy ohne seitliches Wischen sichtbar
+  const offen=j.filter(k=>WERTE[k].akOffen)
   const z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
     ['Steuerfrei bis (Jahr)',k=>fmtE(WERTE[k].tarif[0][0])],['Verkehrsabsetzbetrag',k=>fmtE(WERTE[k].vab)],['§68/1 Sonn-/Feiertag',k=>'bis '+fmtE(WERTE[k].frei68_1)],
     ['§68/2 Überstundenzuschläge',k=>WERTE[k].frei68_2Std+' h, bis '+fmtE(WERTE[k].frei68_2)],['Sonderzahlung: Freibetrag / Satz',k=>fmtE(WERTE[k].szFreibetrag)+' / '+Math.round(WERTE[k].szSatz*100)+' %'],['Homeoffice-Pauschale steuerfrei',k=>WERTE[k].hoMaxTag?'bis '+fmtE(WERTE[k].hoMaxTag)+' / Tag':'entfällt']]
   $('werte-table').innerHTML=`<table><thead><tr><th>Wert</th>${j.map(k=>`<th class="r">${k}</th>`).join('')}</tr></thead><tbody>${z.map(([l,f])=>`<tr><td>${l}</td>${j.map(k=>`<td class="r">${f(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`+
     `<p class="hint">Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026). Die Überstunden-Grenze 120 € / 10 Stunden gilt, solange kein Gesetz sie wieder anhebt.</p>`+
+    offen.map(k=>`<p class="hint">AK-Umlage ${k} nicht bestätigt: Gerechnet wird mit 0,5 %, der gesetzlichen Obergrenze (§ 61 AKG). Der Beschluss der Bundesarbeitskammer lag nicht vor.</p>`).join('')+
     `<p class="hint">Für andere Jahre wird das nächstgelegene hinterlegte Jahr verwendet und im Lohnrechner als Warnung angezeigt.</p>`
 }
 function resetSettings(){if(confirm('Formular auf die Standardwerte zurücksetzen? Gespeichert wird erst mit „Speichern“.'))fillSettingsForm({...DEFAULT_SETTINGS,eigeneModelle:settings.eigeneModelle})}

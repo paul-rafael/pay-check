@@ -1,6 +1,6 @@
 # Pay-Check – Funktionsüberblick
 
-Stand: Version 3.2.0 · Live: <https://paul-rafael.github.io/pay-check/>
+Stand: nach Version 3.11.0 · Live: <https://paul-rafael.github.io/pay-check/>
 
 Einsätze erfassen, Lohn nachrechnen, Lohnzettel prüfen – nach österreichischem Recht, vollständig im Browser, ohne Konto und ohne Server.
 
@@ -167,13 +167,48 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 | Reisetag | Reisezeit zählt als Arbeitszeit ohne On-Site-Zulage; keine Minusstunden |
 | Lenkzeit | Reisezeit außerhalb der Normalarbeitszeit: 50 % Zuschlag |
 | ZA-Überlauf | über dem Maximum: Grundvergütung + 50 % |
-| Taggeld | steuer- und SV-frei bis zum Satz des Einsatzlandes (AT 30 €, DE 35,30 €, CH 36,80 € …) |
-| Homeoffice | 1 € pro Tag, steuerfrei bis 3 € |
-| §68 EStG | Sonn-/Feiertag bis 400 € steuerfrei; Überstundenzuschläge 2026: 15 h, bis 170 € (2025: 18 h, 200 €) |
+| Taggeld | steuer- und SV-frei bis zum Satz des Einsatzlandes (AT 30 €, 2024: 26,40 €; DE 35,30 €, CH 36,80 € …) |
+| Homeoffice | 1 € pro Tag, steuerfrei bis 3 €; ab 2027 nicht mehr steuer- und SV-frei |
+| §68 EStG | Sonn-/Feiertag bis 400 € steuerfrei; Überstundenzuschläge 2027: 10 h, bis 120 € (2026: 15 h, 170 €; 2024 und 2025: 18 h, 200 €) |
 | SV | 18,07 % (Sonderzahlungen 17,07 %), reduzierte AV bei geringem Einkommen, Höchstbeitragsgrundlage (Sonderzahlungen: eine Grenze für das ganze Jahr) |
 | Lohnsteuer | Tarif des Jahres inkl. Verkehrsabsetzbetrag und Werbungskostenpauschale |
-| Sonderzahlungen | 6 % bis zum Jahressechstel (laufende Bezüge seit Jänner ÷ Monate × 2), darüber Tarif; 620 € frei, einmal im Jahr; steuerfrei bis zu einem Jahressechstel von 2.615 € (2025: 2.570 €, 2027: 2.675 €) |
-| Steuerjahre | Werte für 2025 und 2026 hinterlegt; andere Jahre mit Ersatz und Warnung |
+| Sonderzahlungen | 6 % bis zum Jahressechstel (laufende Bezüge seit Jänner ÷ Monate × 2), darüber Tarif; 620 € frei, einmal im Jahr; steuerfrei bis zu einem Jahressechstel von 2.675 € (2026: 2.615 €, 2025: 2.570 €, 2024: 2.447 €) |
+| Steuerjahre | Werte für 2024 bis 2027 hinterlegt, siehe unten; andere Jahre mit Ersatz und Warnung |
+
+### Werte je Steuerjahr
+
+| Wert | 2027 | 2026 | 2025 | 2024 |
+| --- | --- | --- | --- | --- |
+| Höchstbeitragsgrundlage im Monat | 7.410 € | 6.930 € | 6.450 € | 6.060 € |
+| Höchstbeitragsgrundlage Sonderzahlungen im Jahr | 14.820 € | 13.860 € | 12.900 € | 12.120 € |
+| Grenzen der reduzierten Arbeitslosenversicherung | 2.327 / 2.539 / 2.751 € | 2.225 / 2.427 / 2.630 € | 2.074 / 2.262 / 2.451 € | 1.951 / 2.128 / 2.306 € |
+| Sätze dazu | 0,5 / 1,5 / 2,5 % (Beginn nach dem 31.12.2026: 1 / 2 / 2,95 %) | 0 / 1 / 2 % | 0 / 1 / 2 % | 0 / 1 / 2 % |
+| Steuerfrei bis (Jahr) | 13.846 € | 13.539 € | 13.308 € | 12.816 € |
+| Verkehrsabsetzbetrag | 508 € | 496 € | 487 € | 463 € |
+| Überstundenzuschläge §68/2 | 10 h, 120 € | 15 h, 170 € | 18 h, 200 € | 18 h, 200 € |
+| Freigrenze Sonderzahlungen (Jahressechstel) | 2.675 € | 2.615 € | 2.570 € | 2.447 € |
+| Einschleifung ab (nur Hinweis) | 2.547 € | 2.490 € | 2.447 € | 2.330 € |
+| Homeoffice-Pauschale steuerfrei | entfällt | 3 € / Tag | 3 € / Tag | 3 € / Tag |
+| Taggeld Inland steuerfrei | 30 € | 30 € | 30 € | 26,40 € |
+
+### Quellen der Werte
+
+Gelesen im Rechtsinformationssystem des Bundes (RIS) am 24.12.2026.
+
+| Wert | Quelle |
+| --- | --- |
+| Krankenversicherung 3,87 %, Lehrlinge 1,67 %, Pensionsversicherung 10,25 % – 2027 | [§ 51 Abs 3 ASVG](https://ris.bka.gv.at/eli/bgbl/1955/189/P51/NOR40280816), Fassung ab 1.1.2027 |
+| Arbeitslosenversicherung 2,95 % (Hälfte von 5,9 %), Lehrlinge 1,15 % (Hälfte von 2,3 %) | [§ 2 AMPFG](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008903&Paragraf=2&FassungVom=2027-01-01) |
+| Arbeitslosenversicherung 2027 bei niedrigem Entgelt | [§ 11 Abs 6 AMPFG](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008903&Paragraf=11&FassungVom=2027-01-01) |
+| Wohnbauförderungsbeitrag 0,5 % – 2027 | Landesgesetze laut [§ 2 Abs 2 WBFBG 2018](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20010012&Paragraf=2&FassungVom=2027-01-01): [Burgenland](https://www.ris.bka.gv.at/eli/lgbl/BU/2017/80/P1/LBG40019740), [Kärnten](https://ris.bka.gv.at/eli/lgbl/KA/2014/12/P3/LKT40020911), [Niederösterreich](https://www.ris.bka.gv.at/eli/lgbl/NI/2017/98/P1/LNO40026145), [Oberösterreich](https://www.ris.bka.gv.at/eli/lgbl/OB/2018/56/P1/LOO40019013), [Salzburg](https://www.ris.bka.gv.at/eli/lgbl/SA/2017/125/P1/LSB40020354), [Steiermark](https://ris.bka.gv.at/eli/lgbl/ST/2018/37/P1/LST40022557), [Tirol](https://www.ris.bka.gv.at/eli/lgbl/TI/2018/153/P1/LTI40042083), [Vorarlberg](https://ris.bka.gv.at/eli/lgbl/VO/2018/13/P24/LVB40033348). Lehrlinge sind ausgenommen (§ 1 Abs 2 Z 1 WBFBG 2018) |
+| Wohnbauförderungsbeitrag Wien | [0,75 % seit 1.1.2026](https://ris.bka.gv.at/eli/lgbl/WI/2018/36/P1/LWI40017920) – **nicht abgebildet**, gerechnet wird auch dort mit 0,5 % |
+| AK-Umlage 0,5 % | [§ 61 Abs 2 AKG](https://ris.bka.gv.at/eli/bgbl/1991/626/P61/NOR40114698) nennt 0,5 % als Obergrenze; die Höhe beschließt die Bundesarbeitskammer. Der Beschluss für 2027 ist **nicht bestätigt**, die App zeigt das unter der Wertetabelle |
+| Höchstbeitragsgrundlage | [BGBl. II 386/2026](https://www.ris.bka.gv.at/eli/bgbl/II/2026/386/20261223) (2027: 247 € am Tag), [BGBl. II 407/2023](https://www.ris.bka.gv.at/eli/bgbl/II/2023/407/20231221) (2024: 202 € am Tag); Sonderzahlungen: 60-facher Betrag, [§ 54 Abs 1 ASVG](https://ris.bka.gv.at/eli/bgbl/1955/189/P54/NOR40174282) |
+| Freigrenze 2024: 2.447 €, Einschleifung 2.330 € | [§ 124b Z 449 EStG](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=124b&FassungVom=2024-12-31): „statt dem Betrag 2 100 Euro der Betrag 2 447 Euro“. Der Text von [§ 67 Abs 1](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=67&FassungVom=2024-06-30) nennt noch 2.100 € mit Verweis darauf |
+| Tarif 2024, Verkehrsabsetzbetrag 463 € | [§ 33 Abs 1 und 5 EStG](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=33&FassungVom=2024-06-30), Fassung 2024 |
+| Überstundenzuschläge 2024: 18 h, 200 € | § 124b Z 440 lit b EStG |
+| Taggeld Inland 2024: 26,40 € | [§ 26 Z 4 EStG](https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004570&Paragraf=26&FassungVom=2024-06-30), § 124b Z 468 (30 € erst für Zeiträume ab 2025) |
+| Grenzen der Arbeitslosenversicherung 2024 | gerechnet: Grenzen 2025 ÷ Aufwertungszahl 1,063 ([BGBl. II 417/2024](https://www.ris.bka.gv.at/eli/bgbl/II/2024/417/20241230)), je Grenze nur ein ganzer Eurobetrag möglich |
 
 Nicht berücksichtigt: Pendlerpauschale, Familienbonus Plus, AVAB/AEAB, Aufrollungen, Freibetragsbescheide, Sachbezüge, Krankenstand, Gewerkschaftsbeitrag, Vorschüsse, Pfändungen, abweichende KV-Regeln.
 

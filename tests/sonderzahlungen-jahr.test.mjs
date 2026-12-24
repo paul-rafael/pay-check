@@ -133,10 +133,10 @@ test('Lehrling, ab September angestellt: jeder Monat mit eigenem SV-Satz, Sechst
   assert.equal(l.szLS6, 98.49)             // (1.945,45 − 303,88) × 6 %, Freibetrag schon verbraucht
 })
 
-test('2024 ohne eigene Werte: rechnet mit den Ersatzwerten 2025', () => {
+test('2024: Freigrenze 2.447 € laut § 124b Z 449 EStG', () => {
   const m = (g) => rechne({ ...reihe(1, 5, { g }), 6: { g, sz: 1200 } }, { jahr: 2024 })
-  assert.equal(m(1285).lst, 0)             // Sechstel 2.570 = Freigrenze 2025
-  assert.ok(m(1285.01).lst > 0)
+  assert.equal(m(1223.5).lst, 0)           // Sechstel genau 2.447
+  assert.ok(m(1223.51).lst > 0)
 })
 
 // ── SV: Höchstbeitragsgrundlage für Sonderzahlungen je Kalenderjahr (§54 Abs 1 ASVG), 2027: 14.820 € ────────
@@ -181,7 +181,7 @@ test('SV-Jahresgrenze: zwei Zahlungen im selben Monat zählen zusammen', () => {
 })
 
 test('SV-Jahresgrenze: je Jahr aus WERTE', () => {
-  for (const [jahr, grenze] of [[2025, 12900], [2026, 13860], [2027, 14820]])
+  for (const [jahr, grenze] of [[2024, 12120], [2025, 12900], [2026, 13860], [2027, 14820]])
     assert.equal(hoch({ 6: { sz: 9000 }, 11: { sz: 9000 } }, { jahr }).szSVBasis, grenze - 9000)
 })
 
