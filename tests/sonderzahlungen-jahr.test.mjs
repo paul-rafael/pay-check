@@ -138,3 +138,75 @@ test('2024 ohne eigene Werte: rechnet mit den Ersatzwerten 2025', () => {
   assert.equal(m(1285).lst, 0)             // Sechstel 2.570 = Freigrenze 2025
   assert.ok(m(1285.01).lst > 0)
 })
+
+// ── Gespeicherte Monate, Import und „veraltet“ ───────────────────────────────
+const app = (monate = {}) => ladeApp({ storage: { lzr_monate: monate, lzr_migriert_v2: true } })
+const speichere = (b, m, g, sz = 0, j = 2027) => b.run(`ladeMonat(${m},${j});state.grundgehalt=${g};state.urlaubsgeldAktiv=${sz > 0};state.urlaubsgeldBetrag=${sz};render();flushAutosave();speichereMonat()`)
+const veraltet = (b, k) => b.run(`recVeraltet(readMonate()['${k}'])`)
+const fassung = (b, k) => b.run(`JSON.stringify(readMonate()['${k}'].saved)`)
+
+test('Gespeichert: Änderung im Jänner macht Juni „veraltet“, Rücknahme hebt es auf, die Fassung bleibt', () => {
+  const b = app()
+  for (const m of [1, 2, 3, 4, 5]) speichere(b, m, 1330)
+  speichere(b, 6, 1330, 1330)              // Sechstel 2.660, unter der Freigrenze 2.675
+  speichere(b, 7, 1330)
+  const alt = fassung(b, '2027-06')
+  assert.equal(JSON.parse(alt).erg.lst, 0)
+  b.run(`ladeMonat(1,2027);state.grundgehalt=2000;render();flushAutosave()`)
+  assert.equal(veraltet(b, '2027-06'), false, 'ein Entwurf neben der gespeicherten Fassung zählt nicht')
+  b.run('speichereMonat()')
+  assert.equal(veraltet(b, '2027-06'), true)
+  assert.equal(veraltet(b, '2027-07'), false, 'Monate ohne Sonderzahlung sind nicht betroffen')
+  assert.equal(fassung(b, '2027-06'), alt)
+  speichere(b, 1, 1330)
+  assert.equal(veraltet(b, '2027-06'), false)
+  assert.equal(fassung(b, '2027-06'), alt)
+  speichere(b, 1, 2000)
+  b.run(`neuBerechnen('2027-06')`)
+  assert.equal(veraltet(b, '2027-06'), false)
+  assert.ok(JSON.parse(fassung(b, '2027-06')).erg.lst > 0)
+  assert.equal(b.run(`readMonate()['2027-06'].history.length`), 1)
+})
+
+test('Offene Vormonate zählen mit ihrem Entwurf, andere Jahre gar nicht', () => {
+  const b = app()
+  speichere(b, 6, 3000, 3000, 2026)        // Vorjahr: verbraucht 2027 keinen Freibetrag
+  b.run(`ladeMonat(6,2027);state.grundgehalt=3000;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=3000;render();flushAutosave()`)
+  assert.equal(b.run(`readMonate()['2027-06'].saved`), undefined)
+  b.run(`ladeMonat(11,2027);state.grundgehalt=3000;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=3000;render()`)
+  assert.equal(b.run('state._res.lz.szLS6'), 149.27)
+  b.run('ladeMonat(6,2027)')
+  assert.equal(b.run('state._res.lz.szLS6'), 112.07)
+})
+
+test('Vormonate rechnen mit ihren Eingaben nach aktuellen Regeln, nicht mit alten Ergebnisbeträgen', () => {
+  const b = app()
+  speichere(b, 6, 3000, 3000)
+  b.run(`(()=>{const m=readMonate();m['2027-06'].saved.erg.lst=999;m['2027-06'].saved.erg.brutto=1;writeMonate(m)})()`)
+  b.run(`ladeMonat(11,2027);state.grundgehalt=3000;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=3000;render()`)
+  assert.equal(b.run('state._res.lz.szLS6'), 149.27)
+})
+
+test('Sicherung aus 3.10.1: Fassungen, Verlauf und Lohnzettel-Werte bleiben, betroffene Monate zeigen „veraltet“', () => {
+  // Lohnsteuer in 3.10.1: Juni und November je laufende Lohnsteuer + 112,07 € auf die Sonderzahlung
+  const b0 = app(); for (const m of [6, 11]) speichere(b0, m, 3000, 3000)
+  const monate = JSON.parse(b0.run('JSON.stringify(readMonate())')), n = monate['2027-11'], u = monate['2027-06']
+  n.saved.erg.netto = Math.round((n.saved.erg.netto + n.saved.erg.lst - u.saved.erg.lst) * 100) / 100; n.saved.erg.lst = u.saved.erg.lst
+  n.history = [{ at: 1, erg: { ...n.saved.erg, netto: 1 }, grund: 'durch Speichern ersetzt' }]
+  n.ist = { werte: { netto: 2222 } }; n.status = 'abgerechnet'
+  const vorher = JSON.stringify(monate), b = app()
+  b.dom.window.__s = { app: 'pay-check', typ: 'sicherung', version: '3.10.1', monate: JSON.parse(vorher) }
+  b.run('importDaten(window.__s);geheZu("abrechnungen");geheZu("jahr");flushAutosave()')
+  const nach = b.storage().lzr_monate
+  for (const k of Object.keys(monate)) for (const f of ['saved', 'history', 'ist', 'status']) assert.deepEqual(nach[k][f], JSON.parse(vorher)[k][f], k + ' ' + f)
+  assert.equal(veraltet(b, '2027-06'), false, 'erste Sonderzahlung rechnet wie bisher')
+  assert.equal(veraltet(b, '2027-11'), true)
+})
+
+test('Übernahme alter Datensätze (bis v1.1): mit vollständigem Jahr gerechnet, danach nichts „veraltet“', () => {
+  const alt = [11, 6].map((m) => ({ name: 'M' + m, saved: m, data: daten(m, { g: 3000, sz: 3000 }) }))
+  for (const l of [alt, [...alt].reverse()]) {
+    const b = ladeApp({ storage: { lzr_datasets: l } })
+    assert.equal(veraltet(b, '2027-06') || veraltet(b, '2027-11'), false)
+  }
+})

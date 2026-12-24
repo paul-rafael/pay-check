@@ -3113,7 +3113,7 @@ function loadSettings(){
 }
 let settings=loadSettings()
 function persistSettings(){settings._saved=Date.now();lsSet('lzr_settings',settings)}
-function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze,avNeu:!!settings.avNeu}}
+function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze,avNeu:!!settings.avNeu,eintritt:settings.eintritt||''}}
 
 // ── State des geöffneten Monats ──────────────────────────────────────────────
 const DS_FIELDS=['monat','jahr','grundgehalt','taggeld','zaTopfMax','zaTopfStart','ruheStart','lehrling','urlaubsgeldAktiv','urlaubsgeldBetrag','extras','dayMap','urlaubSatz','urlaubDurchschnitt']
@@ -3187,9 +3187,19 @@ function urlaubStand(m,j){
     if(ein(nk)){start=st[nk];dazu=0}else{dazu=km===1?anspruch:0;start=r(ende+dazu)}
   }
 }
+// Monat samt Jahresverlauf rechnen. Vormonate mit gespeicherter Fassung zählen mit deren Eingaben, sonst mit dem Entwurf – immer neu mit den
+// aktuellen Regeln gerechnet, nie mit alten Ergebnisbeträgen. Darum zeigt ein gespeicherter Monat „veraltet“, wenn ein früherer neu gespeichert
+// wird und sich dadurch sein Ergebnis ändert. Nur nötig bei Sonderzahlung und im Dezember (Kontrollsechstel).
+function hatSonderzahlung(d){return!!(d.urlaubsgeldAktiv&&d.urlaubsgeldBetrag>0)||(d.extras||[]).some(e=>e.steuer==='begunstigt'&&e.betrag>0)}
+function rechneImJahr(d,recs){
+  if(!hatSonderzahlung(d)&&d.monat!==12)return rechneMonat(d,cfg())
+  recs=recs||readMonate();const monate={}
+  for(let m=1;m<d.monat;m++){const rec=recs[monatKey(m,d.jahr)],vd=rec&&(rec.saved?rec.saved.data:recDaten(rec));if(vd)monate[m]=vd}
+  return rechneMonat(d,cfg(),sonderzahlungsStand(d,monate,cfg()))
+}
 function recGeaendert(rec){return!!(rec&&rec.saved&&rec.draft&&JSON.stringify(rec.draft.data)!==JSON.stringify(rec.saved.data))}
 // Veraltet: eine Neuberechnung der gespeicherten Eingaben mit aktuellen Regeln und Einstellungen ergibt andere Werte
-function recVeraltet(rec){if(!rec||!rec.saved)return false;try{return!ergGleich(rec.saved.erg,zusammenfassung(rechneMonat(rec.saved.data,cfg())))}catch(e){return false}}
+function recVeraltet(rec){if(!rec||!rec.saved)return false;try{return!ergGleich(rec.saved.erg,zusammenfassung(rechneImJahr(rec.saved.data)))}catch(e){return false}}
 function recBadges(rec,opt={}){
   if(!rec)return'<span class="badge b-fehlt">'+(opt.leer||'nicht erfasst')+'</span>'
   let h=`<span class="badge b-${rec.status}">${{offen:'offen',gespeichert:'gespeichert',abgerechnet:'abgerechnet'}[rec.status]}</span>`
@@ -3248,7 +3258,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function speichereMonat(){
   flushAutosave()
   const key=curKey(),recs=readMonate(),rec=recs[key]||{status:'offen',created:Date.now(),history:[]}
-  const snap=snapshot(),erg=zusammenfassung(rechneMonat(snap,cfg()))
+  const snap=snapshot(),erg=zusammenfassung(rechneImJahr(snap))
   if(rec.saved){
     const gleich=JSON.stringify(rec.saved.data)===JSON.stringify(snap)&&ergGleich(rec.saved.erg,erg)
     if(gleich){toast('Keine Änderungen – '+monatName(key)+' ist aktuell gespeichert');return}
@@ -3264,7 +3274,7 @@ function speichereMonat(){
 // Gespeicherte Fassung bewusst mit aktuellen Regeln neu berechnen (Eingaben bleiben gleich)
 function neuBerechnen(key){
   const recs=readMonate(),rec=recs[key];if(!rec||!rec.saved)return
-  const neu=zusammenfassung(rechneMonat(rec.saved.data,cfg()))
+  const neu=zusammenfassung(rechneImJahr(rec.saved.data))
   const alt=rec.saved.erg
   if(!confirm(monatName(key)+' neu berechnen?\n\nNetto bisher '+fmtE(alt.netto)+' → neu '+fmtE(neu.netto)+'\nBrutto bisher '+fmtE(alt.brutto)+' → neu '+fmtE(neu.brutto)+'\n\nDie bisherige Fassung bleibt im Verlauf erhalten.'))return
   rec.history=[...(rec.history||[]),{at:rec.saved.at,erg:alt,grund:'Neuberechnung'}].slice(-12)
@@ -3504,7 +3514,7 @@ function buildDDContent(key){
 function render(){
   if(!brauchtDurchschnitt(state))state.urlaubDurchschnitt=null
   else if(!state.urlaubDurchschnitt)state.urlaubDurchschnitt=urlaubDurchschnittFuer(snapshot())
-  const snap=snapshot(),res=rechneMonat(snap,cfg())
+  const snap=snapshot(),res=rechneImJahr(snap)
   state.stundensatz=res.lz.stundensatz
   state._res=res
   state._tageMap={};res.tage.forEach(t=>state._tageMap[dateKey(t.datum)]=t)
@@ -4045,7 +4055,7 @@ function jahresDaten(jahr){
   return MONATE.map((name,i)=>{
     const key=monatKey(i+1,jahr),rec=recs[key]
     if(!rec)return{key,name,m:i+1,fehlt:true}
-    const erg=rec.saved?rec.saved.erg:zusammenfassung(rechneMonat(recDaten(rec),cfg()))
+    const erg=rec.saved?rec.saved.erg:zusammenfassung(rechneImJahr(recDaten(rec)))
     const istN=rec.ist&&rec.ist.werte&&rec.ist.werte.netto
     return{key,name,m:i+1,rec,erg,status:rec.status,geschaetzt:!rec.saved,istNetto:istN==null||istN===''?null:+istN}
   })
@@ -4159,7 +4169,7 @@ function renderAbrechnungen(){
   if(!keys.length){el.innerHTML='<p class="hint" style="margin:0;">Noch keine Monate erfasst. Sobald du im Lohnrechner Tage einträgst, wird der Monat hier automatisch als „offen“ geführt.</p>';renderVergleich();return}
   const dt=t=>new Date(t).toLocaleString(window.PC_LOCALE||'de-AT',{dateStyle:'short',timeStyle:'short'})
   el.innerHTML=keys.map(k=>{
-    const rec=recs[k],erg=rec.saved?rec.saved.erg:zusammenfassung(rechneMonat(recDaten(rec),cfg())),ver=recVeraltet(rec)
+    const rec=recs[k],erg=rec.saved?rec.saved.erg:zusammenfassung(rechneImJahr(recDaten(rec))),ver=recVeraltet(rec)
     const meta=rec.saved?'gespeichert '+dt(rec.saved.at)+(rec.saved.aktualisiert?' (aktualisiert)':''):'zuletzt bearbeitet '+dt(rec.draft?rec.draft.at:rec.created)
     const hist=(rec.history||[]).length?' · '+rec.history.length+(rec.history.length===1?' frühere Fassung':' frühere Fassungen'):''
     return`<div class="rec-item"><input type="checkbox" aria-label="${monatName(k)} vergleichen" ${state.vergleich.includes(k)?'checked':''} onchange="vergleichToggle('${k}',this.checked)">
@@ -4188,7 +4198,7 @@ function renderVergleich(){
   const card=$('vergleich-card'),keys=[...state.vergleich].sort()
   if(keys.length<2){card.hidden=true;return}
   card.hidden=false
-  const recs=readMonate(),ergs=keys.map(k=>recs[k].saved?recs[k].saved.erg:zusammenfassung(rechneMonat(recDaten(recs[k]),cfg())))
+  const recs=readMonate(),ergs=keys.map(k=>recs[k].saved?recs[k].saved.erg:zusammenfassung(rechneImJahr(recDaten(recs[k]))))
   const f=(v,e)=>e==='€'?fmtE(v):e==='h'?fmtH(v)+' h':String(v)
   $('vergleich-table').innerHTML=`<table><thead><tr><th></th>${keys.map(k=>`<th class="r">${monatName(k)}${recs[k].saved?'':' *'}</th>`).join('')}<th class="r">Differenz</th></tr></thead><tbody>${
     VERGLEICH_ZEILEN.map(([k,l,e])=>{const a=ergs[0][k]||0,b=ergs[ergs.length-1][k]||0,d=r(b-a)
@@ -4209,7 +4219,7 @@ function monatCSV(key){
   if(key===curKey())flushAutosave()
   const rec=readMonate()[key],data=key===curKey()?snapshot():recDaten(rec)
   if(!data)return null
-  const res=rechneMonat(data,cfg()),lz=res.lz,ist=(rec&&rec.ist)||{},w=ist.werte||{}
+  const res=rechneImJahr(data),lz=res.lz,ist=(rec&&rec.ist)||{},w=ist.werte||{}
   // Gespeicherte Monate exportieren die eingefrorene Fassung, offene die aktuelle Berechnung
   const fest=rec&&rec.saved&&!(key===curKey()&&recGeaendert(rec))
   const erg=fest?rec.saved.erg:zusammenfassung(res),zeilen=erg.lohnarten
@@ -4253,16 +4263,17 @@ function druckeAnsicht(view){
 // ── Import, Migration, Löschen ───────────────────────────────────────────────
 // Altes Format (bis v1.1): benannte Datensätze → je Monat ein gespeicherter Datensatz
 function alterDatensatzZuRec(d,saved,name){
-  const erg=zusammenfassung(rechneMonat(d,cfg()))
+  const erg=zusammenfassung(rechneImJahr(d))
   return{status:'gespeichert',created:saved||Date.now(),history:[],draft:{data:d,at:saved||Date.now()},
     saved:{data:d,erg,at:saved||Date.now(),calcVersion:CALC_VERSION,teiler:cfg().teiler,saetze:clone(cfg().saetze),name}}
 }
 function normDaten(d){const n={...neuerMonatDaten(d.monat,d.jahr),...d};n.extras=n.extras||[];n.dayMap=n.dayMap||{};return n}
 function migriereAlteDatensaetze(){
   if(lsGet('lzr_migriert_v2',false))return 0
-  const alt=lsGet('lzr_datasets',[]),recs=readMonate();let n=0
+  const alt=lsGet('lzr_datasets',[]),recs=readMonate(),neu=new Set();let n=0
   ;[...alt].reverse().forEach(e=>{const d=e&&e.data;if(!d||!d.monat||!d.jahr)return
-    const k=monatKey(d.monat,d.jahr);if(!recs[k]||recs[k].saved?.name){recs[k]=alterDatensatzZuRec(normDaten(d),e.saved,e.name);n++}})
+    const k=monatKey(d.monat,d.jahr);if(!recs[k]||recs[k].saved?.name){recs[k]=alterDatensatzZuRec(normDaten(d),e.saved,e.name);neu.add(k);n++}})
+  neu.forEach(k=>{recs[k].saved.erg=zusammenfassung(rechneImJahr(recs[k].saved.data,recs))})  // erst jetzt ist der Jahresverlauf vollständig
   if(n)writeMonate(recs)
   lsSet('lzr_migriert_v2',true)
   return n
