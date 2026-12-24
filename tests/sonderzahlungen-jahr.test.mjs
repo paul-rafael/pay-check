@@ -385,3 +385,57 @@ test('Hinweis Kontrollsechstel, Gegenrichtung: Überhang versteuert, im Dezember
   assert.equal(anders.length, 1)
   assert.match(anders[0].replace(/\s/g, ' '), /^Kontrollsechstel: 1.700,00 € .* zu viel begünstigt/)
 })
+
+const flach = (t) => t.replace(/\s/g, ' ')
+const rechnung = (b) => { b.run('geheZu("ergebnis");renderRechner()'); return flach(b.dom.window.document.getElementById('bn-section').textContent) }
+const erstesHalbjahr = { ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 6000 } }
+
+test('K1: Anzahl geschätzter Monate in der Ergebniszeile und beim Kontrollsechstel im Dezember', () => {
+  const luecke = ansicht({ 1: { g: 3000 }, 6: { g: 3000, sz: 3000 } })
+  assert.match(rechnung(luecke.b), /Jahressechstel aus den laufenden Bezügen seit Jänner: 6 000,00 €, geschätzte Monate: 4/)
+  assert.doesNotMatch(rechnung(ansicht(erstesHalbjahr).b), /geschätzte Monate/)
+  // Dezember ohne Sonderzahlung: 1.300 € in fünf nicht erfassten Monaten geschätzt
+  const dez = (x) => ansicht({ ...erstesHalbjahr, ...x, 12: { g: 1300 } }).texte.map(flach)
+  assert.match(dez(reihe(11, 11, { g: 1300 }))[0], /^Kontrollsechstel: .*nicht eingerechnet\. Nicht erfasste, geschätzte Monate: 4\.$/)
+  assert.match(dez(reihe(7, 11, { g: 1300 }))[0], /nicht eingerechnet\.$/)
+  // Gegenrichtung
+  const g = 3000
+  const { texte } = ansicht({ 6: { g, sz: 1750 }, ...reihe(7, 9, { g }), 11: { g, sz: 1750 }, 12: { g } }, { eintritt: '2027-06' })
+  assert.match(texte.find((t) => /^Kontrollsechstel: Ein Teil/.test(t)), /Nicht erfasste, geschätzte Monate: 1\.$/)
+})
+
+test('K3: Einschleifung nennt die Veranlagung nur, wenn die Sonderzahlungen selbst über der Freigrenze liegen (§ 41 Abs 4 EStG)', () => {
+  const e = (juni, nov) => ansicht({ ...reihe(1, 5, { g: 1491 }), 6: { g: 1491, sz: juni }, ...reihe(7, 10, { g: 1491 }), 11: { g: 1491, sz: nov } }).texte.find((t) => /^Einschleifung/.test(t))
+  assert.match(e(1337.5, 1337.5), /letzten Sonderzahlung\. Hier/)               // genau 2.675 €
+  assert.match(e(1337.5, 1337.51), /letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung\. Hier/)
+})
+
+test('K5/N4: Eintritt widerspricht erfassten Monaten → Hinweis, die Rechnung bleibt', () => {
+  const EIN = /Eintritt laut Einstellungen/
+  const s = { eintritt: '2027-04' }
+  const { b } = ansicht(erstesHalbjahr, s), alle = (x) => JSON.parse(x.run('JSON.stringify(state._hinweise.map(h=>h.text))')).filter((t) => EIN.test(t))
+  assert.equal(alle(b).length, 1)
+  assert.match(alle(b)[0], /^Eintritt laut Einstellungen: April 2027\. Erfasste Monate davor: 3\. .*Arbeitgeberwechsel gelten die Einstellungen trotzdem für alle Monate/)
+  assert.equal(b.run('state._res.lz.jahressechstel'), ansicht(erstesHalbjahr).b.run('state._res.lz.jahressechstel'))
+  b.run('ladeMonat(2,2027)')
+  assert.match(alle(b)[0], /^Dieser Monat liegt vor dem Eintritt laut Einstellungen \(April 2027\)/)
+  assert.equal(alle(b).length, 1)
+  // kein Widerspruch
+  assert.deepEqual(alle(ansicht({ 4: { g: 3000 }, 6: { g: 3000, sz: 3000 } }, s).b), [])
+  assert.deepEqual(alle(ansicht(erstesHalbjahr, { eintritt: '2020-01' }).b), [])
+  assert.deepEqual(alle(ansicht(erstesHalbjahr).b), [])
+  // N4: Text bei der Einstellung
+  assert.match(b.dom.window.document.getElementById('view-einstellungen').textContent, /gilt für alle Monate: Nach einem Arbeitgeberwechsel/)
+})
+
+test('Englisch: Hinweise zu geschätzten Monaten, Veranlagung und Eintritt samt Rechnung', () => {
+  const g = 3000, DEUTSCH = /[äöüß]|Monat[^h]|Einstellung|Jahr|Sonderzahlung/
+  for (const [f, s] of [
+    [{ 1: { g: 1491 }, 6: { g: 1491, sz: 1000 }, 11: { g: 1491, sz: 1500 } }, {}], [erstesHalbjahr, { eintritt: '2027-04' }], [{ 2: { g, sz: 500 } }, { eintritt: '2027-04' }],
+    [{ ...erstesHalbjahr, 12: { g: 1300 } }, {}], [{ 6: { g, sz: 1750 }, 11: { g, sz: 1750 }, 12: { g } }, { eintritt: '2027-06' }]]) {
+    const { b } = ansicht(f, { lang: 'en', ...s })
+    for (const t of JSON.parse(b.run('JSON.stringify(state._hinweise.map(h=>pcT(h.text)))'))) assert.doesNotMatch(t, DEUTSCH)
+    b.run('geheZu("ergebnis");renderRechner()')
+    for (const n of b.dom.window.document.querySelectorAll('#bn-section .bn-note')) assert.doesNotMatch(b.run(`pcT(${JSON.stringify(n.textContent)})`), DEUTSCH)
+  }
+})

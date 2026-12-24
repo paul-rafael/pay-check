@@ -101,6 +101,13 @@
 "Das Jahressechstel liegt jetzt über der Freigrenze von {} €. Darin enthalten: {} € Lohnsteuer für frühere Sonderzahlungen, die bisher steuerfrei waren.": "One sixth of annual pay is now above the exemption limit of {} €. This month includes {} € wage tax for earlier special payments that were tax-free until now.",
 "Das Jahressechstel liegt jetzt unter der Freigrenze von {} €. Der Arbeitgeber kann bereits abgezogene {} € Lohnsteuer gutschreiben; hier nicht eingerechnet.": "One sixth of annual pay is now below the exemption limit of {} €. Your employer can credit {} € wage tax already deducted; not included here.",
 "Einschleifung: {} € Lohnsteuer auf die Sonderzahlungen des Jahres können zurückkommen – vom Arbeitgeber bei der letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung. Hier nicht eingerechnet.": "Phase-in rule: {} € wage tax on this year’s special payments may be refunded – by your employer with the last special payment or through the employee tax assessment. Not included here.",
+"Einschleifung: {} € Lohnsteuer auf die Sonderzahlungen des Jahres können zurückkommen – vom Arbeitgeber bei der letzten Sonderzahlung. Hier nicht eingerechnet.": "Phase-in rule: {} € wage tax on this year’s special payments may be refunded – by your employer with the last special payment. Not included here.",
+"Kontrollsechstel: {} € an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im {} nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet. Nicht erfasste, geschätzte Monate: {}.": "Year-end check: {} € of special payments were taxed at the reduced rate in excess this year. Your employer taxes this subsequently in {} (exceptions e.g. parental leave, sick pay); not included here. Months not recorded and estimated: {}.",
+"Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet. Nicht erfasste, geschätzte Monate: {}.": "Year-end check: part of this year’s special payments was taxed at the regular rates although one sixth of annual pay is not used up yet. Your employer must recalculate this at the reduced rate at the end of the year; not included here. Months not recorded and estimated: {}.",
+"Jahressechstel aus den laufenden Bezügen seit {}: {} €, geschätzte Monate: {}": "One sixth of annual pay, from regular earnings since {}: {} €, estimated months: {}",
+"Jahressechstel aus den laufenden Bezügen seit {}: {} €, davon schon verbraucht: {} €, geschätzte Monate: {}": "One sixth of annual pay, from regular earnings since {}: {} €, already used: {} €, estimated months: {}",
+"Dieser Monat liegt vor dem Eintritt laut Einstellungen ({} {}). Bitte den Eintritt prüfen. Nach einem Arbeitgeberwechsel gelten die Einstellungen trotzdem für alle Monate, auch der Satz der Arbeitslosenversicherung.": "This month is before the start of employment in Settings ({} {}). Please check the start date. After a change of employer, the settings still apply to all months, including the unemployment insurance rate.",
+"Eintritt laut Einstellungen: {} {}. Erfasste Monate davor: {}. Sie zählen beim Jahressechstel mit. Bitte den Eintritt prüfen. Nach einem Arbeitgeberwechsel gelten die Einstellungen trotzdem für alle Monate, auch der Satz der Arbeitslosenversicherung.": "Start of employment in Settings: {} {}. Recorded months before that: {}. They count towards one sixth of annual pay. Please check the start date. After a change of employer, the settings still apply to all months, including the unemployment insurance rate.",
 "{} Monat seit {} ist nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen.": "{} month since {} is not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing.",
 "{} Monat seit {} ist nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen. Erst heuer eingetreten? Bitte in den Einstellungen angeben.": "{} month since {} is not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing. Only joined this year? Please enter it in Settings.",
 "{} Monate seit {} sind nicht erfasst. Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen.": "{} months since {} are not recorded. For one sixth of annual pay, the base salary of the nearest recorded month is used there; special payments are missing.",
@@ -973,7 +980,7 @@
 "→ Lohnzettel": "→ payslip",
 "→ Lohnzettel {} {}": "→ payslip {} {}",
 "Dienstverhältnis begann nach dem {}": "Employment began after {}",
-"Wirkt nur ab {} bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher.": "Only affects low pay from {}: the unemployment insurance rate is then higher.",
+"Wirkt nur ab {} bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher. Die Angabe gilt für alle Monate: Nach einem Arbeitgeberwechsel im Lauf des Jahres stimmt sie nur für eines der beiden Dienstverhältnisse.": "Only affects low pay from {}: the unemployment insurance rate is then higher. The setting applies to all months: after a change of employer during the year, it is right for only one of the two jobs.",
 "Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, tick the box in Settings – the deduction is then higher.",
 "Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}.",
 "{}: Zeitausgleich mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: time off in lieu with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
@@ -2091,7 +2098,7 @@ details.card.fold>summary>.info-ecke{right:28px;}
       </div>
       <label class="check" style="margin-top:8px;"><input type="checkbox" id="s-lehrling"> Lehrling (reduzierter SV-Satz)</label>
       <label class="check" style="margin-top:8px;"><input type="checkbox" id="s-avNeu"> Dienstverhältnis begann nach dem 31.12.2026</label>
-      <p class="hint" style="margin-top:4px;">Wirkt nur ab 2027 bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher.</p>
+      <p class="hint" style="margin-top:4px;">Wirkt nur ab 2027 bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher. Die Angabe gilt für alle Monate: Nach einem Arbeitgeberwechsel im Lauf des Jahres stimmt sie nur für eines der beiden Dienstverhältnisse.</p>
       <div class="subsec">
         <p class="section-label">Standardstunden je Tagesart</p>
         <div class="grid5">
@@ -2888,7 +2895,8 @@ function sonderzahlungsStand(d,monate,cfg={}){
     else if(cfg.eintritt&&monatKey(m,d.jahr)<cfg.eintritt)st={...st,monate:m}
     else{const q=nah(m);st={...st,monate:m,lfd:r(st.lfd+((q===d.monat?d:monate[q]).grundgehalt||0)),luecken:[...st.luecken,m]}}
   }
-  return st
+  // Erfasste Monate vor dem Eintritt zählen mit, widersprechen aber der Einstellung (Hinweis in pruefeMonat)
+  return{...st,vorEintritt:cfg.eintritt&&+cfg.eintritt.slice(0,4)===d.jahr?da.filter(m=>monatKey(m,d.jahr)<cfg.eintritt).length:0}
 }
 // Einschleifung (§77 Abs 4, §41 Abs 4 EStG): höchstens 30 % der Beträge über der Einschleifgrenze. Liefert, um wie viel die 6 %-Steuer
 // des Jahres nach einer Neuberechnung sinkt – nur für den Hinweis, die Monatsabrechnung zieht sie nicht ab.
@@ -3004,13 +3012,17 @@ function pruefeMonat(d,res){
     if(lz.szIn>0&&lz.szNach.basis>w0.szStufe6)warn('Sonderzahlungen über '+fmtE(w0.szStufe6)+' im Jahr: Darüber gelten 27 % und 35,75 %, gerechnet wird mit 6 %. Die Lohnsteuer ist hier zu niedrig.')
     if(lz.szNachgeholt>0)info('Das Jahressechstel liegt jetzt über der Freigrenze von '+fmtE(w0.szFreigrenze)+'. Darin enthalten: '+fmtE(lz.szNachgeholt)+' Lohnsteuer für frühere Sonderzahlungen, die bisher steuerfrei waren.')
     if(lz.jahressechstel<=w0.szFreigrenze&&sv0.steuer6>0)info('Das Jahressechstel liegt jetzt unter der Freigrenze von '+fmtE(w0.szFreigrenze)+'. Der Arbeitgeber kann bereits abgezogene '+fmtE(sv0.steuer6)+' Lohnsteuer gutschreiben; hier nicht eingerechnet.')
-    if(erspart>0)info('Einschleifung: '+fmtE(erspart)+' Lohnsteuer auf die Sonderzahlungen des Jahres können zurückkommen – vom Arbeitgeber bei der letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung. Hier nicht eingerechnet.')
+    if(erspart>0)info('Einschleifung: '+fmtE(erspart)+' Lohnsteuer auf die Sonderzahlungen des Jahres können zurückkommen – vom Arbeitgeber bei der letzten Sonderzahlung'+(lz.szNach.verbraucht>w0.szFreigrenze?' oder bei der Arbeitnehmerveranlagung':'')+'. Hier nicht eingerechnet.')  // §41 Abs 4: Veranlagung nur, wenn die Sonderzahlungen selbst über der Freigrenze liegen
     if(n)info((n===1?'1 Monat seit Jänner ist nicht erfasst.':n+' Monate seit Jänner sind nicht erfasst.')+' Fürs Jahressechstel zählt dort das Grundgehalt des nächstgelegenen erfassten Monats, Sonderzahlungen fehlen.'+(settings.eintritt?'':' Erst heuer eingetreten? Bitte in den Einstellungen angeben.'))
     ann('Das Jahressechstel rechnet nach Arbeitsmonaten, nicht nach dem Tag der Auszahlung.')
   }
-  if(d.monat===12&&lz.szNach.verbraucht-lz.jahressechstel>0.005)info('Kontrollsechstel: '+fmtE(lz.szNach.verbraucht-lz.jahressechstel)+' an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im Dezember nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet.')
+  const geschaetzt=sv0.luecken.length?' Nicht erfasste, geschätzte Monate: '+sv0.luecken.length+'.':''
+  const ein=settings.eintritt||'',einText=ein&&monatName(ein)
+  if(ein&&monatKey(d.monat,d.jahr)<ein&&(+ein.slice(0,4)===d.jahr||lz.szBrutto>0))info('Dieser Monat liegt vor dem Eintritt laut Einstellungen ('+einText+'). Bitte den Eintritt prüfen. Nach einem Arbeitgeberwechsel gelten die Einstellungen trotzdem für alle Monate, auch der Satz der Arbeitslosenversicherung.')
+  else if(sv0.vorEintritt)info('Eintritt laut Einstellungen: '+einText+'. Erfasste Monate davor: '+sv0.vorEintritt+'. Sie zählen beim Jahressechstel mit. Bitte den Eintritt prüfen. Nach einem Arbeitgeberwechsel gelten die Einstellungen trotzdem für alle Monate, auch der Satz der Arbeitslosenversicherung.')
+  if(d.monat===12&&lz.szNach.verbraucht-lz.jahressechstel>0.005)info('Kontrollsechstel: '+fmtE(lz.szNach.verbraucht-lz.jahressechstel)+' an Sonderzahlungen wurden heuer zu viel begünstigt besteuert. Der Arbeitgeber versteuert das im Dezember nach (Ausnahmen z. B. Karenz, Krankengeld); hier nicht eingerechnet.'+geschaetzt)
   // Gegenrichtung (§77 Abs 4a Z 2 EStG): Überhang versteuert, am Jahresende aber noch Platz im Sechstel
-  else if(d.monat===12&&lz.szNach.ueberhang>0&&lz.jahressechstel-lz.szNach.verbraucht>0.005)info('Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet.')
+  else if(d.monat===12&&lz.szNach.ueberhang>0&&lz.jahressechstel-lz.szNach.verbraucht>0.005)info('Kontrollsechstel: Ein Teil der Sonderzahlungen wurde heuer nach Tarif besteuert, obwohl im Jahressechstel noch Platz ist. Der Arbeitgeber muss das am Jahresende mit dem begünstigten Satz neu rechnen; hier nicht eingerechnet.'+geschaetzt)
   if(tage.some(t=>t.istFeiertag&&t.gesamtStunden>0))ann('Feiertagsarbeit: Grundvergütung + 100 % Zuschlag, Feiertagsentgelt zählt zum §68/1-Freibetrag.')
   ann('Lohnsteuer nach Tarif '+werte.jahr+' mit Verkehrsabsetzbetrag und Werbungskostenpauschale – ohne Pendlerpauschale, Familienbonus und andere Absetzbeträge.')
   ann('Stundensatz = Grundgehalt ÷ '+res.teiler+'. Zuschläge und Taggeld eines Monats erscheinen meist am Lohnzettel des Folgemonats.')
@@ -3825,7 +3837,7 @@ function renderLohnzettel(){
       (lz.szBrutto>lz.szSVBasis?note('gedeckelt bei der Höchstbeitragsgrundlage für Sonderzahlungen '+fmtE(w.hbglSZJahr)+' im Jahr'):'')+
       bnRow('Lohnsteuer 6 % ('+(lz.szVor.basis<w.szFreibetrag?fmt(w.szFreibetrag-lz.szVor.basis)+' € frei':'Freibetrag verbraucht')+')',-lz.szLS6,false,false,true)+
       (lz.szUeber>0?bnRow('LSt Teil über Jahressechstel',-lz.szLSUeber,false,false,true):'')+
-      note('Jahressechstel aus den laufenden Bezügen seit Jänner: '+fmtE(lz.jahressechstel)+(lz.szVor.verbraucht>0?', davon schon verbraucht: '+fmtE(lz.szVor.verbraucht):'')):'')+
+      note('Jahressechstel aus den laufenden Bezügen seit Jänner: '+fmtE(lz.jahressechstel)+(lz.szVor.verbraucht>0?', davon schon verbraucht: '+fmtE(lz.szVor.verbraucht):'')+(lz.szVor.luecken.length?', geschätzte Monate: '+lz.szVor.luecken.length:'')):'')+
     '<hr class="bn-sep strong">'+
     bnRow('Netto geschätzt',lz.netto,true,true,false)+
     `<p class="hint">Werte ${werte.jahr}: SV gedeckelt bei ${fmtE(w.hbglMonat)}, Lohnsteuer-Tarif inkl. Verkehrsabsetzbetrag, Zuschläge steuerfrei nach §68 (${fmt(w.frei68_1)} € bzw. ${w.frei68_2Std} h / ${fmt(w.frei68_2)} €), Taggeld bis zum Satz des Einsatzlandes. Pendlerpauschale, Familienbonus usw. sind nicht berücksichtigt.</p>`
