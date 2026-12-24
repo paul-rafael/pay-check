@@ -1,0 +1,140 @@
+// Lohnsteuer auf Sonderzahlungen im Jahresverlauf: Jahressechstel aus den laufenden Bezügen (§67 Abs 2 EStG), Freibetrag einmal im Jahr,
+// Nachholen beim Überschreiten der Freigrenze, Tarif über dem Sechstel, Einschleifung (§77 Abs 4, §41 Abs 4 EStG). Erfundene Beträge.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { ladeApp } from './helpers.mjs'
+
+const a = ladeApp()
+// jahr: { Monat: { g: Grundgehalt, z: laufende steuerpflichtige Zulage, sz: Sonderzahlung, sz2: §67-Prämie, lehrling } }
+// Liefert das Ergebnis des letzten genannten Monats mit den davor liegenden als Vormonaten
+export const daten = (m, x, jahr = 2027) => ({ monat: m, jahr, grundgehalt: x.g, lehrling: !!x.lehrling, dayMap: {},
+  urlaubsgeldAktiv: x.sz > 0, urlaubsgeldBetrag: x.sz || 0,
+  extras: [...(x.z ? [{ id: 1, name: 'Zulage', betrag: x.z, steuer: 'stpfl' }] : []), ...(x.sz2 ? [{ id: 2, name: 'Prämie', betrag: x.sz2, steuer: 'begunstigt' }] : [])] })
+const rechne = (monate, { jahr = 2027, eintritt } = {}) => {
+  const ks = Object.keys(monate).map(Number), m = Math.max(...ks)
+  a.dom.window.__d = Object.fromEntries(ks.map((k) => [k, daten(k, monate[k], jahr)]))
+  return JSON.parse(a.run(`(()=>{const c={teiler:143,eintritt:${JSON.stringify(eintritt)}},d=window.__d[${m}],x=rechneMonat(d,c,sonderzahlungsStand(d,window.__d,c));
+    return JSON.stringify({...x.lz,lst:r(x.lz.szLS6+x.lz.szLSUeber),ersparnis:einschleifungErsparnis(x.lz,x.werte.w)})})()`))
+}
+const reihe = (von, bis, x) => Object.fromEntries(Array.from({ length: bis - von + 1 }, (_, i) => [von + i, { ...x }]))
+
+test('a) Zulagen zählen zum Jahressechstel: 1.300 € Grundgehalt, laufend 1.500 €, Urlaubsgeld 1.300 € → 29,40 €', () => {
+  const l = rechne({ ...reihe(1, 5, { g: 1300, z: 200 }), 6: { g: 1300, z: 200, sz: 1300 } })
+  assert.equal(l.jahressechstel, 3000)   // 6 × 1.500 ÷ 6 × 2, über der Freigrenze 2.675
+  assert.equal(l.szSV, 190.06)           // 14,62 %
+  assert.equal(l.lst, 29.4)              // (1.300 − 190,06 − 620) × 6 %
+})
+
+test('b) Sinkendes Gehalt: Jan–Mai 3.000 €, ab Juni 1.300 € → 29,40 €', () => {
+  const l = rechne({ ...reihe(1, 5, { g: 3000 }), 6: { g: 1300, sz: 1300 } })
+  assert.equal(l.jahressechstel, 5433.33) // (15.000 + 1.300) ÷ 6 × 2
+  assert.equal(l.lst, 29.4)
+})
+
+test('c) Steigendes Gehalt: Jan–Mai 1.200 €, Juni 1.400 € → 0 €', () => {
+  const l = rechne({ ...reihe(1, 5, { g: 1200 }), 6: { g: 1400, sz: 1400 } })
+  assert.equal(l.jahressechstel, 2466.67) // (6.000 + 1.400) ÷ 6 × 2, unter der Freigrenze 2.675
+  assert.equal(l.lst, 0)
+})
+
+const mitUrlaubsgeld = { ...reihe(1, 10, { g: 3000 }), 6: { g: 3000, sz: 3000 } }
+test('d) Zweite Sonderzahlung 3.000 €: Freibetrag 620 € ist verbraucht → 149,27 €', () => {
+  assert.equal(rechne({ ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 3000 } }).lst, 112.07) // (3.000 − 512,10 − 620) × 6 %
+  assert.equal(rechne({ ...mitUrlaubsgeld, 11: { g: 3000, sz: 3000 } }).lst, 149.27)          // (3.000 − 512,10) × 6 %
+})
+
+test('e) Dritte Sonderzahlung 2.000 €: Jahressechstel verbraucht, Tarif → 617,02 €', () => {
+  const l = rechne({ ...mitUrlaubsgeld, 11: { g: 3000, sz: 3000 }, 12: { g: 3000, sz: 2000 } })
+  assert.equal(l.szIn, 0)
+  assert.equal(l.szUeber, 2000)
+  assert.equal(l.szLS6, 0)
+  // Tarif auf 2.446,90 + (2.000 − 292,40) weniger Tarif auf 2.446,90
+  assert.equal(l.lst, 617.02)
+})
+
+test('f) Einschleifung: 1.491 € Gehalt, Urlaubs- und Weihnachtsgeld → 115,56 € im Jahr, nach Neuberechnung 0', () => {
+  const m = { ...reihe(1, 10, { g: 1491 }), 6: { g: 1491, sz: 1491 }, 11: { g: 1491, sz: 1491 } }
+  const l = rechne(m)
+  assert.equal(l.jahressechstel, 2982)
+  assert.equal(l.szNach.basis, 2546.04)   // 2 × (1.491 − 217,98), knapp unter der Einschleifgrenze 2.547
+  assert.equal(l.szNach.steuer6, 115.56)  // 39,18 + 76,38
+  assert.equal(l.ersparnis, 115.56)       // → 0 € nach Neuberechnung
+})
+
+test('Einschleifung: teilweise Ersparnis über der Grenze, keine bei höherem Gehalt', () => {
+  const m = (g) => rechne({ ...reihe(1, 10, { g }), 6: { g, sz: g }, 11: { g, sz: g } })
+  const l = m(1600) // Basis 2.732,16; 30 % × 185,16 = 55,55 statt 126,73
+  assert.equal(l.szNach.basis, 2732.16)
+  assert.equal(l.ersparnis, Math.round((l.szNach.steuer6 - 55.55) * 100) / 100)
+  assert.equal(m(3000).ersparnis, 0)
+  assert.equal(m(1300).ersparnis, 0, 'unter der Freigrenze ist nichts zu holen')
+})
+
+test('Freigrenze nach oben überschritten: bisher steuerfreie Sonderzahlung wird nachgeholt', () => {
+  const m = { ...reihe(1, 5, { g: 1200 }), 6: { g: 1200, sz: 1200 }, ...reihe(7, 10, { g: 2500 }) }
+  assert.equal(rechne({ ...reihe(1, 5, { g: 1200 }), 6: { g: 1200, sz: 1200 } }).lst, 0)
+  const l = rechne({ ...m, 11: { g: 2500, sz: 1000 } })
+  assert.equal(l.szNachgeholt, 24.27)      // (1.200 − 175,44 − 620) × 6 %
+  assert.equal(l.szLS6, 75.5)              // 24,27 + (1.000 − 146,20) × 6 %, in einem Schritt gerundet
+  assert.equal(rechne({ ...m, 11: { g: 2500 } }).szLS6, 0, 'ohne weitere Sonderzahlung kein Nachholen')
+})
+
+test('Freigrenze nach unten unterschritten: keine Steuer auf die neue, aber auch keine Gutschrift für die alte Zahlung', () => {
+  const l = rechne({ 1: { g: 1500 }, 2: { g: 1500, sz: 1500 }, ...reihe(3, 10, { g: 1200 }), 11: { g: 1200, sz: 1000 } })
+  assert.ok(l.szVor.steuer6 > 0 && l.jahressechstel < 2675)
+  assert.equal(l.szLS6, 0)
+  assert.equal(l.szNach.steuer6, l.szVor.steuer6)
+})
+
+test('Teilweise über dem Sechstel: SV wird anteilig zugeordnet', () => {
+  const l = rechne({ ...mitUrlaubsgeld, 11: { g: 3000, sz: 4000 } })
+  assert.equal(l.szIn, 3000)
+  assert.equal(l.szUeber, 1000)
+  assert.equal(l.szLS6, 149.27)            // 3.000 − ¾ der SV 682,80 = 2.487,90 × 6 %
+  assert.ok(l.szLSUeber > 0)
+})
+
+test('Zwei Sonderzahlungen im selben Monat rechnen wie eine gemeinsame', () => {
+  const v = reihe(1, 5, { g: 3000 })
+  const zwei = rechne({ ...v, 6: { g: 3000, sz: 2000, sz2: 1000 } }), eine = rechne({ ...v, 6: { g: 3000, sz: 3000 } })
+  assert.equal(zwei.lst, 112.07)
+  assert.deepEqual([zwei.lst, zwei.szSV, zwei.netto], [eine.lst, eine.szSV, eine.netto])
+})
+
+test('Lücke mitten im Jahr: Grundgehalt des nächstgelegenen erfassten Monats, bei Gleichstand des früheren', () => {
+  const l = rechne({ 1: { g: 2000 }, 2: { g: 2000 }, 6: { g: 3000, sz: 3000 } })
+  assert.deepEqual(l.szVor.luecken, [3, 4, 5])
+  assert.equal(l.szVor.lfd, 11000)         // Jänner, Februar, März, April 2.000 (April: gleich weit, der frühere zählt), Mai 3.000
+  assert.equal(l.jahressechstel, 4666.67)
+})
+
+test('Nur Dezember erfasst: Vormonate zählen mit dem Grundgehalt ohne Zulagen', () => {
+  const l = rechne({ 12: { g: 3000, z: 600, sz: 3000 } })
+  assert.equal(l.szVor.luecken.length, 11)
+  assert.equal(l.jahressechstel, 6100)     // (11 × 3.000 + 3.600) ÷ 12 × 2
+  assert.equal(l.lst, 112.07)
+})
+
+test('Eintritt im Jahr: Monate davor zählen mit 0, der Teiler läuft ab Jänner', () => {
+  const l = rechne({ 4: { g: 3000 }, 5: { g: 3000 }, 6: { g: 3000, sz: 3000 } }, { eintritt: '2027-04' })
+  assert.deepEqual(l.szVor.luecken, [])
+  assert.equal(l.jahressechstel, 3000)     // 9.000 ÷ 6 × 2
+  assert.equal(rechne({ 6: { g: 3000, sz: 3000 } }, { eintritt: '2026-04' }).jahressechstel, 6000, 'Eintritt in einem früheren Jahr ohne Wirkung')
+})
+
+test('Lehrling, ab September angestellt: jeder Monat mit eigenem SV-Satz, Sechstel über das ganze Jahr', () => {
+  const m = { ...reihe(1, 8, { g: 1400, lehrling: true }), 6: { g: 1400, sz: 1400, lehrling: true }, 9: { g: 2400 }, 10: { g: 2400 } }
+  assert.equal(rechne({ ...reihe(1, 5, { g: 1400, lehrling: true }), 6: { g: 1400, sz: 1400, lehrling: true } }).szSV, 173.88) // 12,42 %
+  const l = rechne({ ...m, 11: { g: 2400, sz: 2400 } })
+  assert.equal(l.jahressechstel, 3345.45)  // (8 × 1.400 + 3 × 2.400) ÷ 11 × 2
+  assert.equal(l.szSV, 374.88)             // 15,62 % (AV 1,5 %)
+  assert.equal(l.szIn, 1945.45)            // 3.345,45 − 1.400
+  assert.equal(l.szVor.steuer6, 36.37)     // Juni: (1.400 − 173,88 − 620) × 6 %, Sechstel 2.800
+  assert.equal(l.szLS6, 98.49)             // (1.945,45 − 303,88) × 6 %, Freibetrag schon verbraucht
+})
+
+test('2024 ohne eigene Werte: rechnet mit den Ersatzwerten 2025', () => {
+  const m = (g) => rechne({ ...reihe(1, 5, { g }), 6: { g, sz: 1200 } }, { jahr: 2024 })
+  assert.equal(m(1285).lst, 0)             // Sechstel 2.570 = Freigrenze 2025
+  assert.ok(m(1285.01).lst > 0)
+})

@@ -2477,7 +2477,7 @@ const WERTE={
     vab:487, wkPausch:132,                                   // Verkehrsabsetzbetrag, Werbungskostenpauschale (jährlich)
     frei68_1:400,                                            // §68/1: Sonn-/Feiertagszuschläge + Feiertagsarbeitsentgelt
     frei68_2:200, frei68_2Std:18,                            // §68/2: Überstundenzuschläge (2024/2025 erhöht)
-    szFreibetrag:620, szFreigrenze:2570, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (EStG §67 Abs 1; Belegstand siehe oben)
+    szFreibetrag:620, szFreigrenze:2570, szEinschleif:2447, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   2026:{
@@ -2489,7 +2489,7 @@ const WERTE={
     vab:496, wkPausch:132,
     frei68_1:400,
     frei68_2:170, frei68_2Std:15,                            // §68/2: erste 15 h, je h max. 50 % Grundlohn
-    szFreibetrag:620, szFreigrenze:2615, szSatz:0.06,        // Freigrenze 2026: 2.615 € (EStG §67 Abs 1; Belegstand siehe oben)
+    szFreibetrag:620, szFreigrenze:2615, szEinschleif:2490, szSatz:0.06,        // Freigrenze 2026: 2.615 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   // 2027 (Stand 31.10.2026, übernommen aus pay-check-app kern/werte.js, Quellen in deren docs/rechenkern.md).
@@ -2510,10 +2510,11 @@ const WERTE={
     vab:508, wkPausch:132,
     frei68_1:400,
     frei68_2:120, frei68_2Std:10,
-    szFreibetrag:620, szFreigrenze:2675, szSatz:0.06,
+    szFreibetrag:620, szFreigrenze:2675, szEinschleif:2547, szSatz:0.06,
     hoMaxTag:0
   }
 }
+// szEinschleif: Grenze der Einschleifung (30 %-Regel) laut §77 Abs 4 und §41 Abs 4 EStG, je Jahr angepasst – aus Suchauszügen, Gesetzestext noch zu prüfen.
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
 function werteFuer(jahr){
   if(WERTE[jahr])return{w:WERTE[jahr],jahr,exakt:true}
@@ -2781,17 +2782,26 @@ function berechneLohnzettel(alleTage,p){
   // ── Sonderzahlungen §67 (Urlaubsgeld + begünstigte Prämien) ──────────────
   const ugBrutto=p.urlaubsgeldAktiv?(p.urlaubsgeldBetrag||0):0
   const szBrutto=r(ugBrutto+extrasSZ)
-  const jahressechstel=r(grundgehalt*2)  // Näherung: 2 Monatsgehälter
-  const szIn=r(Math.min(szBrutto,jahressechstel)),szUeber=r(szBrutto-szIn)
+  // Jahressechstel (§67 Abs 2): laufende Bezüge seit Jänner ÷ Monate × 2, der aktuelle Monat zählt mit. Als laufend gilt alles außer
+  // steuerfreiem Taggeld, HO-Pauschale und steuerfreien Prämien – dieselbe Summe wie die ungedeckelte SV-Grundlage.
+  const vor=p.szVor||szVorLuecke(p.monat||1,grundgehalt)
+  const lfdJahr=r(vor.lfd+svBasisRoh),jahressechstel=r(lfdJahr/(vor.monate+1)*2)
+  // Was frühere Sonderzahlungen vom Sechstel verbraucht haben, steht nicht mehr zur Verfügung
+  const szIn=r(Math.min(szBrutto,Math.max(0,jahressechstel-vor.verbraucht))),szUeber=r(szBrutto-szIn)
   const szSVR=svSatzSZ(szBrutto,lehrling,w,p.avNeu)
   const szSV=r(Math.min(szBrutto,w.hbglSZJahr)*szSVR)
   const svIn=szBrutto>0?r(szSV*szIn/szBrutto):0,svUeber=r(szSV-svIn)
-  // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze je Jahr in WERTE, gemessen am Jahressechstel (Annahme: erste Sonderzahlung im Jahr)
-  const basis6=r(szIn-svIn)
-  const szLS6=jahressechstel<=w.szFreigrenze?0:  // §67 Abs 1: maßgeblich ist das Jahressechstel, nicht die einzelne Sonderzahlung
-    r(w.szSatz*Math.max(0,basis6-w.szFreibetrag))
+  // 6 % nach Abzug der SV; Freibetrag 620 € einmal im Jahr. Bis zur Freigrenze (gemessen am Jahressechstel) keine Steuer;
+  // liegt es bei einer späteren Sonderzahlung darüber, werden die bisher steuerfreien Beträge nachgeholt.
+  const szBasisJahr=r(vor.basis+szIn-svIn),szPflichtig=r(Math.max(0,szBasisJahr-w.szFreibetrag))
+  const szBesteuert=szBrutto>0&&jahressechstel>w.szFreigrenze
+  const szLS6=szBesteuert?r(w.szSatz*(szPflichtig-vor.versteuert)):0
+  const szNachgeholt=szBesteuert?r(w.szSatz*(Math.max(0,vor.basis-w.szFreibetrag)-vor.versteuert)):0
   // Teil über dem Jahressechstel wird wie ein laufender Bezug versteuert
   const szLSUeber=szUeber>0?r(lstMonat(bmgLfd+szUeber-svUeber,w)-ls):0
+  // Stand nach diesem Monat = Ausgangspunkt des nächsten
+  const szNach={monate:vor.monate+1,lfd:lfdJahr,verbraucht:r(vor.verbraucht+szIn),basis:szBasisJahr,
+    versteuert:szBesteuert?szPflichtig:vor.versteuert,steuer6:r(vor.steuer6+szLS6),anzahl:vor.anzahl+(szBrutto>0?1:0),luecken:vor.luecken}
 
   const summeBrutto=r(lfdBrutto+extrasFrei+szBrutto)
   const netto=r(summeBrutto-svB-szSV-ls-szLS6-szLSUeber)
@@ -2800,15 +2810,42 @@ function berechneLohnzettel(alleTage,p){
     urlaubStd,urlaubTage,urlaubSatz,urlaubB,feiertagStd,feiertagB,
     hoTage:hoTage.length,hoPauschale,hoFrei,tgFrei,tgStpfl,
     topf68_1,frei68_1,topf68_2,topf68_2Std,frei68_2,
-    ugBrutto,extrasSZ,szBrutto,szIn,szUeber,szSV,szSVR,szLS6,szLSUeber,jahressechstel,
+    ugBrutto,extrasSZ,szBrutto,szIn,szUeber,szSV,szSVR,szLS6,szLSUeber,szNachgeholt,jahressechstel,szVor:vor,szNach,
     extrasCalc,extrasBruttoTotal,extrasFrei,extrasLfd,
     lfdBrutto,summeBrutto,stpflB,svBasis,svBasisRoh,svB,svR,ls,netto,
     zaTopfNeu,zaZugang,zaEntnahme,zaTopfSaldo,zaTopfEnde,zaTopfMax,zaTopfStart,stundensatz,taggeld,stundenGesamt,saetze:s}
 }
 
+// ── Sonderzahlungen im Jahresverlauf ─────────────────────────────────────────
+// Stand vor einem Monat: monate (seit Jänner, auch ohne Bezug), lfd (laufende Bezüge), verbraucht (vom Jahressechstel), basis (begünstigte
+// Sonderzahlungen nach SV), versteuert (davon über dem Freibetrag schon mit 6 % besteuert), steuer6, anzahl, luecken (geschätzte Monate)
+const SZ_NULL={monate:0,lfd:0,verbraucht:0,basis:0,versteuert:0,steuer6:0,anzahl:0,luecken:[]}
+// Ohne Kenntnis der Vormonate: jeder zählt mit dem Grundgehalt
+function szVorLuecke(monat,grundgehalt){return{...SZ_NULL,monate:monat-1,lfd:r((monat-1)*grundgehalt),luecken:Array.from({length:monat-1},(_,i)=>i+1)}}
+// Rechnet Jänner bis zum Vormonat von d mit den aktuellen Regeln durch. monate: { Monat: Datensatz } desselben Jahres.
+// Fehlt ein Monat, zählt das Grundgehalt des nächstgelegenen erfassten Monats (bei gleichem Abstand des früheren);
+// Monate vor cfg.eintritt ('JJJJ-MM', falls bekannt) zählen mit 0.
+function sonderzahlungsStand(d,monate,cfg={}){
+  let st=SZ_NULL
+  const da=Object.keys(monate).map(Number).filter(m=>m<d.monat),nah=m=>[...da,d.monat].sort((a,b)=>Math.abs(a-m)-Math.abs(b-m)||a-b)[0]
+  for(let m=1;m<d.monat;m++){
+    if(da.includes(m))st=rechneMonat(monate[m],cfg,st).lz.szNach
+    else if(cfg.eintritt&&monatKey(m,d.jahr)<cfg.eintritt)st={...st,monate:m}
+    else{const q=nah(m);st={...st,monate:m,lfd:r(st.lfd+((q===d.monat?d:monate[q]).grundgehalt||0)),luecken:[...st.luecken,m]}}
+  }
+  return st
+}
+// Einschleifung (§77 Abs 4, §41 Abs 4 EStG): höchstens 30 % der Beträge über der Einschleifgrenze. Liefert, um wie viel die 6 %-Steuer
+// des Jahres nach einer Neuberechnung sinkt – nur für den Hinweis, die Monatsabrechnung zieht sie nicht ab.
+function einschleifungErsparnis(lz,w){
+  const n=lz.szNach;if(!(lz.jahressechstel>w.szFreigrenze))return 0
+  return r(Math.max(0,n.steuer6-0.3*Math.max(0,n.basis-w.szEinschleif)))
+}
+
 // Ganzer Monat aus einem Datensatz (Eingaben) und Rechenparametern (Stundenteiler, Sätze;
 // avNeu: Dienstverhältnis begann nach dem 31.12.2026 (Einstellungen), Standard: bestand schon)
-function rechneMonat(d,cfg={}){
+// szVor: Stand der Sonderzahlungen vor diesem Monat (sonderzahlungsStand); ohne Angabe zählen die Vormonate mit dem Grundgehalt
+function rechneMonat(d,cfg={},szVor=null){
   const teiler=cfg.teiler>0?cfg.teiler:143
   const stundensatz=r((d.grundgehalt||0)/teiler)
   const werte=werteFuer(d.jahr)
@@ -2816,7 +2853,7 @@ function rechneMonat(d,cfg={}){
   const ruhe=verteileAbwesenheit(tage,d.ruheStart||0)
   const lz=berechneLohnzettel(tage,{grundgehalt:d.grundgehalt||0,stundensatz,taggeld:d.taggeld||0,
     zaTopfMax:d.zaTopfMax||0,zaTopfStart:d.zaTopfStart||0,urlaubsgeldAktiv:!!d.urlaubsgeldAktiv,
-    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,avNeu:!!cfg.avNeu,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d)})
+    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,avNeu:!!cfg.avNeu,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d),monat:d.monat,szVor})
   return{tage,ruhe,lz,werte,teiler,avNeu:!!cfg.avNeu}
 }
 
