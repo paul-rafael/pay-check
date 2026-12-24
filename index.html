@@ -946,13 +946,25 @@
 "– der Monat, in dem du gearbeitet hast. Zuschläge und Taggeld daraus stehen meist am": "– the month in which you worked. Its premiums and daily allowance usually appear on the",
 "→ Lohnzettel": "→ payslip",
 "→ Lohnzettel {} {}": "→ payslip {} {}",
-"Für {} sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.": "For {} the maximum contribution base and the unemployment insurance thresholds are provisional (ÖGK figures, not yet officially published). Once the revaluation factor is published, the result may change.",
-"Für {} hängt die Staffel der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit der bisherigen Staffel.": "For {} the reduced unemployment insurance rates for low pay depend on when the employment began. The calculation uses the previous scale.",
+"Dienstverhältnis begann nach dem {}": "Employment began after {}",
+"Wirkt nur ab {} bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher.": "Only affects low pay from {}: the unemployment insurance rate is then higher.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, tick the box in Settings – the deduction is then higher.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}.",
+"{}: Zeitausgleich mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: time off in lieu with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
+"{}: Ruhezeit mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: rest time with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
+"{}: Urlaub mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: leave with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
 "Ab {} ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.": "From {} the home office allowance is no longer free of tax and social insurance; it counts fully as regular pay.",
+"Alte Karfreitage prüfen": "Check old Good Fridays",
+"Der Karfreitag ist in Österreich ein normaler Arbeitstag mit {} h. Diese Tage wurden früher mit {} h eingetragen und buchen deshalb nichts:": "Good Friday is a normal working day in Austria with {} h. These days were previously entered with {} h and therefore book nothing:",
+"Gespeicherte Abrechnungen bleiben unverändert. Der Monat zeigt danach „geändert“, bis du ihn neu speicherst.": "Saved payrolls stay unchanged. The month then shows “changed” until you save it again.",
+"Auf {} h setzen": "Set to {} h",
+"So lassen": "Leave as is",
+"{} Karfreitag auf {} h gesetzt": "{} Good Friday set to {} h",
+"{} Karfreitage auf {} h gesetzt": "{} Good Fridays set to {} h",
 "Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
 "bis {} € / Tag": "up to {} € / day",
 "entfällt": "no longer applies",
-"* Vorläufig: noch nicht amtlich kundgemacht (Angaben der ÖGK). Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze {} stammen aus der Inflationsanpassungsverordnung {} (BGBl. II {}/{}). Die Überstunden-Grenze {} € / {} Stunden gilt, solange kein Gesetz sie wieder anhebt.": "* Provisional: not yet officially published (ÖGK figures). Tax brackets, commuter tax credit and the special payment exemption limit {} come from the Inflation Adjustment Regulation {} (BGBl. II {}/{}). The overtime limit {} € / {} hours applies unless a law raises it again.",
+"Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze {} stammen aus der Inflationsanpassungsverordnung {} (BGBl. II {}/{}). Die Überstunden-Grenze {} € / {} Stunden gilt, solange kein Gesetz sie wieder anhebt.": "Tax brackets, commuter tax credit and the special payment exemption limit {} come from the Inflation Adjustment Regulation {} (BGBl. II {}/{}). The overtime limit {} € / {} hours applies unless a law raises it again.",
 "Urlaub": "Leave",
 "Urlaub {}": "Leave {}",
 "Urlaubsentgelt (Durchschnitt)": "Holiday pay (average)",
@@ -2006,6 +2018,16 @@ details.card.fold>summary>.info-ecke{right:28px;}
       <div class="chart-legend" id="konto-legend"></div>
       <div class="chart" id="konto-chart"></div>
     </div>
+    <div class="card" id="karfreitag-card" hidden>
+      <div class="card-head"><h2 class="panel-title">Alte Karfreitage prüfen</h2></div>
+      <p class="hint">Der Karfreitag ist in Österreich ein normaler Arbeitstag mit 5,5 h. Diese Tage wurden früher mit 0 h eingetragen und buchen deshalb nichts:</p>
+      <div id="karfreitag-list"></div>
+      <p class="hint">Gespeicherte Abrechnungen bleiben unverändert. Der Monat zeigt danach „geändert“, bis du ihn neu speicherst.</p>
+      <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;">
+        <button class="btn small secondary" onclick="karfreitageBestaetigen()">Auf 5,5 h setzen</button>
+        <button class="btn small ghost" onclick="karfreitageBelassen()">So lassen</button>
+      </div>
+    </div>
     <div class="card" data-info="Alle erfassten Monate mit Status: offen (automatisch gesichert), gespeichert (Ergebnis festgehalten), abgerechnet (Lohnzettel verglichen), geändert (Eingaben weichen ab), veraltet (Neuberechnung ergibt andere Werte – nur bewusst aktualisieren, die alte Fassung bleibt im Verlauf). Haken setzen, um Monate zu vergleichen.">
       <div class="card-head">
         <h2 class="panel-title">Alle Monate</h2>
@@ -2041,6 +2063,8 @@ details.card.fold>summary>.info-ecke{right:28px;}
         <label class="field"><span>Taggeld (€/Tag)</span><input type="number" id="s-taggeld" step="1" min="0"></label>
       </div>
       <label class="check" style="margin-top:8px;"><input type="checkbox" id="s-lehrling"> Lehrling (reduzierter SV-Satz)</label>
+      <label class="check" style="margin-top:8px;"><input type="checkbox" id="s-avNeu"> Dienstverhältnis begann nach dem 31.12.2026</label>
+      <p class="hint" style="margin-top:4px;">Wirkt nur ab 2027 bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher.</p>
       <div class="subsec">
         <p class="section-label">Standardstunden je Tagesart</p>
         <div class="grid5">
@@ -2441,6 +2465,8 @@ function fmtE(n){return fmt(n)+' €'}
 function nazForDate(date){const dow=date.getDay();return (isFT(date)&&dow!==0&&dow!==6)?0:NAZ[dow]}
 
 // ── Steuer- und SV-Werte je Gültigkeitsjahr (ÖGK, BMF, WKO) ──────────────────
+// Belegstand AV-Staffel 2027, §67-Freigrenze 2025/2026 und SV-Werte 2027: in unabhängiger Prüfung am 24.12.2026 im RIS gelesen –
+//   AMPFG §11 Abs 6 idF BGBl. I 62/2026, EStG §67 Abs 1 und BGBl. II 386/2026 (Aufwertungszahl 2027).
 const WERTE={
   2025:{
     hbglMonat:6450, hbglSZJahr:12900,                       // Höchstbeitragsgrundlage lfd / Sonderzahlungen
@@ -2451,7 +2477,7 @@ const WERTE={
     vab:487, wkPausch:132,                                   // Verkehrsabsetzbetrag, Werbungskostenpauschale (jährlich)
     frei68_1:400,                                            // §68/1: Sonn-/Feiertagszuschläge + Feiertagsarbeitsentgelt
     frei68_2:200, frei68_2Std:18,                            // §68/2: Überstundenzuschläge (2024/2025 erhöht)
-    szFreibetrag:620, szFreigrenze:2100, szSatz:0.06,        // §67 Sonderzahlungen
+    szFreibetrag:620, szFreigrenze:2570, szSatz:0.06,        // §67 Sonderzahlungen; Freigrenze 2025: 2.570 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   2026:{
@@ -2463,29 +2489,29 @@ const WERTE={
     vab:496, wkPausch:132,
     frei68_1:400,
     frei68_2:170, frei68_2Std:15,                            // §68/2: erste 15 h, je h max. 50 % Grundlohn
-    szFreibetrag:620, szFreigrenze:2100, szSatz:0.06,
+    szFreibetrag:620, szFreigrenze:2615, szSatz:0.06,        // Freigrenze 2026: 2.615 € (EStG §67 Abs 1; Belegstand siehe oben)
     hoMaxTag:3
   },
   // 2027 (Stand 31.10.2026, übernommen aus pay-check-app kern/werte.js, Quellen in deren docs/rechenkern.md).
   // Amtlich belegt: Tarifstufen, Verkehrsabsetzbetrag 508 € und §67-Freigrenze 2.675 € (Inflationsanpassungsverordnung 2027, BGBl. II 260/2026, §3);
   // §68/2 wieder 120 € / 10 Überstunden (2026 nur befristet, §124b Z 440 lit c EStG); Steuersätze, §67-Freibetrag 620 € und Werbungskostenpauschale 132 € unverändert.
   // Telearbeitspauschale ab Lohnzahlungszeiträumen nach dem 31.12.2026 nicht mehr steuer- und beitragsfrei (BGBl. I 62/2026) → hoMaxTag 0.
-  // VORLÄUFIG (Aufwertungszahl 2027 bis 23.12.2026 nicht nachprüfbar kundgemacht, ÖGK „vorbehaltlich der offiziellen Kundmachung“):
+  // Aufwertungszahl 1,046 (BGBl. II 386/2026 vom 23.12.2026), tägliche Höchstbeitragsgrundlage 247 €:
   // Höchstbeitragsgrundlage 7.410 € / Sonderzahlungen 14.820 € (§108 Abs 3 ASVG: 231 € × 1,046 + 5 €, auf Euro gerundet, × 30) und AV-Grenzen 2.327 / 2.539 / 2.751 €.
-  // AV-Staffel: ab 2027 abhängig vom Beginn des Dienstverhältnisses (AMPFG §11 Abs 6 idF BGBl. I 62/2026); abgebildet ist die bisherige Staffel.
+  // AV-Staffel: AMPFG §2a tritt mit 31.12.2026 außer Kraft; Übergangsrecht in §11 Abs 6 idF BGBl. I 62/2026 (Budgetbegleitgesetz 2027-2028, Art. 66), Sätze je Kalenderjahr:
+  //   Dienstverhältnis bestand am 31.12.2026: 0,5 / 1,5 / 2,5 % (avSaetze, damit wird gerechnet); Beginn danach: 1 / 2 / 2,95 % (avSaetzeNeu); Lehrlinge jeweils höchstens 1,15 %.
+  //   Für 2028 gelten wieder andere Sätze – beim Anlegen des Jahres 2028 nicht übernehmen.
   2027:{
     hbglMonat:7410, hbglSZJahr:14820,
     svKV:0.0387, svPV:0.1025, svAV:0.0295, svAK:0.005, svWBF:0.005,
     lehrKV:0.0167, lehrAV:0.0115,
-    avStufen:[2327,2539,2751],
+    avStufen:[2327,2539,2751], avSaetze:[0.005,0.015,0.025], avSaetzeNeu:[0.01,0.02,0.0295],
     tarif:[[13846,0],[22491,0.2],[37285,0.3],[71960,0.4],[107236,0.48],[1000000,0.5],[Infinity,0.55]],
     vab:508, wkPausch:132,
     frei68_1:400,
     frei68_2:120, frei68_2Std:10,
     szFreibetrag:620, szFreigrenze:2675, szSatz:0.06,
-    hoMaxTag:0,
-    vorlaeufig:['hbglMonat','hbglSZJahr','avStufen'],         // nicht amtlich kundgemacht: im Lohnrechner als Annahme sichtbar
-    avStaffelAnnahme:true
+    hoMaxTag:0
   }
 }
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
@@ -2504,16 +2530,16 @@ const TAGGELD_FREI={AT:30,AL:27.9,BE:35.3,BA:31,BG:31,DK:41.4,DE:35.3,EE:36.8,FI
 // montagePraemie: € je 30 Tage, aliquot je Montage-Tag (laufender Bezug, Lohnart 1050)
 const DEFAULT_SAETZE={onSite:1.4,ho:1,samstag:0.5,lenkzeit:0.5,ueberlauf:0.5,montagePraemie:500}
 
-// AV-Dienstnehmeranteil ist bei geringem Entgelt reduziert
-function avSatz(b,lehrling,w){
-  const [g0,g1,g2]=w.avStufen
-  if(b<=g0)return 0
-  if(b<=g1)return 0.01
-  if(lehrling)return w.lehrAV
-  return b<=g2?0.02:w.svAV
+// AV-Dienstnehmeranteil ist bei geringem Entgelt reduziert (laufender Bezug und Sonderzahlung je für sich betrachtet).
+// Grenzen einschließlich („bis“); ohne avSaetze gilt die Staffel bis 2026 (AMPFG §2a). neu: Dienstverhältnis begann nach dem 31.12.2026
+const AV_SAETZE_BIS_2026=[0,0.01,0.02]
+function avSatz(b,lehrling,w,neu=false){
+  const saetze=(neu&&w.avSaetzeNeu)||w.avSaetze||AV_SAETZE_BIS_2026
+  const i=w.avStufen.findIndex(g=>b<=g),satz=i<0?w.svAV:saetze[i]
+  return lehrling?Math.min(satz,w.lehrAV):satz
 }
-function svSatzLfd(b,lehrling,w){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w):w.svKV+w.svPV+avSatz(b,lehrling,w)+w.svAK+w.svWBF}
-function svSatzSZ(b,lehrling,w){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w):w.svKV+w.svPV+avSatz(b,lehrling,w)}  // ohne AK-Umlage/WBF
+function svSatzLfd(b,lehrling,w,neu){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w,neu):w.svKV+w.svPV+avSatz(b,lehrling,w,neu)+w.svAK+w.svWBF}
+function svSatzSZ(b,lehrling,w,neu){return lehrling?w.lehrKV+w.svPV+avSatz(b,lehrling,w,neu):w.svKV+w.svPV+avSatz(b,lehrling,w,neu)}  // ohne AK-Umlage/WBF
 // Lohnsteuer laufender Monatsbezug: Bemessungsgrundlage ×12 → Tarif → − Verkehrsabsetzbetrag → ÷12
 function lstMonat(bmg,w){
   const j=Math.max(0,bmg)*12;let st=0,prev=0
@@ -2746,7 +2772,7 @@ function berechneLohnzettel(alleTage,p){
   // SV laufend: alles außer steuerfreiem Taggeld und HO-Pauschale, gedeckelt bei der Höchstbeitragsgrundlage
   const svBasisRoh=r(lfdBrutto-tgFrei-hoFrei)
   const svBasis=r(Math.min(svBasisRoh,w.hbglMonat))
-  const svR=svSatzLfd(svBasis,lehrling,w)
+  const svR=svSatzLfd(svBasis,lehrling,w,p.avNeu)
   const svB=r(svBasis*svR)
   const stpflB=r(lfdBrutto-tgFrei-hoFrei-frei68_1-frei68_2)
   const bmgLfd=r(stpflB-svB-w.wkPausch/12)
@@ -2757,12 +2783,13 @@ function berechneLohnzettel(alleTage,p){
   const szBrutto=r(ugBrutto+extrasSZ)
   const jahressechstel=r(grundgehalt*2)  // Näherung: 2 Monatsgehälter
   const szIn=r(Math.min(szBrutto,jahressechstel)),szUeber=r(szBrutto-szIn)
-  const szSVR=svSatzSZ(szBrutto,lehrling,w)
+  const szSVR=svSatzSZ(szBrutto,lehrling,w,p.avNeu)
   const szSV=r(Math.min(szBrutto,w.hbglSZJahr)*szSVR)
   const svIn=szBrutto>0?r(szSV*szIn/szBrutto):0,svUeber=r(szSV-svIn)
-  // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze 2.100 € (Annahme: erste Sonderzahlung im Jahr)
+  // 6% nach Abzug der SV; Freibetrag 620 €, Freigrenze je Jahr in WERTE, gemessen am Jahressechstel (Annahme: erste Sonderzahlung im Jahr)
   const basis6=r(szIn-svIn)
-  const szLS6=basis6<=w.szFreigrenze?0:r(w.szSatz*Math.max(0,basis6-w.szFreibetrag))
+  const szLS6=jahressechstel<=w.szFreigrenze?0:  // §67 Abs 1: maßgeblich ist das Jahressechstel, nicht die einzelne Sonderzahlung
+    r(w.szSatz*Math.max(0,basis6-w.szFreibetrag))
   // Teil über dem Jahressechstel wird wie ein laufender Bezug versteuert
   const szLSUeber=szUeber>0?r(lstMonat(bmgLfd+szUeber-svUeber,w)-ls):0
 
@@ -2779,7 +2806,8 @@ function berechneLohnzettel(alleTage,p){
     zaTopfNeu,zaZugang,zaEntnahme,zaTopfSaldo,zaTopfEnde,zaTopfMax,zaTopfStart,stundensatz,taggeld,stundenGesamt,saetze:s}
 }
 
-// Ganzer Monat aus einem Datensatz (Eingaben) und Rechenparametern (Stundenteiler, Sätze)
+// Ganzer Monat aus einem Datensatz (Eingaben) und Rechenparametern (Stundenteiler, Sätze;
+// avNeu: Dienstverhältnis begann nach dem 31.12.2026 (Einstellungen), Standard: bestand schon)
 function rechneMonat(d,cfg={}){
   const teiler=cfg.teiler>0?cfg.teiler:143
   const stundensatz=r((d.grundgehalt||0)/teiler)
@@ -2788,8 +2816,8 @@ function rechneMonat(d,cfg={}){
   const ruhe=verteileAbwesenheit(tage,d.ruheStart||0)
   const lz=berechneLohnzettel(tage,{grundgehalt:d.grundgehalt||0,stundensatz,taggeld:d.taggeld||0,
     zaTopfMax:d.zaTopfMax||0,zaTopfStart:d.zaTopfStart||0,urlaubsgeldAktiv:!!d.urlaubsgeldAktiv,
-    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d)})
-  return{tage,ruhe,lz,werte,teiler}
+    urlaubsgeldBetrag:d.urlaubsgeldBetrag||0,extras:d.extras||[],lehrling:!!d.lehrling,avNeu:!!cfg.avNeu,w:werte.w,saetze:cfg.saetze,urlaubSatz:urlaubSatzVon(d)})
+  return{tage,ruhe,lz,werte,teiler,avNeu:!!cfg.avNeu}
 }
 
 // Satz des Urlaubsentgelts: selbst eingetragen (z.B. vom Lohnzettel) oder der beim Rechnen ermittelte Durchschnitt
@@ -2841,7 +2869,7 @@ function zusammenfassung(res){
     ruheStart:ruhe.ruheStart,ruheNeu:ruhe.ruheNeu,ruheVerbrauch:ruhe.ruheVerbrauch,ruheEnde:ruhe.ruheEnde,
     werteJahr:werte.jahr,lohnarten:lohnartZeilen(lz)}
 }
-const ERG_VERGLEICH=['brutto','netto','sv','lst','taggeld','zaEnde','ruheEnde']
+const ERG_VERGLEICH=['brutto','netto','sv','lst','taggeld','zaEnde','ruheEnde','urlaubTage']
 function ergGleich(a,b){return ERG_VERGLEICH.every(k=>Math.abs((a[k]||0)-(b[k]||0))<0.005)}
 
 // Plausibilitätsprüfung: Warnungen, fehlende Angaben, getroffene Annahmen
@@ -2850,15 +2878,16 @@ function pruefeMonat(d,res){
   const warn=t=>out.push({typ:'warnung',text:t}),info=t=>out.push({typ:'hinweis',text:t}),ann=t=>out.push({typ:'annahme',text:t})
   const tl=t=>WT_LABEL[t.wochentag]+' '+t.datum.getDate()+'.'+(t.datum.getMonth()+1)+'.'
   if(!werte.exakt)warn('Für '+d.jahr+' sind keine Steuer- und SV-Werte hinterlegt – gerechnet wird mit den Werten '+werte.jahr+'.')
-  if(werte.w.vorlaeufig)ann('Für '+werte.jahr+' sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.')
-  if(werte.w.avStaffelAnnahme&&lz.svBasisRoh<=werte.w.avStufen[2])ann('Für '+werte.jahr+' hängt die Staffel der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit der bisherigen Staffel.')
+  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. '+(res.avNeu?'Gerechnet wird mit Beginn nach dem 31.12.2026.':'Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.'))
   if(lz.hoTage>0&&!werte.w.hoMaxTag)info('Ab '+werte.jahr+' ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.')
   if(!(d.grundgehalt>0))warn('Kein Grundgehalt eingetragen.')
   tage.forEach(t=>{
     if(t.gesamtStunden>24)warn(tl(t)+': '+fmtH(t.gesamtStunden)+' h an einem Tag sind nicht möglich.')
     else if(t.gesamtStunden>12)warn(tl(t)+': '+fmtH(t.gesamtStunden)+' h – über der Tageshöchstarbeitszeit von 12 h (AZG). Bitte prüfen.')
     if(t.isUrlaub&&t.nazTag===0)info(tl(t)+': Urlaub an einem Wochenend- oder Feiertag zählt nicht als Urlaubstag.')
-    if((t.isZA||t.isRuhe)&&t.abwStunden===0)info(tl(t)+': '+(t.isZA?'Zeitausgleich':'Ruhezeit')+' an einem Tag ohne Normalarbeitszeit bucht 0 h.')
+    const abwArt=t.isZA?'Zeitausgleich':t.isRuhe?'Ruhezeit':t.isUrlaub?'Urlaub':''
+    if(abwArt&&t.nazTag>0&&!(t.abwStunden>0||t.urlaubStunden>0))warn(tl(t)+': '+abwArt+' mit 0 h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist '+fmtH(t.nazTag)+' h.')
+    if((t.isZA||t.isRuhe)&&t.abwStunden===0&&t.nazTag===0)info(tl(t)+': '+(t.isZA?'Zeitausgleich':'Ruhezeit')+' an einem Tag ohne Normalarbeitszeit bucht 0 h.')
     if((t.isZA||t.isRuhe)&&t.abwStunden>0&&t.nazTag===0)warn(tl(t)+': '+(t.isZA?'Zeitausgleich':'Ruhezeit')+' an einem Wochenend- oder Feiertag – ist das gewollt?')
   })
   const wochen={};tage.forEach(t=>{wochen[t.kw]=(wochen[t.kw]||0)+t.gesamtStunden})
@@ -3011,7 +3040,7 @@ function rhythmusMonat(modell,start,monat,jahr,t,land,region){
 // ═══════════════════════════════════════════════════════════════════════════
 // App – Oberfläche, Speicherung, Navigation
 // ═══════════════════════════════════════════════════════════════════════════
-const APP_VERSION='3.10.0'
+const APP_VERSION='3.10.1'
 
 // Quelltext der Seite im Originalzustand (vor jeder JS-Änderung) — Basis zum Zurückschreiben der Einstellungen
 const SOURCE_HTML=(()=>{const c=window.pcQuelle?window.pcQuelle():document.documentElement.cloneNode(true);c.removeAttribute('data-theme');return'<!DOCTYPE html>\n'+c.outerHTML})()
@@ -3024,7 +3053,7 @@ const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}}
 
 // ── Einstellungen (in HTML eingebettet + localStorage, neuere Quelle gewinnt) ─
-const DEFAULT_SETTINGS={grundgehalt:0,teiler:143,land:'AT',region:'',taggeld:0,zaTopfMax:0,lehrling:false,
+const DEFAULT_SETTINGS={grundgehalt:0,teiler:143,land:'AT',region:'',taggeld:0,zaTopfMax:0,lehrling:false,avNeu:false,
   buero:8.25,bueroFr:5.5,ho:8.25,hoFr:5.5,montage:10,reiseArbeit:10,reisezeit:0,theme:'light',
   turnus:{customOn:12,customOff:2,stunden:10,reise:false,reiseArbeit:0,reisezeit:8,za:true},
   modell:'',modellStart:'',eigeneModelle:[],saetze:{...DEFAULT_SAETZE},toleranz:1,urlaubAnspruch:25,urlaubMonate:3,urlaubMitPraemie:false,urlaubStaende:{},writeFile:false,lang:'de',zeitCodes:{},_hellV23:true}
@@ -3047,7 +3076,7 @@ function loadSettings(){
 }
 let settings=loadSettings()
 function persistSettings(){settings._saved=Date.now();lsSet('lzr_settings',settings)}
-function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze}}
+function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze,avNeu:!!settings.avNeu}}
 
 // ── State des geöffneten Monats ──────────────────────────────────────────────
 const DS_FIELDS=['monat','jahr','grundgehalt','taggeld','zaTopfMax','zaTopfStart','ruheStart','lehrling','urlaubsgeldAktiv','urlaubsgeldBetrag','extras','dayMap','urlaubSatz','urlaubDurchschnitt']
@@ -3130,6 +3159,35 @@ function recBadges(rec,opt={}){
   if(recGeaendert(rec))h+='<span class="badge b-geaendert" title="Eingaben weichen von der gespeicherten Fassung ab">geändert</span>'
   if(recVeraltet(rec))h+='<span class="badge b-veraltet" title="Neuberechnung ergibt andere Werte – bewusst aktualisieren">veraltet</span>'
   return h
+}
+
+// Karfreitage aus der Zeit vor 3.10.0: Damals galt der Tag als Feiertag, Zeitausgleich, Ruhezeit und Urlaub wurden mit 0 h eingetragen.
+// Gelistet wird der aktuelle Eingabestand; geändert wird nur auf ausdrückliche Bestätigung (karfreitageKorrigieren).
+function istKarfreitag(date){const k=easterSunday(date.getFullYear());k.setDate(k.getDate()-2);return dateKey(k)===dateKey(date)}
+function karfreitageOhneStunden(){
+  flushAutosave()
+  const recs=readMonate(),out=[]
+  Object.keys(recs).sort().forEach(key=>{
+    const d=recDatenRoh(recs[key]);if(!d)return
+    Object.keys(d.dayMap||{}).sort().forEach(tag=>{
+      const x=d.dayMap[tag],date=keyToDate(tag)
+      if(x&&istAbwModus(x.mode)&&!(x.stunden>0)&&istKarfreitag(date)&&nazForDate(date)>0)out.push({key,tag,mode:x.mode,stunden:nazForDate(date),gespeichert:!!recs[key].saved})
+    })
+  })
+  return out
+}
+// Setzt die genannten Tage auf die Normalarbeitszeit – nur im Eingabestand. Eine festgehaltene Fassung bleibt unverändert,
+// der Monat zeigt danach „geändert“ und wird erst durch bewusstes Speichern aktualisiert (alte Werte im Verlauf).
+function karfreitageKorrigieren(tage){
+  const liste=karfreitageOhneStunden().filter(x=>tage.includes(x.tag)),recs=readMonate();if(!liste.length)return 0
+  liste.forEach(({key,tag,stunden})=>{
+    const rec=recs[key],data=clone(rec.draft?rec.draft.data:rec.saved.data)
+    data.dayMap[tag].stunden=stunden
+    rec.draft={data,at:Date.now()}
+  })
+  if(!writeMonate(recs))return 0
+  if(liste.some(x=>x.key===curKey()))ladeMonat(state.monat,state.jahr)
+  return liste.length
 }
 
 let autosaveT=null
@@ -3448,7 +3506,7 @@ function renderRechner(){
   $('lehrling-btn').classList.toggle('on',state.lehrling)
   $('grundgehalt-label').textContent=state.lehrling?'Lehrlingsentschädigung (€/Monat)':'Grundgehalt (€/Monat)'
   const lh=$('lehrling-hint');lh.hidden=!state.lehrling
-  lh.textContent='Lehrling: SV-Dienstnehmeranteil '+svLabel(lz.svR)+' (KV 1,67 % + PV 10,25 % + AV '+svLabel(avSatz(lz.svBasis,true,werte.w))+', keine AK-Umlage / WBF). Unter 18 sind Überstunden laut KJBG grundsätzlich nicht erlaubt.'
+  lh.textContent='Lehrling: SV-Dienstnehmeranteil '+svLabel(lz.svR)+' (KV 1,67 % + PV 10,25 % + AV '+svLabel(avSatz(lz.svBasis,true,werte.w,!!settings.avNeu))+', keine AK-Umlage / WBF). Unter 18 sind Überstunden laut KJBG grundsätzlich nicht erlaubt.'
   const n=state.extras.filter(e=>e.betrag>0).length+(state.urlaubsgeldAktiv?1:0)
   $('sz-meta').textContent=n?n+' Posten · '+fmtE(r(lz.extrasBruttoTotal+lz.ugBrutto)):'keine'
 }
@@ -3922,10 +3980,21 @@ function zeigeView(){
 function renderAktiveView(){
   const v=aktiveView()
   if(MONATS_VIEWS.includes(v))renderRechner()
-  else if(v==='monate'){renderJahr();renderAbrechnungen()}
+  else if(v==='monate'){renderKarfreitage();renderJahr();renderAbrechnungen()}
   else if(v==='einstellungen')fillSettingsForm(settings)
   else if(v==='hilfe')renderHilfe()
 }
+// Liste alter Karfreitage mit 0 h; „So lassen“ blendet genau diese Tage dauerhaft aus
+function karfreitageOffen(){const l=settings.karfreitagBelassen||[];return karfreitageOhneStunden().filter(x=>!l.includes(x.tag))}
+function renderKarfreitage(){
+  const l=karfreitageOffen();$('karfreitag-card').hidden=!l.length
+  $('karfreitag-list').innerHTML=l.map(x=>{const d=keyToDate(x.tag);return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--pr-border);"><b>${monatName(x.key)}</b><span class="small muted">${WT_LABEL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</span><span>${MODE_INFO[x.mode].l}</span></div>`}).join('')
+}
+function karfreitageBestaetigen(){
+  const n=karfreitageKorrigieren(karfreitageOffen().map(x=>x.tag))
+  if(n)toast(n+(n===1?' Karfreitag auf 5,5 h gesetzt':' Karfreitage auf 5,5 h gesetzt'));renderAktiveView()
+}
+function karfreitageBelassen(){settings.karfreitagBelassen=[...(settings.karfreitagBelassen||[]),...karfreitageOffen().map(x=>x.tag)];persistSettings();renderAktiveView()}
 function geheZu(v){if(aktiveView()!==v||location.hash!=='#'+v)location.hash=v;else zeigeView()}
 window.addEventListener('hashchange',zeigeView)
 function oeffneMonat(key,view='erfassen'){const [j,m]=key.split('-').map(Number);ladeMonat(m,j);geheZu(view)}
@@ -4204,7 +4273,7 @@ const T_NUM=['customOn','customOff','stunden','reiseArbeit','reisezeit'],T_BOOL=
 const Z_PCT=['samstag','lenkzeit','ueberlauf'],Z_EUR=['onSite','ho','montagePraemie']
 function fillSettingsForm(src){
   SET_NUM.forEach(k=>$('s-'+k).value=src[k]??DEFAULT_SETTINGS[k])
-  $('s-lehrling').checked=!!src.lehrling
+  $('s-lehrling').checked=!!src.lehrling;$('s-avNeu').checked=!!src.avNeu
   $('s-urlaubMitPraemie').checked=!!src.urlaubMitPraemie
   $('s-theme').value=src.theme||'auto'
   $('s-lang').value=window.PC_LANG||'de'
@@ -4242,12 +4311,12 @@ function modellEntfernen(i){
   persistSettings();renderModelleListe();renderPresets();fillModellSelect($('s-modell').value)
 }
 function renderWerteTabelle(){
-  const j=Object.keys(WERTE),vl=(k,f)=>(WERTE[k].vorlaeufig||[]).includes(f)?' *':''
-  const z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)+vl(k,'hbglMonat')],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
+  const j=Object.keys(WERTE)
+  const z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
     ['Steuerfrei bis (Jahr)',k=>fmtE(WERTE[k].tarif[0][0])],['Verkehrsabsetzbetrag',k=>fmtE(WERTE[k].vab)],['§68/1 Sonn-/Feiertag',k=>'bis '+fmtE(WERTE[k].frei68_1)],
     ['§68/2 Überstundenzuschläge',k=>WERTE[k].frei68_2Std+' h, bis '+fmtE(WERTE[k].frei68_2)],['Sonderzahlung: Freibetrag / Satz',k=>fmtE(WERTE[k].szFreibetrag)+' / '+Math.round(WERTE[k].szSatz*100)+' %'],['Homeoffice-Pauschale steuerfrei',k=>WERTE[k].hoMaxTag?'bis '+fmtE(WERTE[k].hoMaxTag)+' / Tag':'entfällt']]
   $('werte-table').innerHTML=`<table><thead><tr><th>Wert</th>${j.map(k=>`<th class="r">${k}</th>`).join('')}</tr></thead><tbody>${z.map(([l,f])=>`<tr><td>${l}</td>${j.map(k=>`<td class="r">${f(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`+
-    (j.some(k=>WERTE[k].vorlaeufig)?`<p class="hint">* Vorläufig: noch nicht amtlich kundgemacht (Angaben der ÖGK). Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026). Die Überstunden-Grenze 120 € / 10 Stunden gilt, solange kein Gesetz sie wieder anhebt.</p>`:'')+
+    `<p class="hint">Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026). Die Überstunden-Grenze 120 € / 10 Stunden gilt, solange kein Gesetz sie wieder anhebt.</p>`+
     `<p class="hint">Für andere Jahre wird das nächstgelegene hinterlegte Jahr verwendet und im Lohnrechner als Warnung angezeigt.</p>`
 }
 function resetSettings(){if(confirm('Formular auf die Standardwerte zurücksetzen? Gespeichert wird erst mit „Speichern“.'))fillSettingsForm({...DEFAULT_SETTINGS,eigeneModelle:settings.eigeneModelle})}
@@ -4257,6 +4326,7 @@ function saveSettings(){
   settings.urlaubMonate=Math.min(12,Math.max(1,Math.round(settings.urlaubMonate)||3))
   settings.urlaubMitPraemie=$('s-urlaubMitPraemie').checked
   settings.lehrling=$('s-lehrling').checked
+  settings.avNeu=$('s-avNeu').checked
   settings.theme=$('s-theme').value
   settings.writeFile=$('s-writeFile').checked
   const t=getTurnus()

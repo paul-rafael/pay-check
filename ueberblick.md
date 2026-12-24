@@ -171,7 +171,7 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 | §68 EStG | Sonn-/Feiertag bis 400 € steuerfrei; Überstundenzuschläge 2026: 15 h, bis 170 € (2025: 18 h, 200 €) |
 | SV | 18,07 % (Sonderzahlungen 17,07 %), reduzierte AV bei geringem Einkommen, Höchstbeitragsgrundlage |
 | Lohnsteuer | Tarif des Jahres inkl. Verkehrsabsetzbetrag und Werbungskostenpauschale |
-| Sonderzahlungen | 6 % bis zum Jahressechstel (genähert 2 × Grundgehalt), 620 € frei, Freigrenze 2.100 € |
+| Sonderzahlungen | 6 % bis zum Jahressechstel (genähert 2 × Grundgehalt), 620 € frei, steuerfrei bis zu einem Jahressechstel von 2.615 € (2025: 2.570 €, 2027: 2.675 €) |
 | Steuerjahre | Werte für 2025 und 2026 hinterlegt; andere Jahre mit Ersatz und Warnung |
 
 Nicht berücksichtigt: Pendlerpauschale, Familienbonus Plus, AVAB/AEAB, Aufrollungen, Freibetragsbescheide, Sachbezüge, Krankenstand, Gewerkschaftsbeitrag, Vorschüsse, Pfändungen, abweichende KV-Regeln.

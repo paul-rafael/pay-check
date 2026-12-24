@@ -53,3 +53,146 @@ test('Karfreitag: gespeicherter Monat behält seine Fassung und zeigt „veralte
   assert.equal(a.run(`recVeraltet(readMonate()['2026-05'])`), false)
   assert.ok(a.run(`rechneMonat(readMonate()['2026-04'].saved.data,cfg()).lz.summeBrutto`) < alt, 'ohne Feiertagszuschlag weniger Brutto')
 })
+
+// ── Altbestand: vor 3.10.0 mit 0 h eingetragene Karfreitage ──────────────────
+const null_h = (mode) => ({ mode, stunden: 0, fahrzeit: 0 })
+const lege = (a, m, j, dayMap, x = {}, speichern = true) => {
+  a.dom.window.__t = dayMap; a.dom.window.__x = x
+  a.run(`ladeMonat(${m},${j});state.grundgehalt=3600;state.dayMap=window.__t;Object.assign(state,window.__x);render();scheduleAutosave();flushAutosave();${speichern ? 'speichereMonat()' : ''}`)
+}
+const hinweise = (a, tag, mode, stunden) => JSON.parse(a.run(`(()=>{const d={monat:4,jahr:2026,grundgehalt:3600,zaTopfStart:50,ruheStart:20,dayMap:{'${tag}':{mode:'${mode}',stunden:${stunden}}}};return JSON.stringify(pruefeMonat(d,rechneMonat(d,cfg())).filter(x=>x.typ!=='annahme').map(x=>x.typ+': '+x.text))})()`))
+
+test('0 h an einem Arbeitstag: Warnung mit Normalarbeitszeit für Zeitausgleich, Ruhezeit und Urlaub', () => {
+  const a = ladeApp()
+  for (const [mode, name] of [['za', 'Zeitausgleich'], ['ruhe', 'Ruhezeit'], ['urlaub', 'Urlaub']]) {
+    const w = `warnung: Fr 3.4.: ${name} mit 0 h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist 5,50 h.`
+    assert.deepEqual(hinweise(a, '2026-04-03', mode, 0), [w])
+    assert.deepEqual(hinweise(a, '2026-04-03', mode, 5.5), [])
+    assert.equal(hinweise(a, '2026-04-06', mode, 0).some((x) => /an einem Arbeitstag/.test(x)), false, 'Ostermontag bleibt Feiertag')
+    assert.equal(hinweise(a, '2026-04-06', mode, 0).length, 1)
+  }
+  const en = ladeApp({ storage: { lzr_settings: { lang: 'en' } } })
+  assert.match(en.run(`pcT('Fr 3.4.: Urlaub mit 0 h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist 5,50 h.')`), /leave with 0 h on a working day – nothing is booked\. Normal working time on this day is 5\.50 h\./)
+})
+
+test('Alte Karfreitage: gefunden werden nur Karfreitage mit 0 h (Zeitausgleich, Ruhezeit, Urlaub)', () => {
+  const a = ladeApp()
+  lege(a, 4, 2026, { '2026-04-03': null_h('za'), '2026-04-06': null_h('urlaub'), '2026-04-10': null_h('za') })
+  lege(a, 3, 2027, { '2027-03-26': null_h('urlaub') }, {}, false)
+  lege(a, 4, 2025, { '2025-04-18': { mode: 'ruhe', stunden: 5.5, fahrzeit: 0 } })
+  assert.deepEqual(JSON.parse(a.run('JSON.stringify(karfreitageOhneStunden())')), [
+    { key: '2026-04', tag: '2026-04-03', mode: 'za', stunden: 5.5, gespeichert: true },
+    { key: '2027-03', tag: '2027-03-26', mode: 'urlaub', stunden: 5.5, gespeichert: false }])
+})
+
+test('Alte Karfreitage: ohne Bestätigung bleibt alles; Korrektur ändert nur den Eingabestand, die gespeicherte Fassung bleibt', () => {
+  const a = ladeApp()
+  lege(a, 4, 2026, { '2026-04-03': null_h('za'), '2026-04-10': null_h('za') }, { zaTopfStart: 50 })
+  lege(a, 3, 2027, { '2027-03-26': null_h('urlaub') })
+  a.run('ladeMonat(5,2026)')
+  const vor = a.run('JSON.stringify(readMonate())')
+  a.run('karfreitageOhneStunden();karfreitageKorrigieren([])')
+  assert.equal(a.run('JSON.stringify(readMonate())'), vor)
+  const saved = a.run(`JSON.stringify(readMonate()['2026-04'].saved)`), andere = a.run(`JSON.stringify(readMonate()['2027-03'])`)
+  assert.equal(a.run(`karfreitageKorrigieren(['2026-04-03','2026-04-10'])`), 1, 'nur der Karfreitag, nicht der 10. April')
+  assert.equal(a.run(`readMonate()['2026-04'].draft.data.dayMap['2026-04-03'].stunden`), 5.5)
+  assert.equal(a.run(`readMonate()['2026-04'].draft.data.dayMap['2026-04-10'].stunden`), 0)
+  assert.equal(a.run(`JSON.stringify(readMonate()['2026-04'].saved)`), saved)
+  assert.equal(a.run(`recGeaendert(readMonate()['2026-04'])`), true)
+  assert.equal(a.run(`JSON.stringify(readMonate()['2027-03'])`), andere, 'nicht gewählter Monat unverändert')
+  // bewusstes Speichern: neue Werte, alte Fassung im Verlauf
+  a.run('ladeMonat(4,2026);speichereMonat()')
+  const rec = JSON.parse(a.run(`JSON.stringify(readMonate()['2026-04'])`))
+  assert.equal(rec.saved.erg.zaEnde, 44.5)
+  assert.equal(rec.history.length, 1)
+  assert.deepEqual(rec.history[0].erg, JSON.parse(saved).erg)
+  assert.deepEqual(JSON.parse(a.run('JSON.stringify(karfreitageOhneStunden().map(x=>x.tag))')), ['2027-03-26'])
+})
+
+test('Alte Karfreitage: der gerade geöffnete Monat übernimmt die Korrektur sofort', () => {
+  const a = ladeApp()
+  lege(a, 4, 2026, { '2026-04-03': null_h('urlaub') })
+  a.run(`karfreitageKorrigieren(['2026-04-03'])`)
+  assert.equal(a.run(`state.dayMap['2026-04-03'].stunden`), 5.5)
+  assert.equal(a.run('state._res.lz.urlaubTage'), 1)
+  a.run('scheduleAutosave();flushAutosave()')
+  assert.equal(a.run(`readMonate()['2026-04'].draft.data.dayMap['2026-04-03'].stunden`), 5.5)
+})
+
+test('„veraltet“ erkennt geänderte Urlaubstage auch bei gleichem Geldbetrag', () => {
+  const a = ladeApp()
+  a.run(`window.__neu=getFeiertagName;getFeiertagName=d=>dateKey(d)==='2026-04-03'?'Karfreitag':window.__neu(d)`)
+  lege(a, 4, 2026, { '2026-04-03': { mode: 'urlaub', stunden: 5.5, fahrzeit: 0 } })
+  a.run('getFeiertagName=window.__neu')
+  const [alt, neu] = JSON.parse(a.run(`(()=>{const s=readMonate()['2026-04'].saved;return JSON.stringify([s.erg,zusammenfassung(rechneMonat(s.data,cfg()))])})()`))
+  assert.deepEqual([alt.urlaubTage, neu.urlaubTage, alt.netto === neu.netto], [0, 1, true])
+  assert.equal(a.run(`recVeraltet(readMonate()['2026-04'])`), true)
+})
+
+test('Alte Karfreitage: Auslandsmontage, halbe Tage und andere Tage bleiben unberührt', () => {
+  const a = ladeApp()
+  lege(a, 4, 2026, { '2026-04-03': { mode: 'montage', stunden: 0, fahrzeit: 0, land: 'DE', region: 'BY' } })
+  lege(a, 4, 2025, { '2025-04-18': { mode: 'urlaub', stunden: 2.75, fahrzeit: 0 } })
+  lege(a, 3, 2024, { '2024-03-29': { mode: 'frei', stunden: 0, fahrzeit: 0 } })
+  const vor = a.run('JSON.stringify(readMonate())')
+  assert.equal(a.run('karfreitageOhneStunden().length'), 0)
+  assert.equal(a.run(`karfreitageKorrigieren(['2026-04-03','2025-04-18','2024-03-29'])`), 0)
+  assert.equal(a.run('JSON.stringify(readMonate())'), vor)
+})
+
+test('Alte Karfreitage: Folgemonat – ZA, Ruhezeit und Urlaubskonto rechnen weiter, ein festgehaltener Startsaldo bleibt', () => {
+  const a = ladeApp()
+  a.run(`settings.urlaubStaende={'2025-04':25}`)
+  lege(a, 4, 2026, { '2026-04-03': null_h('za') }, { zaTopfStart: 50, ruheStart: 0 })
+  lege(a, 5, 2026, {}, { zaTopfStart: 50, ruheStart: 0 })
+  lege(a, 3, 2027, { '2027-03-26': null_h('ruhe') }, { zaTopfStart: 50, ruheStart: 20 })
+  lege(a, 4, 2025, { '2025-04-18': null_h('urlaub') })
+  const mai = a.run(`JSON.stringify(readMonate()['2026-05'])`)
+  assert.equal(a.run('urlaubStand(5,2025).start'), 25)
+  a.run('karfreitageKorrigieren(karfreitageOhneStunden().map(x=>x.tag))')
+  assert.equal(a.run('uebertragVon(5,2026).za'), 44.5)
+  assert.equal(a.run('uebertragVon(4,2027).ruhe'), 14.5)
+  assert.equal(a.run('uebertragVon(4,2027).za'), 50)
+  assert.equal(a.run('urlaubStand(5,2025).start'), 24, 'ein Urlaubstag weniger')
+  assert.equal(a.run(`JSON.stringify(readMonate()['2026-05'])`), mai, 'Folgemonat nicht still geändert')
+  a.run('ladeMonat(5,2026)')
+  assert.equal(a.run(`document.getElementById('uebertrag-box').hidden`), false, 'Übernahme des neuen Endstands wird angeboten')
+})
+
+test('Alte Karfreitage: alte Sicherung importieren, korrigieren, zweiter Start ändert nichts mehr', () => {
+  const alt = ladeApp()
+  lege(alt, 4, 2026, { '2026-04-03': null_h('za') }, { zaTopfStart: 50 })
+  const a = ladeApp()
+  a.dom.window.__s = JSON.parse(alt.run(`JSON.stringify({typ:'sicherung',monate:readMonate()})`))
+  a.run('importDaten(window.__s)')
+  assert.equal(a.run('karfreitageOhneStunden().length'), 1)
+  a.run('karfreitageKorrigieren(karfreitageOhneStunden().map(x=>x.tag))')
+  const speicher = a.storage(), b = ladeApp({ storage: speicher })
+  assert.equal(b.run('karfreitageOhneStunden().length'), 0)
+  assert.equal(b.run('karfreitageKorrigieren(["2026-04-03"])'), 0)
+  // ohne den Zeitstempel der automatischen Sicherung
+  const kern = (m) => Object.entries(m).map(([k, x]) => [k, x.status, x.draft.data, x.saved, x.history])
+  assert.deepEqual(kern(b.storage().lzr_monate), kern(speicher.lzr_monate))
+})
+
+test('Karte „Alte Karfreitage prüfen“: „So lassen“ gilt dauerhaft und ändert keine Monate, „Auf 5,5 h setzen“ nur die gelisteten Tage', () => {
+  const a = ladeApp()
+  lege(a, 4, 2026, { '2026-04-03': null_h('za') })
+  a.run(`location.hash='monate';zeigeView()`)
+  const zu = (x) => x.run(`document.getElementById('karfreitag-card').hidden`)
+  assert.equal(zu(a), false)
+  assert.match(a.run(`document.getElementById('karfreitag-list').textContent`), /April 2026Fr 3\.4\.Zeitausgleich/)
+  const vor = a.run('JSON.stringify(readMonate())')
+  a.run('karfreitageBelassen()')
+  assert.equal(zu(a), true)
+  assert.equal(a.run('JSON.stringify(readMonate())'), vor)
+  // Neustart: keine erneute Rückfrage, Tag weiter wie eingetragen
+  const b = ladeApp({ storage: a.storage() })
+  b.run(`location.hash='monate';zeigeView()`)
+  assert.equal(zu(b), true)
+  assert.equal(b.run(`readMonate()['2026-04'].draft.data.dayMap['2026-04-03'].stunden`), 0)
+  a.run('settings.karfreitagBelassen=[];renderAktiveView();karfreitageBestaetigen()')
+  assert.equal(zu(a), true)
+  assert.equal(a.run(`readMonate()['2026-04'].draft.data.dayMap['2026-04-03'].stunden`), 5.5)
+  assert.equal(a.run(`readMonate()['2026-04'].saved.data.dayMap['2026-04-03'].stunden`), 0)
+})

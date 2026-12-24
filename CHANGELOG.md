@@ -2,6 +2,25 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.10.1] – 2026-12-24
+
+### Neu
+- Einstellung „Dienstverhältnis begann nach dem 31.12.2026“ (Einstellungen → Grunddaten): Ab 2027 gelten dann bei niedrigem Entgelt die höheren Sätze der Arbeitslosenversicherung (1 / 2 / 2,95 %, Lehrlinge 1 / 1,15 %). Standard ist aus. Die Einstellung gilt für alle Monate; gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“, wenn sich das Ergebnis ändert.
+- Karte „Alte Karfreitage prüfen“ unter Gespeicherte Monate: listet Karfreitage, die vor 3.10.0 mit 0 h als Zeitausgleich, Ruhezeit oder Urlaub eingetragen wurden, und setzt sie auf Wunsch auf 5,5 h. „So lassen“ blendet sie dauerhaft aus. Gespeicherte Abrechnungen bleiben unverändert; der Monat zeigt „geändert“, bis er neu gespeichert wird.
+
+### Behoben
+- Arbeitslosenversicherung 2027 bei niedrigem Entgelt: Für Dienstverhältnisse, die am 31.12.2026 bestanden haben, gelten 0,5 / 1,5 / 2,5 % (statt 0 / 1 / 2 %), für Lehrlinge 0,5 % und darüber 1,15 % (AMPFG § 11 Abs 6 idF BGBl. I 62/2026). Das gilt getrennt für laufenden Bezug und Sonderzahlung. Begann das Dienstverhältnis später, sind die Sätze höher (neue Einstellung); der Lohnrechner zeigt als Annahme, womit er rechnet. Gespeicherte Monate 2027 mit niedrigem Entgelt oder niedriger Sonderzahlung behalten ihre Fassung und zeigen „veraltet“.
+- Freigrenze für Sonderzahlungen (§ 67 Abs 1 EStG): 2.570 € für 2025 und 2.615 € für 2026 statt 2.100 €. Verglichen wird jetzt in allen Jahren das Jahressechstel (genähert 2 × Grundgehalt) statt der einzelnen Sonderzahlung nach SV. Damit bleiben Sonderzahlungen nur bei niedrigem Grundgehalt ganz steuerfrei; kleinere Sonderzahlungen bei höherem Gehalt werden über dem Freibetrag von 620 € mit 6 % besteuert. Betroffene gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“.
+- Zeitausgleich, Ruhezeit oder Urlaub mit 0 h an einem Arbeitstag: Der Lohnrechner warnt jetzt und nennt die Normalarbeitszeit. Bisher stand dort fälschlich „Tag ohne Normalarbeitszeit“, bei Urlaub gar nichts. Betroffen sind vor allem Karfreitage, die vor 3.10.0 eingetragen wurden.
+- „veraltet“ erkennt auch eine geänderte Zahl der Urlaubstage.
+
+### Geändert
+- Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie über die neue Karte oder im Kalender geändert werden. Danach bietet der Folgemonat den neuen Endstand der Zeitkonten zum Übernehmen an.
+- Höchstbeitragsgrundlage 7.410 € und Grenzen der Arbeitslosenversicherung 2.327 / 2.539 / 2.751 € für 2027 sind amtlich belegt (Aufwertungszahl 1,046, BGBl. II 386/2026 vom 23.12.2026). Der Hinweis „vorläufig“ und der Stern in der Wertetabelle entfallen.
+
+### Bekannte Einschränkung
+- Bei Dienstplan 5/2 oder einem eigenen Dienstplan hat 3.9.0 planfreie Karfreitage als „Frei“ eingetragen. Die Karte „Alte Karfreitage prüfen“ listet diese Tage nicht; der Zeitausgleich kann dann 5,5 h zu hoch stehen. Bitte den Tag im Kalender prüfen.
+
 ## [3.10.0] – 2026-12-23
 
 ### Neu
