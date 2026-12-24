@@ -16,6 +16,7 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 - Hinweis zur Einschleifung: Die Arbeitnehmerveranlagung steht nur mehr dabei, wenn die Sonderzahlungen des Jahres selbst über der Freigrenze liegen (§ 41 Abs 4 EStG).
 - Anzahl der geschätzten Monate steht jetzt auch in der Zeile zum Jahressechstel unter Ergebnis und beim Kontrollsechstel im Dezember.
 - Neuer Hinweis, wenn der Eintritt in den Einstellungen erfassten Monaten widerspricht. Er sagt auch, dass die Einstellungen nach einem Arbeitgeberwechsel im Jahr für alle Monate gelten; dasselbe steht bei „Dienstverhältnis begann nach dem 31.12.2026“. Die Rechnung ändert sich nicht.
+- Englische Ansicht: bisher deutsche Texte übersetzt (Rechnung unter Ergebnis, Kalender-Beschriftungen mit Feiertag oder Land, einzelne Hinweise); zehn Einträge ohne Verwendung entfernt.
 - Englische Ansicht: „ASSUMPTION“ überdeckt den Text der Annahmen am Handy nicht mehr.
 - Quellen der Beitragssätze 2027 und der Werte 2024 stehen in `ueberblick.md`.
 
