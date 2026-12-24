@@ -124,6 +124,7 @@
 "Grund: Rechenregeln, Einstellungen oder ein früherer Monat haben sich seit dem Speichern geändert.": "Reason: calculation rules, settings or an earlier month have changed since saving.",
 "Grund: Ein früherer Monat dieses Jahres hat sich geändert.": "Reason: an earlier month of this year has changed.",
 "Neuberechnung ergibt andere Werte – bewusst aktualisieren": "Recalculating gives different values – update deliberately",
+"laut Dienstplan – wird Zeitausgleich": "from the roster – becomes time off in lieu",
 "Grund: Einstellungen haben sich geändert.": "Reason: settings have changed.",
 "Grund: Der Durchschnitt der Vormonate hat sich geändert.": "Reason: the average of the previous months has changed.",
 "Berlin": "Berlin",
@@ -3278,6 +3279,15 @@ function recBadges(rec,opt={}){
 // Karfreitage aus der Zeit vor 3.10.0: Damals galt der Tag als Feiertag, Zeitausgleich, Ruhezeit und Urlaub wurden mit 0 h eingetragen.
 // Gelistet wird der aktuelle Eingabestand; geändert wird nur auf ausdrückliche Bestätigung (karfreitageKorrigieren).
 function istKarfreitag(date){const k=easterSunday(date.getFullYear());k.setDate(k.getDate()-2);return dateKey(k)===dateKey(date)}
+// Dienstplan ohne Wochenendtausch (5/2, eigene): Freie Werktage werden Zeitausgleich, der Karfreitag galt als Feiertag und wurde „Frei“.
+// Von Hand auf „Frei“ gestellte Tage sehen gleich aus. Als Plan zählt der Tag nur mit Montage-Tagen im Monat und einem eingetragenen Nachbartag;
+// stehen andere freie Werktage ebenfalls auf „Frei“ statt auf Zeitausgleich, war die Option „freie Werktage als ZA“ aus und der Eintrag stimmt.
+function karfreitagAusPlan(dayMap,tag){
+  const x=dayMap[tag];if(!x||x.mode!=='frei'||x.tausch||x.stunden>0)return false
+  const nachbar=n=>{const d=keyToDate(tag);d.setDate(d.getDate()+n);return!!dayMap[dateKey(d)]}
+  const werktags=m=>Object.keys(dayMap).some(k=>k!==tag&&dayMap[k].mode===m&&!dayMap[k].tausch&&nazForDate(keyToDate(k))>0)
+  return Object.values(dayMap).some(d=>isMontageMode(d.mode)&&!d.tausch)&&(nachbar(-1)||nachbar(1))&&(werktags('za')||!werktags('frei'))
+}
 function karfreitageOhneStunden(){
   flushAutosave()
   const recs=readMonate(),out=[]
@@ -3285,7 +3295,7 @@ function karfreitageOhneStunden(){
     const d=recDatenRoh(recs[key]);if(!d)return
     Object.keys(d.dayMap||{}).sort().forEach(tag=>{
       const x=d.dayMap[tag],date=keyToDate(tag)
-      if(x&&istAbwModus(x.mode)&&!(x.stunden>0)&&istKarfreitag(date)&&nazForDate(date)>0)out.push({key,tag,mode:x.mode,stunden:nazForDate(date),gespeichert:!!recs[key].saved})
+      if(x&&istKarfreitag(date)&&nazForDate(date)>0&&(istAbwModus(x.mode)&&!(x.stunden>0)||karfreitagAusPlan(d.dayMap,tag)))out.push({key,tag,mode:x.mode,stunden:nazForDate(date),gespeichert:!!recs[key].saved})
     })
   })
   return out
@@ -3294,9 +3304,9 @@ function karfreitageOhneStunden(){
 // der Monat zeigt danach „geändert“ und wird erst durch bewusstes Speichern aktualisiert (alte Werte im Verlauf).
 function karfreitageKorrigieren(tage){
   const liste=karfreitageOhneStunden().filter(x=>tage.includes(x.tag)),recs=readMonate();if(!liste.length)return 0
-  liste.forEach(({key,tag,stunden})=>{
+  liste.forEach(({key,tag,mode,stunden})=>{
     const rec=recs[key],data=clone(rec.draft?rec.draft.data:rec.saved.data)
-    data.dayMap[tag].stunden=stunden
+    data.dayMap[tag]={...data.dayMap[tag],mode:mode==='frei'?'za':mode,stunden}
     rec.draft={data,at:Date.now()}
   })
   if(!writeMonate(recs))return 0
@@ -4103,13 +4113,14 @@ function renderAktiveView(){
 function karfreitageOffen(){const l=settings.karfreitagBelassen||[];return karfreitageOhneStunden().filter(x=>!l.includes(x.tag))}
 function renderKarfreitage(){
   const l=karfreitageOffen();$('karfreitag-card').hidden=!l.length
-  $('karfreitag-list').innerHTML=l.map(x=>{const d=keyToDate(x.tag);return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--pr-border);"><b>${monatName(x.key)}</b><span class="small muted">${WT_LABEL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</span><span>${MODE_INFO[x.mode].l}</span></div>`}).join('')
+  $('karfreitag-list').innerHTML=l.map(x=>{const d=keyToDate(x.tag);return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--pr-border);"><b>${monatName(x.key)}</b><span class="small muted">${WT_LABEL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</span><span>${MODE_INFO[x.mode].l}</span>${x.mode==='frei'?'<span class="small muted">laut Dienstplan – wird Zeitausgleich</span>':''}</div>`}).join('')
 }
-function karfreitageBestaetigen(){
-  const n=karfreitageKorrigieren(karfreitageOffen().map(x=>x.tag))
+// Ohne Angabe gelten beide Antworten für alle gelisteten Tage, mit tage: ['JJJJ-MM-TT'] nur für diese
+function karfreitageBestaetigen(tage=karfreitageOffen().map(x=>x.tag)){
+  const n=karfreitageKorrigieren(tage)
   if(n)toast(n+(n===1?' Karfreitag auf 5,5 h gesetzt':' Karfreitage auf 5,5 h gesetzt'));renderAktiveView()
 }
-function karfreitageBelassen(){settings.karfreitagBelassen=[...(settings.karfreitagBelassen||[]),...karfreitageOffen().map(x=>x.tag)];persistSettings();renderAktiveView()}
+function karfreitageBelassen(tage=karfreitageOffen().map(x=>x.tag)){settings.karfreitagBelassen=[...new Set([...(settings.karfreitagBelassen||[]),...tage])];persistSettings();renderAktiveView()}
 function geheZu(v){if(aktiveView()!==v||location.hash!=='#'+v)location.hash=v;else zeigeView()}
 window.addEventListener('hashchange',zeigeView)
 function oeffneMonat(key,view='erfassen'){const [j,m]=key.split('-').map(Number);ladeMonat(m,j);geheZu(view)}

@@ -196,3 +196,53 @@ test('Karte „Alte Karfreitage prüfen“: „So lassen“ gilt dauerhaft und �
   assert.equal(a.run(`readMonate()['2026-04'].draft.data.dayMap['2026-04-03'].stunden`), 5.5)
   assert.equal(a.run(`readMonate()['2026-04'].saved.data.dayMap['2026-04-03'].stunden`), 0)
 })
+
+// ── Als „Frei“ eingetragene Karfreitage aus Dienstplänen (N1) ────────────────
+// Trägt einen Dienstplan wie in 3.9.0 ein: Der Karfreitag galt dort als Feiertag
+const planAlt = (a, seg, start, m, j, t = {}) => {
+  a.dom.window.__p = { seg, t: { stunden: 10, za: true, ...t } }
+  return JSON.parse(a.run(`(()=>{const alt=getFeiertagName;getFeiertagName=d=>istKarfreitag(d)?'Karfreitag':alt(d);
+    try{return JSON.stringify(rhythmusMonat({seg:window.__p.seg,tausch:false},keyToDate('${start}'),${m},${j},window.__p.t,'AT',''))}finally{getFeiertagName=alt}})()`))
+}
+
+test('N1: Karfreitag „Frei“ aus 5/2 und eigenem Dienstplan steht in der Karte und ändert sich erst nach Bestätigung', () => {
+  // Karfreitag 3.4.2026 als planfreier Tag: 5/2 ab So 29.3., eigener Plan 4/3 ab Mo 30.3.
+  for (const [seg, start] of [[[[5, 2]], '2026-03-29'], [[[4, 3]], '2026-03-30'], [[[12, 1]], '2026-03-22']]) {
+    const a = ladeApp(), plan = planAlt(a, seg, start, 4, 2026)
+    assert.deepEqual(plan['2026-04-03'], { mode: 'frei', stunden: 0, fahrzeit: 0 }, JSON.stringify(seg))
+    lege(a, 4, 2026, plan, { zaTopfStart: 50 })
+    assert.deepEqual(JSON.parse(a.run('JSON.stringify(karfreitageOhneStunden())')), [{ key: '2026-04', tag: '2026-04-03', mode: 'frei', stunden: 5.5, gespeichert: true }])
+    const vor = a.run('JSON.stringify(readMonate())'), za = a.run(`readMonate()['2026-04'].saved.erg.zaEnde`)
+    a.run(`location.hash='monate';zeigeView()`)
+    assert.match(a.run(`document.getElementById('karfreitag-list').textContent`), /April 2026Fr 3\.4\.Freilaut Dienstplan – wird Zeitausgleich/)
+    assert.equal(a.run('JSON.stringify(readMonate())'), vor, 'Anzeigen ändert nichts')
+    a.run('karfreitageBestaetigen()')
+    const rec = JSON.parse(a.run(`JSON.stringify(readMonate()['2026-04'])`))
+    assert.deepEqual(rec.draft.data.dayMap['2026-04-03'], { mode: 'za', stunden: 5.5, fahrzeit: 0 })
+    assert.deepEqual(rec.saved, JSON.parse(vor)['2026-04'].saved, 'gespeicherte Fassung bleibt')
+    assert.equal(a.run(`rechneMonat(recDaten(readMonate()['2026-04']),cfg()).lz.zaTopfEnde`), za - 5.5)
+    assert.equal(a.run('karfreitageOhneStunden().length'), 0)
+  }
+})
+
+test('N1: nicht gelistet – Plan ohne ZA-Option, Wochenendtausch, von Hand „Frei“ ohne Plan, heutiger Plan', () => {
+  const nicht = (dayMap, was) => { const a = ladeApp(); lege(a, 4, 2026, typeof dayMap === 'function' ? dayMap(a) : dayMap); assert.equal(a.run('karfreitageOhneStunden().length'), 0, was) }
+  const frei = { mode: 'frei', stunden: 0, fahrzeit: 0 }
+  nicht((a) => planAlt(a, [[4, 3]], '2026-03-31', 4, 2026, { za: false }), 'ohne ZA-Option sind auch andere Werktage frei')
+  nicht({ '2026-04-02': mo(10, { tausch: true }), '2026-04-03': { ...frei, tausch: true }, '2026-04-04': { ...frei, tausch: true } }, '10/4')
+  nicht({ '2026-04-01': { mode: 'buero', stunden: 8.25, fahrzeit: 0 }, '2026-04-02': frei, '2026-04-03': frei }, 'Büromonat ohne Plan')
+  nicht({ '2026-04-14': mo(10), '2026-04-03': frei }, 'einzelner Tag ohne Nachbarn')
+  nicht((a) => JSON.parse(a.run(`JSON.stringify(rhythmusMonat({seg:[[4,3]]},keyToDate('2026-03-30'),4,2026,{stunden:10,za:true},'AT',''))`)), 'heute trägt der Plan 5,5 h ein')
+})
+
+test('N3 (Logik): Karfreitage lassen sich einzeln setzen oder belassen', () => {
+  const a = ladeApp()
+  lege(a, 4, 2025, { '2025-04-18': null_h('za') }); lege(a, 4, 2026, { '2026-04-03': null_h('urlaub') }); lege(a, 3, 2027, { '2027-03-26': null_h('ruhe') })
+  const offen = () => JSON.parse(a.run('JSON.stringify(karfreitageOffen().map(x=>x.tag))'))
+  a.run(`karfreitageBestaetigen(['2026-04-03'])`)
+  assert.deepEqual(offen(), ['2025-04-18', '2027-03-26'])
+  a.run(`karfreitageBelassen(['2025-04-18'])`)
+  assert.deepEqual(offen(), ['2027-03-26'])
+  const std = (k, t) => a.run(`readMonate()['${k}'].draft.data.dayMap['${t}'].stunden`)
+  assert.deepEqual([std('2025-04', '2025-04-18'), std('2026-04', '2026-04-03'), std('2027-03', '2027-03-26')], [0, 5.5, 0])
+})
