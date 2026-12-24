@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unveröffentlicht]
+## [3.10.1] – 2026-12-24
 
 ### Neu
 - Einstellung „Dienstverhältnis begann nach dem 31.12.2026“ (Einstellungen → Grunddaten): Ab 2027 gelten dann bei niedrigem Entgelt die höheren Sätze der Arbeitslosenversicherung (1 / 2 / 2,95 %, Lehrlinge 1 / 1,15 %). Standard ist aus. Die Einstellung gilt für alle Monate; gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“, wenn sich das Ergebnis ändert.
@@ -16,7 +16,10 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 
 ### Geändert
 - Ergänzung zu 3.10.0 (Karfreitag kein Feiertag): Auch an einem freien Karfreitag entfällt das Feiertagsentgelt. Zeitausgleich und Ruhezeit buchen an diesem Tag 5,5 h, Urlaub zählt als Urlaubstag. Vor 3.10.0 eingetragene Tage stehen noch mit 0 h und bleiben unverändert, bis sie über die neue Karte oder im Kalender geändert werden. Danach bietet der Folgemonat den neuen Endstand der Zeitkonten zum Übernehmen an.
-- Die Sätze der Arbeitslosenversicherung 2027 sind im Lohnrechner als noch nicht amtlich bestätigt gekennzeichnet.
+- Höchstbeitragsgrundlage 7.410 € und Grenzen der Arbeitslosenversicherung 2.327 / 2.539 / 2.751 € für 2027 sind amtlich belegt (Aufwertungszahl 1,046, BGBl. II 386/2026 vom 23.12.2026). Der Hinweis „vorläufig“ und der Stern in der Wertetabelle entfallen.
+
+### Bekannte Einschränkung
+- Bei Dienstplan 5/2 oder einem eigenen Dienstplan hat 3.9.0 planfreie Karfreitage als „Frei“ eingetragen. Die Karte „Alte Karfreitage prüfen“ listet diese Tage nicht; der Zeitausgleich kann dann 5,5 h zu hoch stehen. Bitte den Tag im Kalender prüfen.
 
 ## [3.10.0] – 2026-12-23
 

@@ -1,4 +1,4 @@
-// Steuer- und SV-Werte 2027 (Inflationsanpassungsverordnung 2027, BGBl. II 260/2026; SV-Werte vorläufig)
+// Steuer- und SV-Werte 2027 (Inflationsanpassungsverordnung 2027, BGBl. II 260/2026; Aufwertungszahl BGBl. II 386/2026)
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ladeApp } from './helpers.mjs'
@@ -16,25 +16,25 @@ test('Werte 2027: hinterlegt und exakt, amtlich belegte Werte', () => {
   assert.equal(w.w.frei68_1, 400)
   assert.equal(w.w.wkPausch, 132)
   assert.equal(w.w.hoMaxTag, 0)
-  // vorläufig gekennzeichnet
+  // kundgemacht, nicht mehr als vorläufig gekennzeichnet
   assert.equal(w.w.hbglMonat, 7410)
   assert.equal(w.w.hbglSZJahr, 14820)
   assert.deepEqual(w.w.avStufen, [2327, 2539, 2751])
-  assert.deepEqual(w.w.vorlaeufig, ['hbglMonat', 'hbglSZJahr', 'avStufen'])
+  assert.equal(w.w.vorlaeufig, undefined)
   // 2026 unverändert
   assert.equal(a.run('werteFuer(2026).w.hbglMonat'), 6930)
   assert.equal(a.run('werteFuer(2026).w.frei68_2'), 170)
   assert.equal(a.run('werteFuer(2026).w.vorlaeufig'), undefined)
 })
 
-test('Werte 2027: Jänner 2027 rechnet mit 2027 (weniger Lohnsteuer), ohne Ersatz-Warnung, mit sichtbarer Annahme', () => {
+test('Werte 2027: Jänner 2027 rechnet mit 2027 (weniger Lohnsteuer), ohne Ersatz-Warnung und ohne Vermerk „vorläufig“', () => {
   const a = ladeApp()
   const j26 = a.rechne({ grundgehalt: 3600, jahr: 2026, monat: 12 }), j27 = a.rechne({ grundgehalt: 3600, jahr: 2027, monat: 1 })
   assert.equal(j27.werte.jahr, 2027)
   assert.ok(j27.lz.ls < j26.lz.ls, 'höhere Tarifstufen und Verkehrsabsetzbetrag 2027 → weniger Lohnsteuer')
   const h = JSON.parse(a.run(`JSON.stringify(pruefeMonat({jahr:2027,monat:1,grundgehalt:3600},rechneMonat({monat:1,jahr:2027,grundgehalt:3600,dayMap:{}})))`))
   assert.equal(h.some((x) => /keine Steuer- und SV-Werte hinterlegt/.test(x.text)), false)
-  assert.ok(h.some((x) => x.typ === 'annahme' && /Für 2027 sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig/.test(x.text)))
+  assert.equal(h.some((x) => /vorläufig|nicht amtlich/i.test(x.text)), false)
   // Höchstbeitragsgrundlage 2027 deckelt die SV
   const hoch = a.rechne({ grundgehalt: 9000, jahr: 2027, monat: 2 })
   assert.equal(hoch.lz.svBasis, 7410)
@@ -59,12 +59,17 @@ test('Werte 2027: Homeoffice-Pauschale nicht mehr steuer- und SV-frei, §68/2 nu
   assert.equal(f27.frei68_2, 120)
 })
 
-test('Werte 2027: Tabelle in den Einstellungen zeigt 2027 mit Stern für vorläufige Werte', () => {
+test('Werte 2027: Tabelle in den Einstellungen zeigt 2027 ohne Stern und nennt die Quellen', () => {
   const a = ladeApp()
   a.run(`location.hash='einstellungen';zeigeView()`)
   const t = a.run("document.getElementById('werte-table').textContent").replace(/\s+/g, ' ')
   assert.match(t, /2027/)
-  assert.match(t, /7 ?410,00 € \*/)
-  assert.match(t, /Vorläufig: noch nicht amtlich kundgemacht/)
+  assert.match(t, /7 ?410,00 €/)
+  assert.doesNotMatch(t, /\*/)
+  assert.doesNotMatch(t, /vorläufig|nicht amtlich/i)
+  assert.match(t, /Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027/)
+  assert.match(t, /Überstunden-Grenze 120 € \/ 10 Stunden gilt, solange kein Gesetz sie wieder anhebt/)
+  const en = a.run(`pcT(document.querySelector('#werte-table .hint').textContent)`)
+  assert.doesNotMatch(en, /provisional|officially|\*/i)
   assert.match(t, /entfällt/)
 })

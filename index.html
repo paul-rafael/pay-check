@@ -946,11 +946,10 @@
 "– der Monat, in dem du gearbeitet hast. Zuschläge und Taggeld daraus stehen meist am": "– the month in which you worked. Its premiums and daily allowance usually appear on the",
 "→ Lohnzettel": "→ payslip",
 "→ Lohnzettel {} {}": "→ payslip {} {}",
-"Für {} sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.": "For {} the maximum contribution base and the unemployment insurance thresholds are provisional (ÖGK figures, not yet officially published). Once the revaluation factor is published, the result may change.",
 "Dienstverhältnis begann nach dem {}": "Employment began after {}",
 "Wirkt nur ab {} bei niedrigem Entgelt: Der Satz der Arbeitslosenversicherung ist dann höher.": "Only affects low pay from {}: the unemployment insurance rate is then higher.",
-"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher. Die Sätze sind noch nicht amtlich bestätigt.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, tick the box in Settings – the deduction is then higher. The rates have not been officially confirmed yet.",
-"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}. Die Sätze sind noch nicht amtlich bestätigt.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}. The rates have not been officially confirmed yet.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird, als hätte es am {} schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it already existed on {}; if it began later, tick the box in Settings – the deduction is then higher.",
+"Für {} hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. Gerechnet wird mit Beginn nach dem {}.": "For {} the unemployment insurance rate for low pay depends on when the employment began. The calculation assumes it began after {}.",
 "{}: Zeitausgleich mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: time off in lieu with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
 "{}: Ruhezeit mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: rest time with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
 "{}: Urlaub mit {} h an einem Arbeitstag – es wird nichts gebucht. Die Normalarbeitszeit an diesem Tag ist {} h.": "{}: leave with {} h on a working day – nothing is booked. Normal working time on this day is {} h.",
@@ -965,7 +964,7 @@
 "Homeoffice-Pauschale steuerfrei": "Home office allowance tax-free",
 "bis {} € / Tag": "up to {} € / day",
 "entfällt": "no longer applies",
-"* Vorläufig: noch nicht amtlich kundgemacht (Angaben der ÖGK). Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze {} stammen aus der Inflationsanpassungsverordnung {} (BGBl. II {}/{}). Die Überstunden-Grenze {} € / {} Stunden gilt, solange kein Gesetz sie wieder anhebt.": "* Provisional: not yet officially published (ÖGK figures). Tax brackets, commuter tax credit and the special payment exemption limit {} come from the Inflation Adjustment Regulation {} (BGBl. II {}/{}). The overtime limit {} € / {} hours applies unless a law raises it again.",
+"Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze {} stammen aus der Inflationsanpassungsverordnung {} (BGBl. II {}/{}). Die Überstunden-Grenze {} € / {} Stunden gilt, solange kein Gesetz sie wieder anhebt.": "Tax brackets, commuter tax credit and the special payment exemption limit {} come from the Inflation Adjustment Regulation {} (BGBl. II {}/{}). The overtime limit {} € / {} hours applies unless a law raises it again.",
 "Urlaub": "Leave",
 "Urlaub {}": "Leave {}",
 "Urlaubsentgelt (Durchschnitt)": "Holiday pay (average)",
@@ -2466,11 +2465,8 @@ function fmtE(n){return fmt(n)+' €'}
 function nazForDate(date){const dow=date.getDay();return (isFT(date)&&dow!==0&&dow!==6)?0:NAZ[dow]}
 
 // ── Steuer- und SV-Werte je Gültigkeitsjahr (ÖGK, BMF, WKO) ──────────────────
-// Belegstand AV-Staffel 2027 und §67-Freigrenze 2025/2026 (24.12.2026) – vor einer Änderung am Volltext im RIS gegenlesen:
-//   Im Volltext gelesen: nichts davon.
-//   Suchauszug mit Verweis auf die RIS-Seite: AV 0,5 / 1,5 % (Bestand), 1 / 2 % (Beginn ab 2027), Lehrlinge höchstens 1,15 %;
-//     Freigrenze 2.570 € und 2.615 € samt Maßstab Jahressechstel (die Beträge auch in LStR 2002 Rz 1055a und bei der WKO).
-//   Nur Zweitquellen (ÖGK, Dachverband, AK OÖ, LexisNexis): AV 2,5 % (Bestand, 3. Stufe), 2,95 % über 2.539 € (Beginn ab 2027), Grenzen 2.327 / 2.539 / 2.751 €.
+// Belegstand AV-Staffel 2027, §67-Freigrenze 2025/2026 und SV-Werte 2027: in unabhängiger Prüfung am 24.12.2026 im RIS gelesen –
+//   AMPFG §11 Abs 6 idF BGBl. I 62/2026, EStG §67 Abs 1 und BGBl. II 386/2026 (Aufwertungszahl 2027).
 const WERTE={
   2025:{
     hbglMonat:6450, hbglSZJahr:12900,                       // Höchstbeitragsgrundlage lfd / Sonderzahlungen
@@ -2500,7 +2496,7 @@ const WERTE={
   // Amtlich belegt: Tarifstufen, Verkehrsabsetzbetrag 508 € und §67-Freigrenze 2.675 € (Inflationsanpassungsverordnung 2027, BGBl. II 260/2026, §3);
   // §68/2 wieder 120 € / 10 Überstunden (2026 nur befristet, §124b Z 440 lit c EStG); Steuersätze, §67-Freibetrag 620 € und Werbungskostenpauschale 132 € unverändert.
   // Telearbeitspauschale ab Lohnzahlungszeiträumen nach dem 31.12.2026 nicht mehr steuer- und beitragsfrei (BGBl. I 62/2026) → hoMaxTag 0.
-  // VORLÄUFIG (Aufwertungszahl 2027 bis 23.12.2026 nicht nachprüfbar kundgemacht, ÖGK „vorbehaltlich der offiziellen Kundmachung“):
+  // Aufwertungszahl 1,046 (BGBl. II 386/2026 vom 23.12.2026), tägliche Höchstbeitragsgrundlage 247 €:
   // Höchstbeitragsgrundlage 7.410 € / Sonderzahlungen 14.820 € (§108 Abs 3 ASVG: 231 € × 1,046 + 5 €, auf Euro gerundet, × 30) und AV-Grenzen 2.327 / 2.539 / 2.751 €.
   // AV-Staffel: AMPFG §2a tritt mit 31.12.2026 außer Kraft; Übergangsrecht in §11 Abs 6 idF BGBl. I 62/2026 (Budgetbegleitgesetz 2027-2028, Art. 66), Sätze je Kalenderjahr:
   //   Dienstverhältnis bestand am 31.12.2026: 0,5 / 1,5 / 2,5 % (avSaetze, damit wird gerechnet); Beginn danach: 1 / 2 / 2,95 % (avSaetzeNeu); Lehrlinge jeweils höchstens 1,15 %.
@@ -2515,8 +2511,7 @@ const WERTE={
     frei68_1:400,
     frei68_2:120, frei68_2Std:10,
     szFreibetrag:620, szFreigrenze:2675, szSatz:0.06,
-    hoMaxTag:0,
-    vorlaeufig:['hbglMonat','hbglSZJahr','avStufen']          // nicht amtlich kundgemacht: im Lohnrechner als Annahme sichtbar
+    hoMaxTag:0
   }
 }
 // Werte für ein Jahr; fehlt das Jahr, wird das nächstgelegene hinterlegte verwendet (exakt:false → Hinweis)
@@ -2883,8 +2878,7 @@ function pruefeMonat(d,res){
   const warn=t=>out.push({typ:'warnung',text:t}),info=t=>out.push({typ:'hinweis',text:t}),ann=t=>out.push({typ:'annahme',text:t})
   const tl=t=>WT_LABEL[t.wochentag]+' '+t.datum.getDate()+'.'+(t.datum.getMonth()+1)+'.'
   if(!werte.exakt)warn('Für '+d.jahr+' sind keine Steuer- und SV-Werte hinterlegt – gerechnet wird mit den Werten '+werte.jahr+'.')
-  if(werte.w.vorlaeufig)ann('Für '+werte.jahr+' sind Höchstbeitragsgrundlage und die Grenzen der Arbeitslosenversicherung vorläufig (Angaben der ÖGK, noch nicht amtlich kundgemacht). Sobald die Aufwertungszahl kundgemacht ist, kann sich das Ergebnis ändern.')
-  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. '+(res.avNeu?'Gerechnet wird mit Beginn nach dem 31.12.2026.':'Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.')+' Die Sätze sind noch nicht amtlich bestätigt.')
+  if([lz.svBasis,lz.szBrutto].some(b=>b>0&&avSatz(b,!!d.lehrling,werte.w)!==avSatz(b,!!d.lehrling,werte.w,true)))ann('Für '+werte.jahr+' hängt der Satz der Arbeitslosenversicherung bei niedrigem Entgelt vom Beginn des Dienstverhältnisses ab. '+(res.avNeu?'Gerechnet wird mit Beginn nach dem 31.12.2026.':'Gerechnet wird, als hätte es am 31.12.2026 schon bestanden; begann es später, bitte in den Einstellungen ankreuzen – der Abzug ist dann höher.'))
   if(lz.hoTage>0&&!werte.w.hoMaxTag)info('Ab '+werte.jahr+' ist die Homeoffice-Pauschale nicht mehr steuer- und SV-frei; sie zählt voll zum laufenden Bezug.')
   if(!(d.grundgehalt>0))warn('Kein Grundgehalt eingetragen.')
   tage.forEach(t=>{
@@ -3046,7 +3040,7 @@ function rhythmusMonat(modell,start,monat,jahr,t,land,region){
 // ═══════════════════════════════════════════════════════════════════════════
 // App – Oberfläche, Speicherung, Navigation
 // ═══════════════════════════════════════════════════════════════════════════
-const APP_VERSION='3.10.0'
+const APP_VERSION='3.10.1'
 
 // Quelltext der Seite im Originalzustand (vor jeder JS-Änderung) — Basis zum Zurückschreiben der Einstellungen
 const SOURCE_HTML=(()=>{const c=window.pcQuelle?window.pcQuelle():document.documentElement.cloneNode(true);c.removeAttribute('data-theme');return'<!DOCTYPE html>\n'+c.outerHTML})()
@@ -4317,12 +4311,12 @@ function modellEntfernen(i){
   persistSettings();renderModelleListe();renderPresets();fillModellSelect($('s-modell').value)
 }
 function renderWerteTabelle(){
-  const j=Object.keys(WERTE),vl=(k,f)=>(WERTE[k].vorlaeufig||[]).includes(f)?' *':''
-  const z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)+vl(k,'hbglMonat')],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
+  const j=Object.keys(WERTE)
+  const z=[['Höchstbeitragsgrundlage / Monat',k=>fmtE(WERTE[k].hbglMonat)],['SV-Satz Angestellte (voll)',k=>svLabel(WERTE[k].svKV+WERTE[k].svPV+WERTE[k].svAV+WERTE[k].svAK+WERTE[k].svWBF)],
     ['Steuerfrei bis (Jahr)',k=>fmtE(WERTE[k].tarif[0][0])],['Verkehrsabsetzbetrag',k=>fmtE(WERTE[k].vab)],['§68/1 Sonn-/Feiertag',k=>'bis '+fmtE(WERTE[k].frei68_1)],
     ['§68/2 Überstundenzuschläge',k=>WERTE[k].frei68_2Std+' h, bis '+fmtE(WERTE[k].frei68_2)],['Sonderzahlung: Freibetrag / Satz',k=>fmtE(WERTE[k].szFreibetrag)+' / '+Math.round(WERTE[k].szSatz*100)+' %'],['Homeoffice-Pauschale steuerfrei',k=>WERTE[k].hoMaxTag?'bis '+fmtE(WERTE[k].hoMaxTag)+' / Tag':'entfällt']]
   $('werte-table').innerHTML=`<table><thead><tr><th>Wert</th>${j.map(k=>`<th class="r">${k}</th>`).join('')}</tr></thead><tbody>${z.map(([l,f])=>`<tr><td>${l}</td>${j.map(k=>`<td class="r">${f(k)}</td>`).join('')}</tr>`).join('')}</tbody></table>`+
-    (j.some(k=>WERTE[k].vorlaeufig)?`<p class="hint">* Vorläufig: noch nicht amtlich kundgemacht (Angaben der ÖGK). Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026). Die Überstunden-Grenze 120 € / 10 Stunden gilt, solange kein Gesetz sie wieder anhebt.</p>`:'')+
+    `<p class="hint">Tarif, Verkehrsabsetzbetrag und Sonderzahlungs-Freigrenze 2027 stammen aus der Inflationsanpassungsverordnung 2027 (BGBl. II 260/2026). Die Überstunden-Grenze 120 € / 10 Stunden gilt, solange kein Gesetz sie wieder anhebt.</p>`+
     `<p class="hint">Für andere Jahre wird das nächstgelegene hinterlegte Jahr verwendet und im Lohnrechner als Warnung angezeigt.</p>`
 }
 function resetSettings(){if(confirm('Formular auf die Standardwerte zurücksetzen? Gespeichert wird erst mit „Speichern“.'))fillSettingsForm({...DEFAULT_SETTINGS,eigeneModelle:settings.eigeneModelle})}

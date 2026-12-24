@@ -46,10 +46,11 @@ test('AV 2027: Annahme zum Beginn des Dienstverhältnisses nur, wenn sie das Erg
   assert.equal(hat({ grundgehalt: 2000, jahr: 2026 }), false)
 })
 
-test('AV 2027: Annahme ist ins Englische übersetzt', () => {
+test('AV 2027: Annahme ist ins Englische übersetzt, ohne Vermerk zur amtlichen Bestätigung', () => {
   const en = ladeApp({ storage: { lzr_settings: { lang: 'en' } } })
   const t = en.run(`(()=>{const d={monat:2,jahr:2027,grundgehalt:2000,dayMap:{}};return pruefeMonat(d,rechneMonat(d,cfg())).map(x=>pcT(x.text)).join('|')})()`)
-  assert.match(t, /For 2027 the unemployment insurance rate for low pay depends on when the employment began\. The calculation assumes it already existed on 31[./]12[./]2026;.*The rates have not been officially confirmed yet\./)
+  assert.match(t, /For 2027 the unemployment insurance rate for low pay depends on when the employment began\. The calculation assumes it already existed on 31[./]12[./]2026; if it began later, tick the box in Settings/)
+  assert.doesNotMatch(t, /officially|provisional/i)
 })
 
 test('AV 2027: gespeicherter Monat behält seine Fassung und zeigt „veraltet“, höheres Entgelt nicht', () => {
@@ -64,9 +65,9 @@ test('AV 2027: gespeicherter Monat behält seine Fassung und zeigt „veraltet�
 })
 
 test('AV 2027 im Lohnzettel: Beginn nach dem 31.12.2026 (avNeu) rechnet 1 / 2 / 2,95 %, 2026 ohne Wirkung', () => {
-  const sv = (jahr, g, u, avNeu) => JSON.parse(a.run(`(()=>{const d={monat:2,jahr:${jahr},grundgehalt:${g},urlaubsgeldAktiv:true,urlaubsgeldBetrag:${u},dayMap:{}},r=rechneMonat(d,{teiler:143,avNeu:${avNeu}});return JSON.stringify([r.lz.svB,r.lz.szSV,pruefeMonat(d,r).some(x=>/Gerechnet wird mit Beginn nach dem 31\\.12\\.2026\\. Die Sätze sind noch nicht amtlich bestätigt/.test(x.text))])})()`))
-  assert.deepEqual(sv(2027, 2500, 2300, true), [428, 347.76, true]) // 17,12 % / 15,12 %
-  assert.deepEqual(sv(2027, 2500, 2300, false), [415.5, 336.26, false])
+  const sv = (jahr, g, u, avNeu) => JSON.parse(a.run(`(()=>{const d={monat:2,jahr:${jahr},grundgehalt:${g},urlaubsgeldAktiv:true,urlaubsgeldBetrag:${u},dayMap:{}},r=rechneMonat(d,{teiler:143,avNeu:${avNeu}});return JSON.stringify([r.lz.svB,r.lz.szSV,pruefeMonat(d,r).some(x=>/Gerechnet wird mit Beginn nach dem 31\\.12\\.2026\\.$/.test(x.text)),pruefeMonat(d,r).some(x=>/vorläufig|nicht amtlich/i.test(x.text))])})()`))
+  assert.deepEqual(sv(2027, 2500, 2300, true), [428, 347.76, true, false]) // 17,12 % / 15,12 %
+  assert.deepEqual(sv(2027, 2500, 2300, false), [415.5, 336.26, false, false])
   assert.deepEqual(sv(2026, 2500, 2300, true), sv(2026, 2500, 2300, false))
 })
 
