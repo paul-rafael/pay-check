@@ -4361,6 +4361,7 @@ function importJSON(inp){
   rd.readAsText(f)
 }
 function importDaten(j){
+  flushAutosave()  // offene Eingaben zuerst sichern – sonst schreibt die verzögerte Sicherung sie nach dem Import über die importierten Daten
   const recs=readMonate()
   if(j.typ==='sicherung'&&j.monate){
     const keys=Object.keys(j.monate),dop=keys.filter(k=>recs[k])
