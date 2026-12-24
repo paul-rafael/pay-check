@@ -44,13 +44,13 @@ test('Karfreitag: gespeicherter Monat behält seine Fassung und zeigt „veralte
   a.dom.window.__t = { '2026-04-03': mo(9), '2026-04-07': mo(9) }
   a.run('ladeMonat(4,2026);state.grundgehalt=3600;state.dayMap=window.__t;render();flushAutosave();speichereMonat()')
   const alt = a.run(`readMonate()['2026-04'].saved.erg.brutto`)
-  // Mai ohne Karfreitag-Bezug zum Vergleich
-  a.dom.window.__t = { '2026-05-05': mo(9) }
-  a.run('ladeMonat(5,2026);state.grundgehalt=3600;state.dayMap=window.__t;render();flushAutosave();speichereMonat()')
+  // März ohne Karfreitag-Bezug zum Vergleich (Monate nach April können über den Durchschnitt mitbetroffen sein)
+  a.dom.window.__t = { '2026-03-05': mo(9) }
+  a.run('ladeMonat(3,2026);state.grundgehalt=3600;state.dayMap=window.__t;render();flushAutosave();speichereMonat()')
   a.run('getFeiertagName=window.__neu')
   assert.equal(a.run(`readMonate()['2026-04'].saved.erg.brutto`), alt, 'gespeicherte Fassung bleibt')
   assert.equal(a.run(`recVeraltet(readMonate()['2026-04'])`), true, 'Neuberechnung ergibt andere Werte → veraltet')
-  assert.equal(a.run(`recVeraltet(readMonate()['2026-05'])`), false)
+  assert.equal(a.run(`recVeraltet(readMonate()['2026-03'])`), false)
   assert.ok(a.run(`rechneMonat(readMonate()['2026-04'].saved.data,cfg()).lz.summeBrutto`) < alt, 'ohne Feiertagszuschlag weniger Brutto')
 })
 

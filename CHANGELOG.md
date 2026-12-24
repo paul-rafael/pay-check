@@ -2,6 +2,14 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Behoben
+- „veraltet“ erscheint jetzt auch, wenn sich der Durchschnitt der Vormonate ändert, aus dem Urlaubs- und Feiertagsentgelt eines gespeicherten Monats gerechnet sind. „Neu berechnen“ übernimmt den neuen Durchschnitt. Ein selbst eingetragener Satz bleibt. Der Durchschnitt allein macht einen Monat nicht mehr „geändert“. Feiertagsmonate, die vor 3.9.0 oder ohne erfasste Vormonate gespeichert wurden, können dadurch neu „veraltet“ zeigen.
+
+### Geändert
+- „veraltet“ nennt die Ursache (Durchschnitt der Vormonate, früherer Monat des Jahres, Einstellungen, Rechenregeln) – unter Gespeicherte Monate als Zeile, sonst beim Überfahren der Markierung.
+
 ## [3.11.0] – 2026-12-24
 
 ### Neu
