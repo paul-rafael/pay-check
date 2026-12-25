@@ -1,6 +1,6 @@
 # Pay-Check – Funktionsüberblick
 
-Stand: nach Version 3.11.0 · Live: <https://paul-rafael.github.io/pay-check/>
+Stand: Version 3.12.0 · Live: <https://paul-rafael.github.io/pay-check/>
 
 Einsätze erfassen, Lohn nachrechnen, Lohnzettel prüfen – nach österreichischem Recht, vollständig im Browser, ohne Konto und ohne Server.
 

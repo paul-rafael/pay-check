@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [3.12.0] – 2026-12-25
 
 ### Neu
 - Hinweis beim Start, wenn alte Karfreitage noch nicht geprüft sind. „Ansehen“ führt zur Liste, „Später“ blendet ihn bis zum nächsten Start aus.
