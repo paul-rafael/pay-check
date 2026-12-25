@@ -87,6 +87,7 @@ Alle Monate im Rechner sind **Arbeitsmonate** (wann gearbeitet wurde). Zuschläg
 ### Hinweise & Annahmen
 - **Warnungen**: über 12 h am Tag, über 60 h pro Woche, ZA-Maximum erreicht, negativer ZA-Saldo, Montage ohne Taggeld, ZA/Ruhezeit an Wochenend- oder Feiertagen, fehlende Steuerwerte für das Jahr
 - **Hinweise**: ZA-Topf fast voll, Ruhezeit reichte nicht, Taggeld über dem steuerfreien Satz, Deutschland ohne Bundesland, nur landesweite Feiertage (CH, ES)
+- „Hinweise & Annahmen“ stehen unter Erfassen und Ergebnis; alte Karfreitage meldet die App beim Start, jeder Tag lässt sich einzeln beantworten
 - **Hinweise zu Sonderzahlungen**: fehlende Monate seit Jänner, Freigrenze über- oder unterschritten, mögliche Rückzahlung durch die Einschleifung, Kontrollsechstel im Dezember (beide Richtungen, mit Anzahl der geschätzten Monate), Eintritt im Widerspruch zu erfassten Monaten; Warnung über 25.000 € im Jahr
 - **Annahmen**: Taggeld-Voraussetzungen, Jahressechstel nach Arbeitsmonaten, Feiertagsarbeit, Lohnsteuer ohne Absetzbeträge, Stundenteiler
 

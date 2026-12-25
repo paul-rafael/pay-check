@@ -4,6 +4,11 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Neu
+- Hinweis beim Start, wenn alte Karfreitage noch nicht geprüft sind. „Ansehen“ führt zur Liste, „Später“ blendet ihn bis zum nächsten Start aus.
+- „Alte Karfreitage prüfen“: Jeder Tag lässt sich einzeln beantworten, dazu alle auf einmal.
+- „Hinweise & Annahmen“ stehen jetzt auch unter Ergebnis (nicht im Ausdruck).
+
 ### Behoben
 - „veraltet“ erscheint jetzt auch, wenn sich der Durchschnitt der Vormonate ändert, aus dem Urlaubs- und Feiertagsentgelt eines gespeicherten Monats gerechnet sind. „Neu berechnen“ übernimmt den neuen Durchschnitt. Ein selbst eingetragener Satz bleibt. Der Durchschnitt allein macht einen Monat nicht mehr „geändert“. Feiertagsmonate, die vor 3.9.0 oder ohne erfasste Vormonate gespeichert wurden, können dadurch neu „veraltet“ zeigen.
 - Import kurz nach einer Eingabe: Die verzögerte automatische Sicherung überschreibt die importierten Daten nicht mehr. Die Eingabe wird vor dem Import gesichert.

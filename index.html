@@ -141,6 +141,12 @@
 "SV Sonderzahlung {}%": "SV on special payment {}%",
 "LSt Teil über Jahressechstel": "Wage tax on part above one sixth of annual pay",
 "{}: Urlaub {} h": "{}: Leave {} h",
+"{} alter Karfreitag ist noch nicht geprüft. Der Tag zählt als normaler Arbeitstag mit {} h.": "{} old Good Friday has not been checked yet. The day counts as a normal working day with {} h.",
+"{} alte Karfreitage sind noch nicht geprüft. Der Tag zählt als normaler Arbeitstag mit {} h.": "{} old Good Fridays have not been checked yet. The day counts as a normal working day with {} h.",
+"Ansehen": "View",
+"Später": "Later",
+"Alle auf {} h setzen": "Set all to {} h",
+"Alle so lassen": "Leave all as is",
 "Eintritt (Monat)": "Start of employment (month)",
 "JJJJ-MM": "YYYY-MM",
 "Freiwillig. Nur wichtig, wenn du erst im laufenden Jahr eingetreten bist: Beim Jahressechstel für Sonderzahlungen zählen die Monate vor dem Eintritt mit {}.": "Optional. Only matters if you joined during the current year: for one sixth of annual pay, the months before you joined count as {}.",
@@ -1846,6 +1852,7 @@ details.card.fold>summary>.info-ecke{right:28px;}
 </div>
 
 <main class="pr-container">
+<div id="karfreitag-box" class="callout neutral no-print" style="margin-top:16px;" hidden></div>
 
 <!-- ═══════════════ Monatskopf (Erfassen & Ergebnis) ═══════════════ -->
 <div id="monat-kopf" class="monat-kopf">
@@ -2014,6 +2021,11 @@ details.card.fold>summary>.info-ecke{right:28px;}
       </div>
     </div>
 
+    <details class="card fold no-print" id="hinweise-erg-card" data-info="Warnungen weisen auf ungewöhnliche Eingaben hin (z. B. mehr als 12 h am Tag, volles ZA-Konto, fehlendes Taggeld). Annahmen erklären, was der Rechner vereinfacht – etwa, dass Absetzbeträge wie die Pendlerpauschale nicht berücksichtigt sind.">
+      <summary>Hinweise &amp; Annahmen <span class="sum-meta" id="hinweise-erg-meta"></span></summary>
+      <div class="fold-body notes" id="hinweise-erg"></div>
+    </details>
+
     <!-- Soll-Ist-Vergleich -->
     <details class="card fold" id="si-card" open data-info="Vergleiche die Berechnung mit deinem echten Lohnzettel: Beträge je Lohnart eintragen oder den Lohnzettel als PDF/Foto einlesen. Abweichungen werden nach Bereichen ausgewertet, mit möglichen Ursachen – eine Abweichung ist ein Hinweis, kein Beleg für einen Fehler.">
       <summary>Lohnzettel prüfen: Soll-Ist-Vergleich <span class="sum-meta" id="si-meta"></span></summary>
@@ -2076,8 +2088,8 @@ details.card.fold>summary>.info-ecke{right:28px;}
       <div id="karfreitag-list"></div>
       <p class="hint">Gespeicherte Abrechnungen bleiben unverändert. Der Monat zeigt danach „geändert“, bis du ihn neu speicherst.</p>
       <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap;">
-        <button class="btn small secondary" onclick="karfreitageBestaetigen()">Auf 5,5 h setzen</button>
-        <button class="btn small ghost" onclick="karfreitageBelassen()">So lassen</button>
+        <button class="btn small secondary" onclick="karfreitageBestaetigen()">Alle auf 5,5 h setzen</button>
+        <button class="btn small ghost" onclick="karfreitageBelassen()">Alle so lassen</button>
       </div>
     </div>
     <div class="card" data-info="Alle erfassten Monate mit Status: offen (automatisch gesichert), gespeichert (Ergebnis festgehalten), abgerechnet (Lohnzettel verglichen), geändert (Eingaben weichen ab), veraltet (Neuberechnung ergibt andere Werte – nur bewusst aktualisieren, die alte Fassung bleibt im Verlauf). Haken setzen, um Monate zu vergleichen.">
@@ -3727,6 +3739,7 @@ function renderHinweise(){
   $('hinweise-meta').innerHTML=[w?'<b class="warn-count">'+w+(w===1?' Warnung':' Warnungen')+'</b>':'',i?'<span>'+i+(i===1?' Hinweis':' Hinweise')+'</span>':'','<span>'+an+(an===1?' Annahme':' Annahmen')+'</span>'].filter(Boolean).join(' · ')
   const tag={warnung:'Prüfen',hinweis:'Hinweis',annahme:'Annahme'}
   $('hinweise').innerHTML=h.map(x=>`<div class="note ${x.typ}"><span class="note-tag">${tag[x.typ]}</span><span>${esc(x.text)}</span></div>`).join('')
+  $('hinweise-erg').innerHTML=$('hinweise').innerHTML;$('hinweise-erg-meta').innerHTML=$('hinweise-meta').innerHTML
 }
 // Leerer Monat → Vorschläge; abweichender Startsaldo → Übertrag anbieten
 function renderBoxen(){
@@ -4159,6 +4172,7 @@ function zeigeView(){
 }
 function renderAktiveView(){
   const v=aktiveView()
+  renderKarfreitagBox()
   if(MONATS_VIEWS.includes(v))renderRechner()
   else if(v==='monate'){renderKarfreitage();renderJahr();renderAbrechnungen()}
   else if(v==='einstellungen')fillSettingsForm(settings)
@@ -4168,7 +4182,13 @@ function renderAktiveView(){
 function karfreitageOffen(){const l=settings.karfreitagBelassen||[];return karfreitageOhneStunden().filter(x=>!l.includes(x.tag))}
 function renderKarfreitage(){
   const l=karfreitageOffen();$('karfreitag-card').hidden=!l.length
-  $('karfreitag-list').innerHTML=l.map(x=>{const d=keyToDate(x.tag);return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--pr-border);"><b>${monatName(x.key)}</b><span class="small muted">${WT_LABEL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</span><span>${MODE_INFO[x.mode].l}</span>${x.mode==='frei'?'<span class="small muted">laut Dienstplan – wird Zeitausgleich</span>':''}</div>`}).join('')
+  $('karfreitag-list').innerHTML=l.map(x=>{const d=keyToDate(x.tag);return`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--pr-border);"><b>${monatName(x.key)}</b><span class="small muted">${WT_LABEL[d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.</span><span>${MODE_INFO[x.mode].l}</span>${x.mode==='frei'?'<span class="small muted">laut Dienstplan – wird Zeitausgleich</span>':''}<span class="row" style="margin-left:auto;gap:8px;"><button class="btn small secondary" onclick="karfreitageBestaetigen(['${x.tag}'])">Auf 5,5 h setzen</button><button class="btn small ghost" onclick="karfreitageBelassen(['${x.tag}'])">So lassen</button></span></div>`}).join('')
+}
+// Hinweis beim Start: offene alte Karfreitage. „Später“ blendet ihn bis zum nächsten Start aus.
+let kfSpaeter=false
+function renderKarfreitagBox(){
+  const n=kfSpaeter||aktiveView()==='monate'?0:karfreitageOffen().length,box=$('karfreitag-box');box.hidden=!n
+  if(n)box.innerHTML=`<span style="flex:1 1 260px;">${n===1?'1 alter Karfreitag ist':n+' alte Karfreitage sind'} noch nicht geprüft. Der Tag zählt als normaler Arbeitstag mit 5,5 h.</span><span class="row" style="gap:8px;"><button class="btn small secondary" onclick="geheZu('monate');$('karfreitag-card').scrollIntoView({block:'start'})">Ansehen</button><button class="btn small ghost" onclick="kfSpaeter=true;renderKarfreitagBox()">Später</button></span>`
 }
 // Ohne Angabe gelten beide Antworten für alle gelisteten Tage, mit tage: ['JJJJ-MM-TT'] nur für diese
 function karfreitageBestaetigen(tage=karfreitageOffen().map(x=>x.tag)){
