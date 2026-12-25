@@ -58,3 +58,13 @@ test('F6: „ASSUMPTION“ hat in der englischen Ansicht eine eigene, breitere S
   assert.match(css, /\.note \.note-tag\{flex:none;/)
   assert.match(css, /html\[lang=en\] \.note \.note-tag\{min-width:84px;\}/)
 })
+
+test('N6: Warnung zu Ländern ohne Auslandsreisesatz nennt den Inlandssatz des Jahres – 2024 26,40 €, danach 30 €', () => {
+  const warnung = (jahr) => {
+    const d = JSON.stringify({ monat: 2, jahr, grundgehalt: 3000, taggeld: 40, extras: [], dayMap: { [`${jahr}-02-05`]: { ...mo, land: 'XK' } } })
+    return a.run(`pruefeMonat(${d},rechneMonat(${d})).filter(x=>/Auslandsreisesatz/.test(x.text)).map(x=>x.typ+' '+x.text).join('|')`).replace(/\s/g, ' ')
+  }
+  assert.equal(a.run(`TAGGELD_FREI.XK==null`), true)
+  assert.match(warnung(2024), /^warnung .*Inlandssatz von 26,40 € angenommen/)
+  for (const j of [2025, 2027]) assert.match(warnung(j), /^warnung .*Inlandssatz von 30,00 € angenommen/)
+})

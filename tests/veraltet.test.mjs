@@ -40,6 +40,11 @@ test('F4: „Neu berechnen“ übernimmt den neuen Durchschnitt, danach ist der 
   assert.deepEqual(status(a), [false, false, []])
   assert.ok(a.run(`${rec(a)}.saved.erg.urlaubsentgelt`) > vor)
   assert.equal(a.run(`${rec(a)}.history.length`), 1)
+  // Der neue Durchschnitt steht in der Fassung selbst und gilt auch beim Öffnen des Monats
+  const neu = a.run(`JSON.stringify(urlaubDurchschnittFuer(${rec(a)}.saved.data))`)
+  assert.match(neu, /[1-9]/)
+  assert.equal(a.run(`JSON.stringify(${rec(a)}.saved.data.urlaubDurchschnitt)`), neu)
+  assert.equal(a.run(`ladeMonat(3,2027);zusammenfassung(state._res).urlaubsentgelt`), a.run(`${rec(a)}.saved.erg.urlaubsentgelt`))
   // Speichern im geöffneten Monat geht ebenso
   speichere(a, 1, tage(1, 4, 11)); a.run('ladeMonat(3,2027);speichereMonat()')
   assert.deepEqual(status(a), [false, false, []])

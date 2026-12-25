@@ -475,3 +475,19 @@ test('K4: Eintritt nimmt nur JJJJ-MM an', () => {
     assert.equal(b.run('settings.eintritt'), soll)
   }
 })
+
+test('Einschleifung bei Eintritt im laufenden Jahr: nur die Veranlagung, unter der Freigrenze kein Hinweis (§ 77 Abs 4, § 41 Abs 4 EStG)', () => {
+  // Eintritt März, 1.791 € im Monat: Sechstel im November 9 × 1.791 ÷ 11 × 2 = 2.930,73 €
+  const g = 1791, e = (nov, eintritt, lang = 'de') => {
+    const { b, texte } = ansicht({ ...reihe(3, 5, { g }), 6: { g, sz: 1337.5 }, ...reihe(7, 10, { g }), 11: { g, sz: nov } }, { eintritt, lang })
+    const t = texte.find((x) => /^Einschleifung/.test(x))
+    return { b, t, erspart: b.run('einschleifungErsparnis(state._res.lz,WERTE[2027])') }
+  }
+  const drueber = e(1337.51, '2027-03'), genau = e(1337.5, '2027-03')
+  assert.match(drueber.t, /zurückkommen – bei der Arbeitnehmerveranlagung\. Hier/)
+  assert.ok(genau.erspart > 0); assert.equal(genau.t, undefined)
+  // ganzes Jahr beschäftigt (Eintritt im Jänner oder früher): der Arbeitgeber bleibt
+  for (const ein of ['2027-01', '2020-05']) assert.match(e(1337.5, ein).t, /vom Arbeitgeber bei der letzten Sonderzahlung\. Hier/)
+  const en = e(1337.51, '2027-03', 'en')
+  assert.match(en.b.run(`pcT(${JSON.stringify(en.t)})`), /refunded – through the employee tax assessment\. Not/)
+})

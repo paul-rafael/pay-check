@@ -18,7 +18,7 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 ### Geändert
 - „veraltet“ nennt die Ursache (Durchschnitt der Vormonate, früherer Monat des Jahres, Einstellungen, Rechenregeln) – unter Gespeicherte Monate als Zeile, sonst beim Überfahren der Markierung.
 - Wertetabelle in den Einstellungen: neuestes Jahr zuerst, damit 2027 am Handy ohne Wischen sichtbar ist. Darunter steht, dass die AK-Umlage 2027 nicht bestätigt ist.
-- Hinweis zur Einschleifung: Die Arbeitnehmerveranlagung steht nur mehr dabei, wenn die Sonderzahlungen des Jahres selbst über der Freigrenze liegen (§ 41 Abs 4 EStG).
+- Hinweis zur Einschleifung: Die Arbeitnehmerveranlagung steht nur mehr dabei, wenn die Sonderzahlungen des Jahres selbst über der Freigrenze liegen (§ 41 Abs 4 EStG). Bei Eintritt im Lauf des Jahres steht der Arbeitgeber nicht dabei (§ 77 Abs 4 EStG); greift keiner der beiden Wege, entfällt der Hinweis.
 - Anzahl der geschätzten Monate steht jetzt auch in der Zeile zum Jahressechstel unter Ergebnis und beim Kontrollsechstel im Dezember.
 - Neuer Hinweis, wenn der Eintritt in den Einstellungen erfassten Monaten widerspricht. Er sagt auch, dass die Einstellungen nach einem Arbeitgeberwechsel im Jahr für alle Monate gelten; dasselbe steht bei „Dienstverhältnis begann nach dem 31.12.2026“. Die Rechnung ändert sich nicht.
 - Englische Ansicht: bisher deutsche Texte übersetzt (Rechnung unter Ergebnis, Kalender-Beschriftungen mit Feiertag oder Land, einzelne Hinweise); zehn Einträge ohne Verwendung entfernt.
