@@ -133,10 +133,10 @@ test('Lehrling, ab September angestellt: jeder Monat mit eigenem SV-Satz, Sechst
   assert.equal(l.szLS6, 98.49)             // (1.945,45 − 303,88) × 6 %, Freibetrag schon verbraucht
 })
 
-test('2024 ohne eigene Werte: rechnet mit den Ersatzwerten 2025', () => {
+test('2024: Freigrenze 2.447 € laut § 124b Z 449 EStG', () => {
   const m = (g) => rechne({ ...reihe(1, 5, { g }), 6: { g, sz: 1200 } }, { jahr: 2024 })
-  assert.equal(m(1285).lst, 0)             // Sechstel 2.570 = Freigrenze 2025
-  assert.ok(m(1285.01).lst > 0)
+  assert.equal(m(1223.5).lst, 0)           // Sechstel genau 2.447
+  assert.ok(m(1223.51).lst > 0)
 })
 
 // ── SV: Höchstbeitragsgrundlage für Sonderzahlungen je Kalenderjahr (§54 Abs 1 ASVG), 2027: 14.820 € ────────
@@ -181,7 +181,7 @@ test('SV-Jahresgrenze: zwei Zahlungen im selben Monat zählen zusammen', () => {
 })
 
 test('SV-Jahresgrenze: je Jahr aus WERTE', () => {
-  for (const [jahr, grenze] of [[2025, 12900], [2026, 13860], [2027, 14820]])
+  for (const [jahr, grenze] of [[2024, 12120], [2025, 12900], [2026, 13860], [2027, 14820]])
     assert.equal(hoch({ 6: { sz: 9000 }, 11: { sz: 9000 } }, { jahr }).szSVBasis, grenze - 9000)
 })
 
@@ -384,4 +384,110 @@ test('Hinweis Kontrollsechstel, Gegenrichtung: Überhang versteuert, im Dezember
   const anders = kontrolle({ ...reihe(1, 5, { g }), 6: { g, sz: 7000 }, ...reihe(7, 12, { g: 1300 }) })
   assert.equal(anders.length, 1)
   assert.match(anders[0].replace(/\s/g, ' '), /^Kontrollsechstel: 1.700,00 € .* zu viel begünstigt/)
+})
+
+const flach = (t) => t.replace(/\s/g, ' ')
+const rechnung = (b) => { b.run('geheZu("ergebnis");renderRechner()'); return flach(b.dom.window.document.getElementById('bn-section').textContent) }
+const erstesHalbjahr = { ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 6000 } }
+
+test('K1: Anzahl geschätzter Monate in der Ergebniszeile und beim Kontrollsechstel im Dezember', () => {
+  const luecke = ansicht({ 1: { g: 3000 }, 6: { g: 3000, sz: 3000 } })
+  assert.match(rechnung(luecke.b), /Jahressechstel aus den laufenden Bezügen seit Jänner: 6 000,00 €, geschätzte Monate: 4/)
+  assert.doesNotMatch(rechnung(ansicht(erstesHalbjahr).b), /geschätzte Monate/)
+  // Dezember ohne Sonderzahlung: 1.300 € in fünf nicht erfassten Monaten geschätzt
+  const dez = (x) => ansicht({ ...erstesHalbjahr, ...x, 12: { g: 1300 } }).texte.map(flach)
+  assert.match(dez(reihe(11, 11, { g: 1300 }))[0], /^Kontrollsechstel: .*nicht eingerechnet\. Nicht erfasste, geschätzte Monate: 4\.$/)
+  assert.match(dez(reihe(7, 11, { g: 1300 }))[0], /nicht eingerechnet\.$/)
+  // Gegenrichtung
+  const g = 3000
+  const { texte } = ansicht({ 6: { g, sz: 1750 }, ...reihe(7, 9, { g }), 11: { g, sz: 1750 }, 12: { g } }, { eintritt: '2027-06' })
+  assert.match(texte.find((t) => /^Kontrollsechstel: Ein Teil/.test(t)), /Nicht erfasste, geschätzte Monate: 1\.$/)
+})
+
+test('K3: Einschleifung nennt die Veranlagung nur, wenn die Sonderzahlungen selbst über der Freigrenze liegen (§ 41 Abs 4 EStG)', () => {
+  const e = (juni, nov) => ansicht({ ...reihe(1, 5, { g: 1491 }), 6: { g: 1491, sz: juni }, ...reihe(7, 10, { g: 1491 }), 11: { g: 1491, sz: nov } }).texte.find((t) => /^Einschleifung/.test(t))
+  assert.match(e(1337.5, 1337.5), /letzten Sonderzahlung\. Hier/)               // genau 2.675 €
+  assert.match(e(1337.5, 1337.51), /letzten Sonderzahlung oder bei der Arbeitnehmerveranlagung\. Hier/)
+})
+
+test('K5/N4: Eintritt widerspricht erfassten Monaten → Hinweis, die Rechnung bleibt', () => {
+  const EIN = /Eintritt laut Einstellungen/
+  const s = { eintritt: '2027-04' }
+  const { b } = ansicht(erstesHalbjahr, s), alle = (x) => JSON.parse(x.run('JSON.stringify(state._hinweise.map(h=>h.text))')).filter((t) => EIN.test(t))
+  assert.equal(alle(b).length, 1)
+  assert.match(alle(b)[0], /^Eintritt laut Einstellungen: April 2027\. Erfasste Monate davor: 3\. .*Arbeitgeberwechsel gelten die Einstellungen trotzdem für alle Monate/)
+  assert.equal(b.run('state._res.lz.jahressechstel'), ansicht(erstesHalbjahr).b.run('state._res.lz.jahressechstel'))
+  b.run('ladeMonat(2,2027)')
+  assert.match(alle(b)[0], /^Dieser Monat liegt vor dem Eintritt laut Einstellungen \(April 2027\)/)
+  assert.equal(alle(b).length, 1)
+  // kein Widerspruch
+  assert.deepEqual(alle(ansicht({ 4: { g: 3000 }, 6: { g: 3000, sz: 3000 } }, s).b), [])
+  assert.deepEqual(alle(ansicht(erstesHalbjahr, { eintritt: '2020-01' }).b), [])
+  assert.deepEqual(alle(ansicht(erstesHalbjahr).b), [])
+  // N4: Text bei der Einstellung
+  assert.match(b.dom.window.document.getElementById('view-einstellungen').textContent, /gilt für alle Monate: Nach einem Arbeitgeberwechsel/)
+})
+
+test('Englisch: Hinweise zu geschätzten Monaten, Veranlagung und Eintritt samt Rechnung', () => {
+  const g = 3000, DEUTSCH = /[äöüß]|Monat[^h]|Einstellung|Jahr|Sonderzahlung/
+  for (const [f, s] of [
+    [{ 1: { g: 1491 }, 6: { g: 1491, sz: 1000 }, 11: { g: 1491, sz: 1500 } }, {}], [erstesHalbjahr, { eintritt: '2027-04' }], [{ 2: { g, sz: 500 } }, { eintritt: '2027-04' }],
+    [{ ...erstesHalbjahr, 12: { g: 1300 } }, {}], [{ 6: { g, sz: 1750 }, 11: { g, sz: 1750 }, 12: { g } }, { eintritt: '2027-06' }]]) {
+    const { b } = ansicht(f, { lang: 'en', ...s })
+    for (const t of JSON.parse(b.run('JSON.stringify(state._hinweise.map(h=>pcT(h.text)))'))) assert.doesNotMatch(t, DEUTSCH)
+    b.run('geheZu("ergebnis");renderRechner()')
+    for (const n of b.dom.window.document.querySelectorAll('#bn-section .bn-note')) assert.doesNotMatch(b.run(`pcT(${JSON.stringify(n.textContent)})`), DEUTSCH)
+  }
+})
+
+// ── K4: im Mutationslauf über den Diff 3.10.1 → 3.11.0 ohne Test geblieben ─────
+test('K4: Überhang ohne Lohnsteuer (niedriger Bezug) löst kein Kontrollsechstel zur Rückrechnung aus', () => {
+  const k = (g) => {
+    const { b, texte } = ansicht({ 6: { g, sz: g * 0.6 }, ...reihe(7, 10, { g }), 11: { g, sz: g * 0.4 }, 12: { g } }, { eintritt: '2027-06' })
+    const lz = JSON.parse(b.run(`JSON.stringify((l=>[l.szUeber,l.szLSUeber])(rechneImJahr(readMonate()['2027-06'].saved.data).lz))`))
+    return { lz, ueberhang: b.run(`state._res.lz.szNach.ueberhang`), hinweis: texte.some((t) => /^Kontrollsechstel: Ein Teil/.test(t)) }
+  }
+  assert.deepEqual(k(900), { lz: [240, 0], ueberhang: 0, hinweis: false })  // über dem Sechstel, aber keine Lohnsteuer
+  const hoch = k(3000)
+  assert.ok(hoch.lz[1] > 0); assert.equal(hoch.ueberhang, 800); assert.equal(hoch.hinweis, true)
+})
+
+test('K4: Offene Monate rechnen überall mit dem Jahresverlauf – Monatsliste, Vergleich, Jahresübersicht und CSV wie unter Ergebnis', () => {
+  // Zwei Sonderzahlungen, der November bleibt offen: Freibetrag und Teil des Sechstels sind schon verbraucht
+  const { b } = ansicht({ ...reihe(1, 5, { g: 3000 }), 6: { g: 3000, sz: 4000 }, ...reihe(7, 10, { g: 3000 }) })
+  b.run(`ladeMonat(11,2027);state.grundgehalt=3000;state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=4000;render();flushAutosave()`)
+  const netto = b.run('state._res.lz.netto'), ohne = b.run(`rechneMonat(readMonate()['2027-11'].draft.data,cfg()).lz.netto`)
+  assert.equal(b.run(`!!readMonate()['2027-11'].saved`), false)
+  assert.ok(Math.abs(netto - ohne) > 50, 'der Jahresverlauf muss einen Unterschied machen')
+  b.run('ladeMonat(1,2027)') // CSV des Monats nicht aus dem geöffneten Stand
+  const text = flach(b.run('fmtE(' + netto + ')')), zeile = (sel) => flach(b.dom.window.document.querySelector(sel).textContent)
+  assert.equal(b.run(`jahresDaten(2027).find(d=>d.key==='2027-11').erg.netto`), netto)
+  b.run(`geheZu('monate');state.vergleich=['2027-06','2027-11'];renderAbrechnungen()`)
+  assert.ok(zeile('#rec-list').includes('~ ' + text))
+  assert.ok(zeile('#vergleich-table').includes(text))
+  assert.match(b.run(`monatCSV('2027-11')`), new RegExp('Netto \\(geschätzt\\).*' + String(netto).replace('.', ',')))
+})
+
+test('K4: Eintritt nimmt nur JJJJ-MM an', () => {
+  const { b } = ansicht({ 6: { g: 3000 } })
+  for (const [v, soll] of [['2027-13', ''], ['04.2027', ''], ['2027-04', '2027-04']]) {
+    b.run(`geheZu('einstellungen');fillSettingsForm(settings);$('s-eintritt').type='text';$('s-eintritt').value='${v}';saveSettings()`)
+    assert.equal(b.run('settings.eintritt'), soll)
+  }
+})
+
+test('Einschleifung bei Eintritt im laufenden Jahr: nur die Veranlagung, unter der Freigrenze kein Hinweis (§ 77 Abs 4, § 41 Abs 4 EStG)', () => {
+  // Eintritt März, 1.791 € im Monat: Sechstel im November 9 × 1.791 ÷ 11 × 2 = 2.930,73 €
+  const g = 1791, e = (nov, eintritt, lang = 'de') => {
+    const { b, texte } = ansicht({ ...reihe(3, 5, { g }), 6: { g, sz: 1337.5 }, ...reihe(7, 10, { g }), 11: { g, sz: nov } }, { eintritt, lang })
+    const t = texte.find((x) => /^Einschleifung/.test(x))
+    return { b, t, erspart: b.run('einschleifungErsparnis(state._res.lz,WERTE[2027])') }
+  }
+  const drueber = e(1337.51, '2027-03'), genau = e(1337.5, '2027-03')
+  assert.match(drueber.t, /zurückkommen – bei der Arbeitnehmerveranlagung\. Hier/)
+  assert.ok(genau.erspart > 0); assert.equal(genau.t, undefined)
+  // ganzes Jahr beschäftigt (Eintritt im Jänner oder früher): der Arbeitgeber bleibt
+  for (const ein of ['2027-01', '2020-05']) assert.match(e(1337.5, ein).t, /vom Arbeitgeber bei der letzten Sonderzahlung\. Hier/)
+  const en = e(1337.51, '2027-03', 'en')
+  assert.match(en.b.run(`pcT(${JSON.stringify(en.t)})`), /refunded – through the employee tax assessment\. Not/)
 })

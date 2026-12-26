@@ -2,6 +2,29 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.12.0] – 2026-12-25
+
+### Neu
+- Hinweis beim Start, wenn alte Karfreitage noch nicht geprüft sind. „Ansehen“ führt zur Liste, „Später“ blendet ihn bis zum nächsten Start aus.
+- „Alte Karfreitage prüfen“: Jeder Tag lässt sich einzeln beantworten, dazu alle auf einmal.
+- „Hinweise & Annahmen“ stehen jetzt auch unter Ergebnis (nicht im Ausdruck).
+
+### Behoben
+- „veraltet“ erscheint jetzt auch, wenn sich der Durchschnitt der Vormonate ändert, aus dem Urlaubs- und Feiertagsentgelt eines gespeicherten Monats gerechnet sind. „Neu berechnen“ übernimmt den neuen Durchschnitt. Ein selbst eingetragener Satz bleibt. Der Durchschnitt allein macht einen Monat nicht mehr „geändert“. Feiertagsmonate, die vor 3.9.0 oder ohne erfasste Vormonate gespeichert wurden, können dadurch neu „veraltet“ zeigen.
+- Import kurz nach einer Eingabe: Die verzögerte automatische Sicherung überschreibt die importierten Daten nicht mehr. Die Eingabe wird vor dem Import gesichert.
+- „Alte Karfreitage prüfen“ listet jetzt auch Karfreitage, die ein Dienstplan (5/2 oder eigener) vor 3.10.0 als „Frei“ eingetragen hat. Nach Bestätigung wird daraus Zeitausgleich mit 5,5 h; ohne Bestätigung ändert sich nichts. Von Hand auf „Frei“ gestellte Tage in einem Dienstplan-Monat sehen gleich aus und können ebenfalls erscheinen – „So lassen“ behält sie.
+- 2024 rechnet mit eigenen Werten statt mit denen von 2025: Tarif, Verkehrsabsetzbetrag 463 €, Höchstbeitragsgrundlage 6.060 / 12.120 €, Grenzen der Arbeitslosenversicherung, Freigrenze für Sonderzahlungen 2.447 € (§ 124b Z 449 EStG) und Inlands-Taggeld 26,40 €. Die Ersatz-Warnung für 2024 entfällt; Jahre davor nehmen jetzt 2024 als nächstgelegenes Jahr. Betroffene gespeicherte Monate behalten ihre Fassung und zeigen „veraltet“.
+
+### Geändert
+- „veraltet“ nennt die Ursache (Durchschnitt der Vormonate, früherer Monat des Jahres, Einstellungen, Rechenregeln) – unter Gespeicherte Monate als Zeile, sonst beim Überfahren der Markierung.
+- Wertetabelle in den Einstellungen: neuestes Jahr zuerst, damit 2027 am Handy ohne Wischen sichtbar ist. Darunter steht, dass die AK-Umlage 2027 nicht bestätigt ist.
+- Hinweis zur Einschleifung: Die Arbeitnehmerveranlagung steht nur mehr dabei, wenn die Sonderzahlungen des Jahres selbst über der Freigrenze liegen (§ 41 Abs 4 EStG). Bei Eintritt im Lauf des Jahres steht der Arbeitgeber nicht dabei (§ 77 Abs 4 EStG); greift keiner der beiden Wege, entfällt der Hinweis.
+- Anzahl der geschätzten Monate steht jetzt auch in der Zeile zum Jahressechstel unter Ergebnis und beim Kontrollsechstel im Dezember.
+- Neuer Hinweis, wenn der Eintritt in den Einstellungen erfassten Monaten widerspricht. Er sagt auch, dass die Einstellungen nach einem Arbeitgeberwechsel im Jahr für alle Monate gelten; dasselbe steht bei „Dienstverhältnis begann nach dem 31.12.2026“. Die Rechnung ändert sich nicht.
+- Englische Ansicht: bisher deutsche Texte übersetzt (Rechnung unter Ergebnis, Kalender-Beschriftungen mit Feiertag oder Land, einzelne Hinweise); zehn Einträge ohne Verwendung entfernt.
+- Englische Ansicht: „ASSUMPTION“ überdeckt den Text der Annahmen am Handy nicht mehr.
+- Quellen der Beitragssätze 2027 und der Werte 2024 stehen in `ueberblick.md`.
+
 ## [3.11.0] – 2026-12-24
 
 ### Neu

@@ -101,7 +101,7 @@ test('Urlaub: gespeicherter Monat behält seinen Satz, offene folgen den Vormona
   // Oktober nachträglich ändern: mehr Stunden → höherer Durchschnitt
   montageMonat(a, 10, 'Object.values(state.dayMap).forEach(t=>t.stunden=12);')
   assert.equal(a.run(`readMonate()['2026-11'].saved.erg.brutto`), erg)
-  assert.equal(a.run(`recVeraltet(readMonate()['2026-11'])`), false, 'festgehaltene Fassung rechnet mit ihrem eigenen Satz')
+  assert.equal(a.run(`recVeraltet(readMonate()['2026-11'])`), true, 'Durchschnitt der Vormonate geändert: Fassung bleibt, zeigt aber „veraltet“')
   // Dezember (offen) mit Urlaub nimmt den neuen Durchschnitt
   a.dom.window.__t = { [k(12, 1)]: ur(8.25) }
   a.run('ladeMonat(12,2026);state.grundgehalt=3600;state.dayMap=window.__t;render();flushAutosave()')
