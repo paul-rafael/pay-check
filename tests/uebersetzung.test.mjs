@@ -6,7 +6,7 @@ import { ladeApp } from './helpers.mjs'
 const S = { _saved: 1, _hellV23: true }
 // In beiden Sprachen gleich
 const GLEICH = new Set(['Pay-Check', 'Privacy', 'April', 'August', 'September', 'November', 'CSV', 'PDF', 'Name', 'Sprache / Language', 'Navigation', 'Info', 'NAZ', 'Paul-Rafael Hasan-Man',
-  'Andorra', 'Kosovo', 'Liechtenstein', 'Malta', 'Monaco', 'Montenegro', 'Portugal', 'San Marino', 'Ukraine',
+  'Burgenland', 'Salzburg', 'Vorarlberg', 'Andorra', 'Kosovo', 'Liechtenstein', 'Malta', 'Monaco', 'Montenegro', 'Portugal', 'San Marino', 'Ukraine',
   'Baden-Württemberg', 'Berlin', 'Brandenburg', 'Bremen', 'Hamburg', 'Saarland', 'Schleswig-Holstein'])
 
 test('Englisch: kein angezeigter Text bleibt deutsch', () => {

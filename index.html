@@ -21,6 +21,22 @@
 <!-- Übersetzung: Deutsch ist die Quelle. Bei Englisch werden Texte und Attribute beim Anzeigen über das Wörterbuch ersetzt.
      Zahlen und Monatsnamen in Texten sind Platzhalter {} – so passt ein Eintrag für alle Werte. -->
 <script id="i18n-en" type="application/json">{
+"Bundesland des Arbeitsorts": "State of your place of work",
+"nicht gewählt": "not selected",
+"Niederösterreich": "Lower Austria",
+"Oberösterreich": "Upper Austria",
+"Kärnten": "Carinthia",
+"Steiermark": "Styria",
+"Tirol": "Tyrol",
+"Wien": "Vienna",
+"Seit {} ist der Wohnbauförderungsbeitrag in Wien höher: {} % statt {} %. Es zählt der Ort, an dem du arbeitest, nicht deine Wohnadresse. Wechselnde Orte: Es zählt die feste Arbeitsstätte, von der aus die Einsätze geleitet werden. Gibt es keine, zählt dein Wohnsitz. Leiharbeit: Es zählt der Standort der Überlassungsfirma, bei einer ausländischen der des Beschäftigers. Wechsel im Monat: Lohnzettel prüfen.": "Since {} the housing subsidy contribution is higher in Vienna: {} % instead of {} %. What counts is where you work, not your home address. Changing locations: the fixed workplace from which your assignments are managed counts. If there is none, your residence counts. Temporary agency work: the location of the agency counts, or of the hiring company if the agency is foreign. Change within a month: check your payslip.",
+"Arbeitest du in Wien? Dann {} %.": "Do you work in Vienna? Then it is {} %.",
+"Wien: Wohnbauförderungsbeitrag {} % statt {} %. Arbeitsort im Monat gewechselt? Lohnzettel prüfen.": "Vienna: housing subsidy contribution {} % instead of {} %. Changed your place of work during the month? Check your payslip.",
+"Arbeitsort im Monat gewechselt? Lohnzettel prüfen.": "Changed your place of work during the month? Check your payslip.",
+"Arbeitest du in Wien? Dann {} %. Die gespeicherte Abrechnung ändert sich erst, wenn du neu speicherst.": "Do you work in Vienna? Then it is {} %. The saved payslip only changes when you save again.",
+"Wien: Wohnbauförderungsbeitrag {} % statt {} %. Arbeitsort im Monat gewechselt? Lohnzettel prüfen. Die gespeicherte Abrechnung ändert sich erst, wenn du neu speicherst.": "Vienna: housing subsidy contribution {} % instead of {} %. Changed your place of work during the month? Check your payslip. The saved payslip only changes when you save again.",
+"Arbeitsort im Monat gewechselt? Lohnzettel prüfen. Die gespeicherte Abrechnung ändert sich erst, wenn du neu speicherst.": "Changed your place of work during the month? Check your payslip. The saved payslip only changes when you save again.",
+"In Wien ist der Wohnbauförderungsbeitrag seit {} höher ({} %). Hast du in Wien gearbeitet? Öffne den Monat und wähle das Bundesland. Neu gerechnet wird erst, wenn du speicherst.": "In Vienna the housing subsidy contribution has been higher since {} ({} %). Did you work in Vienna? Open the month and choose the state. Nothing is recalculated until you save.",
 "+ Posten hinzufügen": "+ Add item",
 "+ Weitere Position laut Lohnzettel (nicht im Soll)": "+ Additional item per payslip (not in expected)",
 "+Ruhezeit": "+Rest time",
@@ -1981,8 +1997,10 @@ details.card.fold>summary>.info-ecke{right:28px;}
         <label class="field"><span id="grundgehalt-label">Grundgehalt (€/Monat)</span><input type="number" id="grundgehalt" value="0" step="10" min="0"></label>
         <label class="field"><span><span id="stundensatz-label">Stundensatz (€/h)</span> <button type="button" class="help" data-help="Grundgehalt geteilt durch den Stundenteiler aus den Einstellungen (üblich: 143). Basis für Überstunden, Zuschläge und Lenkzeit." aria-label="Info">i</button></span><input type="number" id="stundensatz" value="0" step="0.01" readonly tabindex="-1"></label>
         <label class="field"><span>Taggeld (€/Tag) <button type="button" class="help" data-help="Satz laut Kollektivvertrag pro Montage-Tag. Steuerfrei bis 30 € im Inland bzw. bis zum Auslandssatz des Einsatzlandes, der Rest ist steuerpflichtig." aria-label="Info">i</button></span><input type="number" id="taggeld" value="0" step="1" min="0"></label>
+        <label class="field" id="bundesland-field"><span>Bundesland des Arbeitsorts <button type="button" class="help" data-help="Seit 2026 ist der Wohnbauförderungsbeitrag in Wien höher: 0,75 % statt 0,5 %. Es zählt der Ort, an dem du arbeitest, nicht deine Wohnadresse. Wechselnde Orte: Es zählt die feste Arbeitsstätte, von der aus die Einsätze geleitet werden. Gibt es keine, zählt dein Wohnsitz. Leiharbeit: Es zählt der Standort der Überlassungsfirma, bei einer ausländischen der des Beschäftigers. Wechsel im Monat: Lohnzettel prüfen." aria-label="Info">i</button></span><select id="bundesland"><option value="">nicht gewählt</option><option value="B">Burgenland</option><option value="K">Kärnten</option><option value="N">Niederösterreich</option><option value="O">Oberösterreich</option><option value="S">Salzburg</option><option value="ST">Steiermark</option><option value="T">Tirol</option><option value="V">Vorarlberg</option><option value="W">Wien</option></select></label>
         <label class="field" id="urlaubsatz-field" hidden><span>Urlaubs- und Feiertagsentgelt (€/h) <button type="button" class="help" data-help="Im Urlaub und an Feiertagen läuft das Grundgehalt weiter. Dazu kommt je ausfallender Stunde der Durchschnitt deiner Überstunden, Zuschläge und Zulagen aus den Vormonaten (Ausfallprinzip). Leer lassen = automatisch berechnen; steht der Satz am Lohnzettel (Urlaubs- oder Feiertagsentgelt), kannst du ihn hier eintragen." aria-label="Info">i</button></span><input type="number" id="urlaubSatz" step="0.01" min="0" placeholder="automatisch"></label>
       </div>
+      <p class="hint" id="wbf-hint" hidden></p>
       <p class="hint" id="urlaub-hint" hidden></p>
       <p class="hint" id="lehrling-hint" hidden></p>
           <details class="fold subsec" id="sz-fold" style="margin-top:14px;padding-top:0;" data-info="Urlaubsgeld wird nach §67 EStG begünstigt besteuert (6 % bis zum Jahressechstel). Prämien und Zulagen trägst du mit ihrer steuerlichen Behandlung ein: steuerpflichtig (laufender Bezug), steuerfrei oder §67 begünstigt.">
@@ -3231,10 +3249,12 @@ function persistSettings(){settings._saved=Date.now();lsSet('lzr_settings',setti
 function cfg(){return{teiler:settings.teiler>0?settings.teiler:143,saetze:settings.saetze,avNeu:!!settings.avNeu,eintritt:settings.eintritt||''}}
 
 // ── State des geöffneten Monats ──────────────────────────────────────────────
-const DS_FIELDS=['monat','jahr','grundgehalt','taggeld','zaTopfMax','zaTopfStart','ruheStart','lehrling','urlaubsgeldAktiv','urlaubsgeldBetrag','extras','dayMap','urlaubSatz','urlaubDurchschnitt']
+const DS_FIELDS=['monat','jahr','grundgehalt','taggeld','zaTopfMax','zaTopfStart','ruheStart','lehrling','urlaubsgeldAktiv','urlaubsgeldBetrag','extras','dayMap','urlaubSatz','urlaubDurchschnitt','bundesland']
 let state={monat:new Date().getMonth()+1,jahr:new Date().getFullYear(),grundgehalt:0,stundensatz:0,taggeld:0,zaTopfMax:0,zaTopfStart:0,ruheStart:0,
   lehrling:false,urlaubsgeldAktiv:false,urlaubsgeldBetrag:0,extras:[],dayMap:{},urlaubSatz:null,urlaubDurchschnitt:null,openKey:null,clipboard:null,place:null,vergleich:[]}
-function snapshot(){const o={};DS_FIELDS.forEach(k=>o[k]=clone(state[k]));return o}
+function snapshot(){const o={};DS_FIELDS.forEach(k=>o[k]=clone(state[k]));if(!o.bundesland)delete o.bundesland;return o}
+// Entwurf W21.00002-26: Wien-Satz ab 2026, Lehrlinge zahlen keinen Wohnbauförderungsbeitrag
+const wbfWahl=(jahr,lehrling)=>jahr>=2026&&!lehrling
 function curKey(){return monatKey(state.monat,state.jahr)}
 function getDayData(key){return state.dayMap[key]||{mode:'frei',stunden:8.25,fahrzeit:0}}
 function monatHatInhalt(d){return Object.values(d.dayMap||{}).some(x=>x.mode!=='frei')||(d.extras||[]).length>0||!!d.urlaubsgeldAktiv}
@@ -3463,6 +3483,7 @@ function neuerMonatDaten(m,j){
 function applySnapshot(d){
   DS_FIELDS.forEach(k=>{if(d[k]!==undefined)state[k]=clone(d[k])})
   if(d.urlaubSatz===undefined)state.urlaubSatz=null
+  if(d.bundesland===undefined)state.bundesland=''
   if(d.urlaubDurchschnitt===undefined)state.urlaubDurchschnitt=null
   state.extras=state.extras||[];state.dayMap=state.dayMap||{}
   extraIdCounter=state.extras.reduce((m,e)=>Math.max(m,e.id||0),0)
@@ -3702,6 +3723,9 @@ function renderRechner(){
   $('grundgehalt-label').textContent=state.lehrling?'Lehrlingsentschädigung (€/Monat)':'Grundgehalt (€/Monat)'
   const lh=$('lehrling-hint');lh.hidden=!state.lehrling
   lh.textContent='Lehrling: SV-Dienstnehmeranteil '+svLabel(lz.svR)+' (KV 1,67 % + PV 10,25 % + AV '+svLabel(avSatz(lz.svBasis,true,werte.w,!!settings.avNeu))+', keine AK-Umlage / WBF). Unter 18 sind Überstunden laut KJBG grundsätzlich nicht erlaubt.'
+  const wahl=wbfWahl(jahr,state.lehrling),wh=$('wbf-hint'),gesp=(readMonate()[curKey()]||{}).saved
+  $('bundesland-field').hidden=!wahl;wh.hidden=!wahl
+  wh.textContent=(!state.bundesland?'Arbeitest du in Wien? Dann 0,75 %.':state.bundesland==='W'?'Wien: Wohnbauförderungsbeitrag 0,75 % statt 0,5 %. Arbeitsort im Monat gewechselt? Lohnzettel prüfen.':'Arbeitsort im Monat gewechselt? Lohnzettel prüfen.')+(gesp&&!gesp.data.bundesland?' Die gespeicherte Abrechnung ändert sich erst, wenn du neu speicherst.':'')
   const n=state.extras.filter(e=>e.betrag>0).length+(state.urlaubsgeldAktiv?1:0)
   $('sz-meta').textContent=n?n+' Posten · '+fmtE(r(lz.extrasBruttoTotal+lz.ugBrutto)):'keine'
 }
@@ -4137,6 +4161,7 @@ monatSel.onchange=()=>ladeMonat(+monatSel.value,state.jahr)
 jahrSel.onchange=()=>ladeMonat(state.monat,+jahrSel.value)
 const numIn=(id,k)=>{$(id).oninput=function(){state[k]=parseFloat(this.value)||0;render()}}
 numIn('grundgehalt','grundgehalt');numIn('taggeld','taggeld');numIn('zaTopfStart','zaTopfStart');numIn('ruheStart','ruheStart');numIn('urlaubsgeldBetrag','urlaubsgeldBetrag')
+$('bundesland').onchange=function(){state.bundesland=this.value;render()}
 $('urlaubSatz').oninput=function(){const v=parseFloat(this.value);state.urlaubSatz=this.value.trim()===''||isNaN(v)?null:Math.max(0,v);render()}
 // Urlaubsstand am Anfang des geöffneten Monats; leer = automatisch aus dem Vormonat
 $('urlaubStart').oninput=function(){
@@ -4153,6 +4178,7 @@ function syncInputs(){
   ;['grundgehalt','taggeld','zaTopfStart','ruheStart','urlaubsgeldBetrag'].forEach(id=>$(id).value=state[id])
   $('urlaubSatz').value=typeof state.urlaubSatz==='number'?state.urlaubSatz:''
   $('urlaubsgeldAktiv').checked=!!state.urlaubsgeldAktiv
+  $('bundesland').value=state.bundesland||''
   $('urlaubsgeld-fields').hidden=!state.urlaubsgeldAktiv
 }
 
@@ -4331,7 +4357,7 @@ function renderAbrechnungen(){
     const meta=rec.saved?'gespeichert '+dt(rec.saved.at)+(rec.saved.aktualisiert?' (aktualisiert)':''):'zuletzt bearbeitet '+dt(rec.draft?rec.draft.at:rec.created)
     const hist=(rec.history||[]).length?' · '+rec.history.length+(rec.history.length===1?' frühere Fassung':' frühere Fassungen'):''
     return`<div class="rec-item"><input type="checkbox" aria-label="${monatName(k)} vergleichen" ${state.vergleich.includes(k)?'checked':''} onchange="vergleichToggle('${k}',this.checked)">
-      <div><div class="rec-name">${monatName(k)} <span class="rec-lz">→ Lohnzettel ${lzName(k)}</span></div><div class="rec-meta">${meta}${hist}</div><div class="rec-badges">${recBadges(rec)}</div>${ver?veraltetGruende(rec).map(t=>`<div class="rec-meta">${t}</div>`).join(''):''}</div>
+      <div><div class="rec-name">${monatName(k)} <span class="rec-lz">→ Lohnzettel ${lzName(k)}</span></div><div class="rec-meta">${meta}${hist}</div><div class="rec-badges">${recBadges(rec)}</div>${ver?veraltetGruende(rec).map(t=>`<div class="rec-meta">${t}</div>`).join(''):''}${rec.saved&&wbfWahl(rec.saved.data.jahr,rec.saved.data.lehrling)&&!rec.saved.data.bundesland?'<div class="callout neutral" style="margin-top:8px;">In Wien ist der Wohnbauförderungsbeitrag seit 2026 höher (0,75 %). Hast du in Wien gearbeitet? Öffne den Monat und wähle das Bundesland. Neu gerechnet wird erst, wenn du speicherst.</div>':''}</div>
       <div class="rec-vals">Brutto ${fmtE(erg.brutto)}<br>Netto ${rec.saved?'':'~ '}${fmtE(erg.netto)}</div>
       <div class="rec-actions">
         <button class="btn small secondary" onclick="oeffneMonat('${k}')">Öffnen</button>
