@@ -5,8 +5,8 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 
 // Lädt die App in einer simulierten Browser-Umgebung und gibt Zugriff auf ihren Zustand.
 // storage: Startinhalt von localStorage (Werte werden als JSON abgelegt)
-export function ladeApp({ storage = {}, hash = '' } = {}) {
-  const dom = new JSDOM(html, {
+export function ladeApp({ storage = {}, hash = '', quelle = html } = {}) {
+  const dom = new JSDOM(quelle, {
     runScripts: 'dangerously',
     url: 'https://example.test/' + (hash ? '#' + hash : ''),
     beforeParse(win) {

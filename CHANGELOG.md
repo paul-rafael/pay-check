@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.13.0] – 2026-12-27
+
+### Neu
+- Auswahl „Bundesland des Arbeitsorts“ je Monat (Bezahlung, ab 2026). Für Wien zieht der Rechner 0,75 % statt 0,5 % Wohnbauförderungsbeitrag ab: nur vom laufenden Bezug bis zur Höchstbeitragsgrundlage, nicht bei Sonderzahlungen, nicht bei Lehrlingen und nicht bis zur Geringfügigkeitsgrenze. Ohne Auswahl bleibt es bei 0,5 %. Ein neuer Monat startet ohne Auswahl.
+- Unter Gespeicherte Monate steht an betroffenen Monaten ein Hinweis. Gespeicherte Fassungen ändern sich erst beim erneuten Speichern.
+- Das Bundesland steht in der CSV von Monat und Jahr und ist in Sicherungen enthalten; ältere Sicherungen lassen sich weiter laden.
+
 ## [3.12.0] – 2026-12-25
 
 ### Neu
