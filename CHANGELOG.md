@@ -2,7 +2,7 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
-## [Unreleased]
+## [3.14.0] – 2026-12-29
 
 ### Neu
 - Feld „Trotzdem voll versichert“ je Monat, etwa bei Ein- oder Austritt, Unterbrechung oder Kurzarbeit. Es erscheint nur bei Monaten bis zur Geringfügigkeitsgrenze.

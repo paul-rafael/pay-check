@@ -41,8 +41,11 @@ test('Sonderzahlungen zählen nicht zur Grenze und sind mit frei; einmalige Prä
 
 test('Trotzdem voll versichert in Wien: 0,75 %', () => {
   const a = app(), w = rechne(a, { vollVersichert: true, bundesland: 'W' })
-  assert.equal(w.svB, 61.48)
+  assert.deepEqual([w.svB, w.netto], [61.48, 338.52])
   assert.equal(rechne(a, { bundesland: 'W' }).svB, 0)
+  // 2027 genau an der Grenze: 15,87 % mit Wien, 15,62 % ohne
+  const g = { jahr: 2027, grundgehalt: 551.10, vollVersichert: true }
+  assert.deepEqual([rechne(a, { ...g, bundesland: 'W' }).svB, rechne(a, g).svB], [87.46, 86.08])
 })
 
 test('Feld und Hinweise nur, wenn sie den Monat betreffen', () => {
@@ -117,7 +120,7 @@ test('Jahres-CSV zeigt bei Lehrlingen kein Bundesland', () => {
 let alt = null
 try { alt = execFileSync('git', ['show', '055e6718091f512cede35287c15d6a84f5b20a43:index.html'], { maxBuffer: 1 << 25, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } catch {}
 
-test('Über der Grenze, bei Lehrlingen und mit Häkchen wie 3.13.0 (Startwert 2100031)', { skip: !alt }, () => {
+test('Über der Grenze, bei Lehrlingen und mit Häkchen wie 3.13.0 (Startwert 2100031)', { skip: !alt }, (t) => {
   const lauf = `(()=>{let s=2100031;const z=()=>(s=(s*48271)%2147483647)/2147483647,n=k=>Math.floor(z()*k),out=[]
     const arten=['frei','buero','homeoffice','montage','reise','za','ruhe','urlaub']
     for(let i=0;i<6000;i++){
@@ -145,5 +148,6 @@ test('Über der Grenze, bei Lehrlingen und mit Häkchen wie 3.13.0 (Startwert 21
     if (x.lehrling) lehr++
     else if (lz.svBasisRoh > grenze) ueber++
   })
+  t.diagnostic(`verglichen: ${ueber} Monate über der Grenze, ${lehr} Lehrlingsmonate, ${voll} mit Häkchen`)
   assert.ok(ueber >= 1000 && lehr >= 1000 && voll > 100, `über ${ueber}, Lehrlinge ${lehr}, voll ${voll}`)
 })
