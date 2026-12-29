@@ -128,5 +128,10 @@ test('Ohne Auswahl wie 3.12.0: 2.000 Zufallsmonate (Startwert 2100022026)', { sk
     return JSON.stringify(out)})()`
   const neu = JSON.parse(app().run(lauf)), ref = JSON.parse(ladeApp({ quelle: alt, storage: { lzr_migriert_v2: true } }).run(lauf))
   assert.equal(neu.length, 2000)
-  neu.forEach((x, i) => assert.deepEqual(x, ref[i], 'Monat ' + i))
+  // Geringfügige Monate rechnen seit W21.00002-31 bewusst anders (tests/geringfuegig.test.mjs)
+  neu.forEach((x, i) => {
+    const { gf, ...lz } = x.lz
+    if (!gf) assert.deepEqual({ ...x, lz }, ref[i], 'Monat ' + i)
+  })
+  assert.ok(neu.filter((x) => !x.lz.gf).length >= 1900)
 })

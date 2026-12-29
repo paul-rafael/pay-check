@@ -2,6 +2,19 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [Unreleased]
+
+### Neu
+- Feld „Trotzdem voll versichert“ je Monat, etwa bei Ein- oder Austritt, Unterbrechung oder Kurzarbeit. Es erscheint nur bei Monaten bis zur Geringfügigkeitsgrenze.
+- Hinweise, wo sich die Versicherung nicht sicher beurteilen lässt: nur Sonderzahlung, Wechsel im Jahr, Urlaubsersatzleistung (erkannt am Namen des Postens), als begünstigt erfasste Prämie.
+
+### Behoben
+- Angestellte bis zur Geringfügigkeitsgrenze (2024: 518,44 €, 2025 bis 2027: 551,10 € im Monat) bekommen keine Sozialversicherung mehr abgezogen, auch nicht von Urlaubs- und Weihnachtsgeld. Gespeicherte Monate zeigen „veraltet“ und ändern sich erst nach „Neu berechnen“.
+- Nach dem Speichern steht nicht mehr, dass sich die Abrechnung erst beim erneuten Speichern ändert.
+- Die Auswahl des Bundeslands bleibt auch in einem sonst leeren Monat beim Blättern erhalten.
+- Die Jahres-CSV nennt bei Lehrlingen kein Bundesland mehr, wie die Monats-CSV.
+- Schmale Handys: Das Auswahlfeld für das Bundesland ist breit genug für „Niederösterreich“.
+
 ## [3.13.0] – 2026-12-27
 
 ### Neu
