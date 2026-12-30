@@ -201,29 +201,65 @@ test('Nur Bundesland oder Häkchen gewählt: zählt wie nicht erfasst, die Auswa
   }
 })
 
-test('Nur Auswahl gewählt: Handänderungen bleiben, der Monat zählt trotzdem nicht', () => {
-  const werte = { grundgehalt: 2500, zaTopfStart: 5, ruheStart: 7, taggeld: 40 }
+// Monat ohne Tage mit Auswahl öffnen und Felder wie in der Bedienung ausfüllen
+function nurAuswahlMonat(auswahl, eingaben, storage = {}) {
+  const a = app({ lzr_settings: { ...S, grundgehalt: 3000, taggeld: 20, zaTopfMax: 100 }, ...storage })
+  oeffne(a, 11, 2026, auswahl)
+  for (const [id, v] of Object.entries(eingaben)) {
+    const e = a.dom.window.document.getElementById(id)
+    e.value = v
+    e.dispatchEvent(new a.dom.window.Event('input', { bubbles: true }))
+  }
+  a.run('flushAutosave()')
+  return a
+}
+const stand = (a) => JSON.parse(a.run(`JSON.stringify([uebertragVon(12,2026)&&[uebertragVon(12,2026).za,uebertragVon(12,2026).ruhe], jahresDaten(2026)[10].fehlt===true])`))
+
+test('Nur Auswahl gewählt: Handänderungen bleiben, ohne Startsaldo zählt der Monat nicht', () => {
+  const werte = { grundgehalt: 2500, taggeld: 40 }
   for (const auswahl of ["state.bundesland='W'", 'state.vollVersichert=true']) {
-    const a = app({ lzr_settings: { ...S, grundgehalt: 3000, taggeld: 20, zaTopfMax: 100 } })
-    oeffne(a, 11, 2026, auswahl)
-    const tippe = (id, v) => {
-      const e = a.dom.window.document.getElementById(id)
-      e.value = v
-      for (const t of ['input', 'change']) e.dispatchEvent(new a.dom.window.Event(t, { bubbles: true }))
-    }
-    for (const [id, v] of Object.entries(werte)) tippe(id, v)
-    a.run('flushAutosave()')
+    const a = nurAuswahlMonat(auswahl, werte)
     const lies = (x) => Object.fromEntries(Object.keys(werte).map((id) => [id, +x.dom.window.document.getElementById(id).value]))
     const b = ladeApp({ storage: a.storage() })
     oeffne(b, 11, 2026)
     assert.deepEqual(lies(b), werte, 'nach Neuladen ' + auswahl)
     b.run('monatWechseln(1);monatWechseln(-1)')
     assert.deepEqual(lies(b), werte, 'nach Monatswechsel ' + auswahl)
-    assert.equal(b.run(`JSON.stringify([uebertragVon(12,2026), jahresDaten(2026)[10].fehlt])`), '[null,true]')
+    assert.deepEqual(stand(b), [null, true])
     // Ausdrücklich gespeichert zählt der Monat, auch ohne Tage
     b.run('speichereMonat()')
-    assert.equal(b.run(`JSON.stringify([uebertragVon(12,2026).za, jahresDaten(2026)[10].erg.zaEnde])`), '[5,5]')
+    assert.deepEqual(stand(b), [[0, 0], false])
   }
+})
+
+test('Nur Auswahl gewählt: ein von Hand geänderter Startsaldo zählt und wird übertragen', () => {
+  for (const auswahl of ["state.bundesland='W'", 'state.vollVersichert=true']) {
+    for (const [eingabe, soll] of [[{ zaTopfStart: 5 }, [5, 0]], [{ ruheStart: 7 }, [0, 7]]]) {
+      const a = nurAuswahlMonat(auswahl, eingabe)
+      assert.deepEqual(stand(a), [soll, false], auswahl + JSON.stringify(eingabe))
+      const b = ladeApp({ storage: a.storage() })
+      oeffne(b, 12, 2026)
+      assert.deepEqual(JSON.parse(b.run('JSON.stringify([state.zaTopfStart,state.ruheStart])')), soll, 'Folgemonat')
+    }
+  }
+})
+
+test('Nur Auswahl gewählt: vorbelegter Startsaldo zählt nicht, mit 0 überschrieben schon', () => {
+  const data = { monat: 10, jahr: 2026, grundgehalt: 3000, zaTopfStart: 4, ruheStart: 3, dayMap: { '2026-10-05': { mode: 'buero', stunden: 8.25, fahrzeit: 0 } }, extras: [] }
+  const vormonat = () => ({ lzr_monate: { '2026-10': { status: 'offen', draft: { data, at: 1 }, history: [] } } })
+  const vorbelegt = nurAuswahlMonat("state.bundesland='W'", {}, vormonat())
+  assert.equal(vorbelegt.run('state.zaTopfStart+state.ruheStart'), 7)
+  assert.deepEqual(stand(vorbelegt), [null, true])
+  for (const [eingabe, soll] of [[{ zaTopfStart: 0 }, [0, 3]], [{ ruheStart: 0 }, [4, 0]]])
+    assert.deepEqual(stand(nurAuswahlMonat("state.bundesland='W'", eingabe, vormonat())), [soll, false], JSON.stringify(eingabe))
+})
+
+test('Nur Auswahl gewählt: nicht in der Jahresübersicht, aber in der Sicherung', () => {
+  const a = nurAuswahlMonat("state.bundesland='W'", {})
+  a.run(`geheZu('monate');renderAktiveView()`)
+  assert.equal(a.dom.window.document.getElementById('jahr-coverage').textContent, 'Für dieses Jahr sind noch keine Monate erfasst.')
+  a.run('var sicherung;download=(n,t)=>{sicherung=t};exportBackup()')
+  assert.equal(JSON.parse(a.run('sicherung')).monate['2026-11']?.draft.data.bundesland, 'W')
 })
 
 // Differenzlauf gegen 3.13.0; übersprungen, wenn die Git-Historie fehlt
