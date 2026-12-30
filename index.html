@@ -22,7 +22,7 @@
      Zahlen und Monatsnamen in Texten sind Platzhalter {} – so passt ein Eintrag für alle Werte. -->
 <script id="i18n-en" type="application/json">{
 "Trotzdem voll versichert": "Fully insured anyway",
-"Geringfügig (bis {} € im Monat): kein SV-Abzug. Trotzdem voll versichert bist du z. B., wenn nur wegen Ein- oder Austritt, Unterbrechung oder Kurzarbeit weniger herauskommt oder dein Lohn erst mitten im Monat gesunken ist – dann bitte {} wählen. Bei mehreren Jobs das Häkchen nicht setzen: Die ÖGK schreibt Beiträge nachträglich vor.": "Marginal employment (up to €{} a month): no SV deduction. You are fully insured anyway, for example, if the pay is only lower because you joined or left, had an interruption or short-time work, or if your pay was only reduced in the middle of the month – then please tick {}. Do not tick it because you have several jobs: the ÖGK will charge the contributions later.",
+"Geringfügig (bis {} € im Monat): kein SV-Abzug. Trotzdem voll versichert bist du z. B., wenn nur wegen Ein- oder Austritt, Unterbrechung oder Kurzarbeit weniger herauskommt oder dein Lohn erst mitten im Monat gesunken ist – dann bitte {} wählen. Bei mehreren Jobs zählen die Entgelte zusammen. Liegt die Summe über der Grenze, schreibt die ÖGK Beiträge nachträglich vor. Das Häkchen dafür nicht setzen.": "Marginal employment (up to €{} a month): no SV deduction. You are fully insured anyway, for example, if the pay is only lower because you joined or left, had an interruption or short-time work, or if your pay was only reduced in the middle of the month – then please tick {}. With several jobs, the pay from all of them is added together. If the total is above the limit, the ÖGK will charge contributions later. Do not tick the box for this.",
 "Voll versichert gewählt: SV wird abgezogen, obwohl der Monat bis {} € liegt.": "Fully insured selected: SV is deducted although the month is not above €{}.",
 "Unsicher: Eine Prämie ist als begünstigt erfasst. Zählt sie als einmalige Prämie zur Grenze, bist du in diesem Monat voll versichert. Bitte mit dem Lohnzettel vergleichen.": "Uncertain: a bonus is entered as tax-privileged. If it counts towards the limit as a one-off bonus, you are fully insured this month. Please compare with your payslip.",
 "Unsicher: In diesem Monat gibt es nur eine Sonderzahlung. Ob davon SV abgeht, hängt davon ab, ob du geringfügig oder voll versichert bist. Bitte mit dem Lohnzettel vergleichen.": "Uncertain: this month has only a special payment. Whether SV is deducted from it depends on whether you are marginally or fully insured. Please compare with your payslip.",
@@ -3050,9 +3050,12 @@ function gfUnsicher(d,res){
   if(d.lehrling)return out
   const sz=lz.szBrutto>0
   if(sz&&!(lz.svBasisRoh>0))out.push('Unsicher: In diesem Monat gibt es nur eine Sonderzahlung. Ob davon SV abgeht, hängt davon ab, ob du geringfügig oder voll versichert bist. Bitte mit dem Lohnzettel vergleichen.')
-  if(sz&&lz.svBasisRoh>0&&Object.entries(readMonate()).some(([k,v])=>{const o=recDaten(v);if(o.jahr!==d.jahr||o.monat===d.monat||o.lehrling)return false
+  if(sz&&lz.svBasisRoh>0&&Object.entries(erfassteMonate()).some(([k,v])=>{const o=recDaten(v);if(o.jahr!==d.jahr||o.monat===d.monat||o.lehrling)return false
     const x=rechneMonat(o,cfg()).lz;return x.svBasisRoh>0&&x.gf!==lz.gf}))out.push('Unsicher: Heuer wechselst du zwischen geringfügig und voll versichert. Die SV auf die Sonderzahlung bitte mit dem Lohnzettel vergleichen.')
-  if((lz.gf||!(lz.svBasisRoh>0))&&(d.extras||[]).some(e=>e.betrag>0&&/ersatzleistung/i.test(e.name||'')))out.push('Unsicher: Eine Urlaubsersatzleistung kann die Versicherung verlängern. Die SV bitte mit dem Lohnzettel vergleichen.')
+  const uel=(d.extras||[]).filter(e=>e.betrag>0&&/ersatzleistung/i.test(e.name||''))
+  // Auch wenn der Lohn erst mit der Ersatzleistung über der Grenze liegt (nur steuerpflichtige Posten stecken in der SV-Grundlage)
+  const uelLfd=uel.reduce((s,e)=>s+(e.steuer==='stpfl'?e.betrag:0),0)
+  if(uel.length&&(lz.gf||!(lz.svBasisRoh>0)||lz.svBasisRoh>g&&r(lz.svBasisRoh-uelLfd)<=g))out.push('Unsicher: Eine Urlaubsersatzleistung kann die Versicherung verlängern. Die SV bitte mit dem Lohnzettel vergleichen.')
   if(lz.gf&&lz.extrasSZ>0&&r(lz.svBasisRoh+lz.extrasSZ)>g)out.push('Unsicher: Eine Prämie ist als begünstigt erfasst. Zählt sie als einmalige Prämie zur Grenze, bist du in diesem Monat voll versichert. Bitte mit dem Lohnzettel vergleichen.')
   return out
 }
@@ -3298,6 +3301,11 @@ function wienHinweisNoetig(d){
 function curKey(){return monatKey(state.monat,state.jahr)}
 function getDayData(key){return state.dayMap[key]||{mode:'frei',stunden:8.25,fahrzeit:0}}
 function monatHatInhalt(d){return Object.values(d.dayMap||{}).some(x=>x.mode!=='frei')||(d.extras||[]).length>0||!!d.urlaubsgeldAktiv}
+// Nur Bundesland oder Häkchen gewählt: Die Auswahl bleibt gespeichert, der Monat zählt aber als nicht erfasst
+function nurAuswahl(rec){
+  const d=rec&&rec.status==='offen'&&!rec.saved&&!rec.ist&&rec.draft&&rec.draft.data
+  return!!d&&!!(d.bundesland||d.vollVersichert)&&!monatHatInhalt(d)
+}
 
 // ── Monatsdatensätze ─────────────────────────────────────────────────────────
 // lzr_monate: { 'JJJJ-MM': { status:'offen'|'gespeichert'|'abgerechnet',
@@ -3306,6 +3314,8 @@ function monatHatInhalt(d){return Object.values(d.dayMap||{}).some(x=>x.mode!=='
 //   history:[{at,erg,grund}], ist:{...} } }
 const MON_KEY='lzr_monate',AKTIV_KEY='lzr_aktiv'
 function readMonate(){return lsGet(MON_KEY,{})}
+// Zum Rechnen und Anzeigen; readMonate bleibt für Schreiben und Sichern
+function erfassteMonate(){return Object.fromEntries(Object.entries(readMonate()).filter(([,rec])=>!nurAuswahl(rec)))}
 function writeMonate(m){if(!lsSet(MON_KEY,m)){toast('Speichern im Browser nicht möglich – bitte „Alle Daten sichern“ nutzen');return false}return true}
 // Das ZA-Maximum ist nur in den Einstellungen änderbar: Monate ohne festgehaltene Fassung folgen immer dem aktuellen Wert
 function recDatenRoh(rec){
@@ -3330,7 +3340,7 @@ function brauchtDurchschnitt(d){
 // (Zeitraum in den Einstellungen, Standard 3 Monate ≈ 13 Wochen). Nur für Monate mit Urlaub oder Feiertag, sonst null.
 function urlaubDurchschnittFuer(d){
   if(!brauchtDurchschnitt(d))return null
-  const recs=readMonate(),n=settings.urlaubMonate||3,monate=[]
+  const recs=erfassteMonate(),n=settings.urlaubMonate||3,monate=[]
   let summe=0,soll=0,m=d.monat,j=d.jahr
   for(let i=0;i<n;i++){
     m--;if(m<1){m=12;j--}
@@ -3369,7 +3379,7 @@ function hatSonderzahlung(d){return!!(d.urlaubsgeldAktiv&&d.urlaubsgeldBetrag>0)
 function jahresStand(d,recs,c=cfg()){
   if(!hatSonderzahlung(d)&&d.monat!==12)return null
   recs=recs||readMonate();const monate={}
-  for(let m=1;m<d.monat;m++){const rec=recs[monatKey(m,d.jahr)],vd=rec&&(rec.saved?rec.saved.data:recDaten(rec));if(vd)monate[m]=vd}
+  for(let m=1;m<d.monat;m++){const rec=recs[monatKey(m,d.jahr)],vd=rec&&!nurAuswahl(rec)&&(rec.saved?rec.saved.data:recDaten(rec));if(vd)monate[m]=vd}
   return sonderzahlungsStand(d,monate,c)
 }
 function rechneImJahr(d,recs){return rechneMonat(d,cfg(),jahresStand(d,recs))}
@@ -3456,11 +3466,12 @@ function speichereEntwurf(){
   // Auch eine Auswahl allein bleibt beim Blättern erhalten
   const inhalt=monatHatInhalt(snap)||!!snap.bundesland||!!snap.vollVersichert
   if(!rec&&!inhalt)return
+  const warNurAuswahl=nurAuswahl(rec)
   if(rec&&rec.status==='offen'&&!inhalt&&!rec.saved&&!rec.ist){delete recs[key];writeMonate(recs);return}
   const n=rec||{status:'offen',created:Date.now(),history:[]}
   n.draft={data:snap,at:Date.now()}
   recs[key]=n;writeMonate(recs)
-  if(rec?.status!==n.status||!rec)renderMonatStatus()
+  if(rec?.status!==n.status||!rec||warNurAuswahl!==nurAuswahl(n))renderMonatStatus()
 }
 window.addEventListener('pagehide',flushAutosave)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushAutosave()})
@@ -3513,7 +3524,7 @@ function toggleAbgerechnet(key=curKey()){
 // Endstand der Zeitkonten im Vormonat (aus dem aktuellsten Eingabestand)
 function vormonatKey(m,j){return m===1?monatKey(12,j-1):monatKey(m-1,j)}
 function uebertragVon(m,j){
-  const key=vormonatKey(m,j),rec=readMonate()[key];if(!rec)return null
+  const key=vormonatKey(m,j),rec=erfassteMonate()[key];if(!rec)return null
   const res=rechneMonat(recDaten(rec),cfg())
   return{key,za:res.lz.zaTopfEnde,ruhe:res.ruhe.ruheEnde}
 }
@@ -3769,7 +3780,7 @@ function renderRechner(){
   const unter=istGeringfuegig(lz.svBasisRoh,state.lehrling,werte.w),gf=$('gf-hint'),grenze=fmt(werte.w.geringfuegig)
   $('voll-field').hidden=!unter;$('vollVersichert').checked=!!state.vollVersichert
   const gfText=!unter?[]:state.vollVersichert?['Voll versichert gewählt: SV wird abgezogen, obwohl der Monat bis '+grenze+' € liegt.']
-    :['Geringfügig (bis '+grenze+' € im Monat): kein SV-Abzug. Trotzdem voll versichert bist du z. B., wenn nur wegen Ein- oder Austritt, Unterbrechung oder Kurzarbeit weniger herauskommt oder dein Lohn erst mitten im Monat gesunken ist – dann bitte „Trotzdem voll versichert“ wählen. Bei mehreren Jobs das Häkchen nicht setzen: Die ÖGK schreibt Beiträge nachträglich vor.']
+    :['Geringfügig (bis '+grenze+' € im Monat): kein SV-Abzug. Trotzdem voll versichert bist du z. B., wenn nur wegen Ein- oder Austritt, Unterbrechung oder Kurzarbeit weniger herauskommt oder dein Lohn erst mitten im Monat gesunken ist – dann bitte „Trotzdem voll versichert“ wählen. Bei mehreren Jobs zählen die Entgelte zusammen. Liegt die Summe über der Grenze, schreibt die ÖGK Beiträge nachträglich vor. Das Häkchen dafür nicht setzen.']
   gfText.push(...gfUnsicher(snapshot(),state._res))
   gf.hidden=!gfText.length;gf.innerHTML=gfText.map((t,i)=>'<span style="display:block'+(i?';margin-top:8px':'')+'">'+esc(t)+'</span>').join('')
   renderWbfHinweis()
@@ -3783,7 +3794,7 @@ function renderWbfHinweis(){
 }
 function renderMonatStatus(){
   if(!$('monat-status'))return
-  const rec=readMonate()[curKey()]
+  const rec=erfassteMonate()[curKey()]
   $('monat-status').innerHTML=recBadges(rec,{leer:'noch nicht erfasst'})
   const btn=$('save-btn')
   if(rec&&rec.saved&&!recGeaendert(rec)&&!recVeraltet(rec)){btn.textContent='Gespeichert';btn.classList.remove('primary')}
@@ -3824,7 +3835,7 @@ function renderHinweise(){
 // Leerer Monat → Vorschläge; abweichender Startsaldo → Übertrag anbieten
 function renderBoxen(){
   const box=$('vorlage-box'),leer=!Object.values(state.dayMap).some(d=>d.mode!=='frei')
-  const recs=readMonate(),vor=Object.keys(recs).filter(k=>k!==curKey()).sort().reverse()
+  const recs=erfassteMonate(),vor=Object.keys(recs).filter(k=>k!==curKey()).sort().reverse()
   const mod=getModell(settings.modell)
   if(state.vorlageOffen&&vor.length){
     box.hidden=false
@@ -4289,7 +4300,7 @@ document.addEventListener('click',e=>{document.querySelectorAll('details.menu[op
 // ── Jahresübersicht ──────────────────────────────────────────────────────────
 // Je Monat: gespeicherte Fassung (eingefroren) oder – bei offenen Monaten – Schätzung aus dem Eingabestand
 function jahresDaten(jahr){
-  const recs=readMonate()
+  const recs=erfassteMonate()
   return MONATE.map((name,i)=>{
     const key=monatKey(i+1,jahr),rec=recs[key]
     if(!rec)return{key,name,m:i+1,fehlt:true}
@@ -4301,7 +4312,7 @@ function jahresDaten(jahr){
 function lzKurz(key){const l=lzVon(+key.slice(5,7),+key.slice(0,4));return MONATE[l.m-1]+(l.j!==+key.slice(0,4)?' '+l.j:'')}
 function lzName(key){const l=lzVon(+key.slice(5,7),+key.slice(0,4));return MONATE[l.m-1]+' '+l.j}
 function renderJahr(){
-  const sel=$('jahr-sel'),recs=readMonate()
+  const sel=$('jahr-sel'),recs=erfassteMonate()
   const jahre=new Set([state.jahr,new Date().getFullYear(),...Object.keys(recs).map(k=>+k.slice(0,4))])
   const cur=+sel.value||state.jahr
   sel.innerHTML=[...jahre].sort((a,b)=>b-a).map(y=>`<option value="${y}"${y===cur?' selected':''}>${y}</option>`).join('')
@@ -4402,7 +4413,7 @@ function renderKontoChart(daten){
 
 // ── Abrechnungen ─────────────────────────────────────────────────────────────
 function renderAbrechnungen(){
-  const recs=readMonate(),keys=Object.keys(recs).sort().reverse(),el=$('rec-list')
+  const recs=erfassteMonate(),keys=Object.keys(recs).sort().reverse(),el=$('rec-list')
   state.vergleich=state.vergleich.filter(k=>recs[k])
   if(!keys.length){el.innerHTML='<p class="hint" style="margin:0;">Noch keine Monate erfasst. Sobald du im Lohnrechner Tage einträgst, wird der Monat hier automatisch als „offen“ geführt.</p>';renderVergleich();return}
   const dt=t=>new Date(t).toLocaleString(window.PC_LOCALE||'de-AT',{dateStyle:'short',timeStyle:'short'})
@@ -4455,7 +4466,7 @@ const csvZahl=v=>v==null||v===''?'':CSV_EN?(+v).toFixed(2):(+v).toFixed(2).repla
 function csvText(rows){return'﻿'+rows.map(r=>r.map(c=>{const s=typeof c==='number'?csvZahl(c):pcT(String(c??''));return(CSV_EN?/[,"\n]/:/[;"\n]/).test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(CSV_SEP)).join('\r\n')}
 function monatCSV(key){
   if(key===curKey())flushAutosave()
-  const rec=readMonate()[key],data=key===curKey()?snapshot():recDaten(rec)
+  const rec=erfassteMonate()[key],data=key===curKey()?snapshot():recDaten(rec)
   if(!data)return null
   const res=rechneImJahr(data),lz=res.lz,ist=(rec&&rec.ist)||{},w=ist.werte||{}
   // Gespeicherte Monate exportieren die eingefrorene Fassung, offene die aktuelle Berechnung
@@ -4708,7 +4719,7 @@ function renderHilfe(){
 // ── Einführung & Kontexthilfe ────────────────────────────────────────────────
 function introSchliessen(){lsSet('lzr_intro',true);$('intro').hidden=true}
 // Beim ersten Besuch (noch keine Einstellungen und keine Monate) kurze Einführung zeigen
-function zeigeIntro(){const neu=!(lsGet('lzr_settings',{})||{})._saved&&!Object.keys(readMonate()).length;$('intro').hidden=!!lsGet('lzr_intro',false)||!neu}
+function zeigeIntro(){const neu=!(lsGet('lzr_settings',{})||{})._saved&&!Object.keys(erfassteMonate()).length;$('intro').hidden=!!lsGet('lzr_intro',false)||!neu}
 const helpPop=document.createElement('div');helpPop.className='help-pop';helpPop.setAttribute('role','tooltip');helpPop.hidden=true;document.body.appendChild(helpPop)
 document.addEventListener('click',e=>{
   const b=e.target.closest('.help')

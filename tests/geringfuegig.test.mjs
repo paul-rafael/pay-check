@@ -116,6 +116,116 @@ test('Jahres-CSV zeigt bei Lehrlingen kein Bundesland', () => {
   assert.doesNotMatch(a.run('jahrCSV(2026)'), /Wien/)
 })
 
+// Häkchen wie in der Bedienung umschalten
+const klick = (a) => a.dom.window.document.getElementById('vollVersichert').click()
+const haken = (a) => a.dom.window.document.getElementById('vollVersichert').checked
+
+test('Häkchen in der Bedienung: rechnet, bleibt nach Neuladen und gilt nur für seinen Monat', () => {
+  const a = app()
+  oeffne(a, 11, 2026)
+  assert.deepEqual([haken(a), a.run('state._res.lz.netto')], [false, 400])
+  klick(a)
+  assert.deepEqual([haken(a), a.run('state._res.lz.netto')], [true, 339.52])
+  assert.match(text(a, 'gf-hint'), /^Voll versichert gewählt/)
+  a.run('flushAutosave()')
+  const b = ladeApp({ storage: a.storage() })
+  oeffne(b, 11, 2026)
+  assert.deepEqual([haken(b), b.run('state._res.lz.netto')], [true, 339.52], 'nach Neuladen')
+  b.run('monatWechseln(1)')
+  assert.deepEqual([haken(b), b.run('state._res.lz.netto')], [false, 400], 'Folgemonat')
+  b.run('monatWechseln(-1)')
+  assert.deepEqual([haken(b), b.run('state._res.lz.netto')], [true, 339.52], 'zurück')
+  klick(b)
+  assert.deepEqual([haken(b), b.run('state._res.lz.netto')], [false, 400], 'wieder abgewählt')
+})
+
+// jsdom rechnet kein Layout: geprüft wird die Regel im Stylesheet
+test('Schmales Handy: das Feld für das Bundesland nimmt die ganze Zeile ein', () => {
+  const win = app().dom.window
+  assert.ok(win.document.getElementById('bundesland-field'))
+  const regeln = [...win.document.styleSheets].flatMap((s) => [...s.cssRules])
+    .filter((m) => m.media && /max-width:\s*420px/.test(m.media.mediaText)).flatMap((m) => [...m.cssRules])
+  const regel = regeln.find((x) => x.selectorText === '#bundesland-field')
+  assert.equal(regel?.style.getPropertyValue('grid-column').replace(/\s/g, ''), '1/-1')
+})
+
+test('Mehrere Jobs: Summe der Entgelte, Deutsch und Englisch', async () => {
+  const de = app(), en = app({ lzr_settings: { ...S, lang: 'en' } })
+  for (const a of [de, en]) oeffne(a, 11, 2026)
+  await new Promise((f) => setTimeout(f, 50))
+  assert.ok(text(de, 'gf-hint').includes('Bei mehreren Jobs zählen die Entgelte zusammen. Liegt die Summe über der Grenze, schreibt die ÖGK Beiträge nachträglich vor. Das Häkchen dafür nicht setzen.'))
+  assert.ok(text(en, 'gf-hint').includes('With several jobs, the pay from all of them is added together. If the total is above the limit, the ÖGK will charge contributions later. Do not tick the box for this.'), text(en, 'gf-hint'))
+})
+
+test('Urlaubsersatzleistung: Hinweis auch, wenn erst sie den Monat über die Grenze hebt', () => {
+  const a = app(), uel = (lohn, betrag, steuer = 'stpfl') => {
+    oeffne(a, 11, 2026, `state.grundgehalt=${lohn};state.extras=[{id:1,name:'Urlaubsersatzleistung',betrag:${betrag},steuer:'${steuer}'}]`)
+    return [a.run('state._res.lz.svB'), /Urlaubsersatzleistung/.test(text(a, 'gf-hint'))]
+  }
+  assert.deepEqual(uel(400, 300), [105.84, true])
+  assert.deepEqual(uel(551.10, 1)[1], true, 'Lohn genau an der Grenze')
+  assert.equal(uel(551.11, 300)[1], false, 'Lohn schon allein darüber')
+  assert.equal(uel(3000, 300)[1], false)
+  assert.equal(uel(600, 300, 'begunstigt')[1], false, 'steckt nicht in der SV-Grundlage')
+})
+
+test('Nur Bundesland oder Häkchen gewählt: zählt wie nicht erfasst, die Auswahl bleibt', () => {
+  const tage = (m) => Object.fromEntries([3, 4, 5, 6].map((t) => [`2026-0${m}-0${t}`, { mode: 'buero', stunden: 11, fahrzeit: 0 }]))
+  const lauf = (auswahl) => {
+    const a = app({ lzr_settings: { ...S, grundgehalt: 3000, zaTopfMax: 100 } })
+    const mon = (m, x) => oeffne(a, m, 2026, x + ';render();flushAutosave();speichereEntwurf()')
+    mon(4, `state.dayMap=${JSON.stringify(tage(4))}`)
+    mon(5, `state.dayMap=${JSON.stringify(tage(5))}`)
+    if (auswahl) mon(6, auswahl)
+    mon(7, `state.dayMap={'2026-07-06':{mode:'urlaub',stunden:8.25}};state.urlaubsgeldAktiv=true;state.urlaubsgeldBetrag=3000`)
+    a.run(`geheZu('monate');renderAktiveView()`)
+    const D = a.dom.window.document
+    const zahlen = a.run(`JSON.stringify({ juli: zusammenfassung(rechneImJahr(recDaten(readMonate()['2026-07']))), schnitt: state.urlaubDurchschnitt,
+      uebertrag: [uebertragVon(7,2026), neuerMonatDaten(7,2026).zaTopfStart], csv: jahrCSV(2026), monate: Object.keys(erfassteMonate()) })`)
+    const anzeige = ['jahr-coverage', 'jahr-kpis', 'jahr-kpis2', 'jahr-table', 'rec-list'].map((id) => D.getElementById(id).textContent.replace(/(gespeichert|bearbeitet) [\d.]+, [\d:]+/g, ''))
+    a.run(`geheZu('erfassen')`)
+    oeffne(a, 6, 2026)
+    return { a, zahlen, anzeige, badge: D.getElementById('monat-status').textContent }
+  }
+  const ohne = lauf(null)
+  for (const auswahl of ["state.bundesland='W'", 'state.vollVersichert=true']) {
+    const mit = lauf(auswahl)
+    assert.equal(mit.zahlen, ohne.zahlen, auswahl)
+    assert.deepEqual(mit.anzeige, ohne.anzeige, auswahl)
+    assert.equal(mit.badge, 'noch nicht erfasst')
+    assert.equal(mit.a.run('state.bundesland+state.vollVersichert'), auswahl.includes('W') ? 'Wfalse' : 'true')
+    // Sobald Tage dazukommen, zählt der Monat
+    mit.a.run(`state.dayMap={'2026-06-01':{mode:'buero',stunden:8.25,fahrzeit:0}};render();flushAutosave()`)
+    assert.equal(mit.a.dom.window.document.getElementById('monat-status').textContent, 'offen')
+    assert.ok(mit.a.run(`!!erfassteMonate()['2026-06']`))
+  }
+})
+
+test('Nur Auswahl gewählt: Handänderungen bleiben, der Monat zählt trotzdem nicht', () => {
+  const werte = { grundgehalt: 2500, zaTopfStart: 5, ruheStart: 7, taggeld: 40 }
+  for (const auswahl of ["state.bundesland='W'", 'state.vollVersichert=true']) {
+    const a = app({ lzr_settings: { ...S, grundgehalt: 3000, taggeld: 20, zaTopfMax: 100 } })
+    oeffne(a, 11, 2026, auswahl)
+    const tippe = (id, v) => {
+      const e = a.dom.window.document.getElementById(id)
+      e.value = v
+      for (const t of ['input', 'change']) e.dispatchEvent(new a.dom.window.Event(t, { bubbles: true }))
+    }
+    for (const [id, v] of Object.entries(werte)) tippe(id, v)
+    a.run('flushAutosave()')
+    const lies = (x) => Object.fromEntries(Object.keys(werte).map((id) => [id, +x.dom.window.document.getElementById(id).value]))
+    const b = ladeApp({ storage: a.storage() })
+    oeffne(b, 11, 2026)
+    assert.deepEqual(lies(b), werte, 'nach Neuladen ' + auswahl)
+    b.run('monatWechseln(1);monatWechseln(-1)')
+    assert.deepEqual(lies(b), werte, 'nach Monatswechsel ' + auswahl)
+    assert.equal(b.run(`JSON.stringify([uebertragVon(12,2026), jahresDaten(2026)[10].fehlt])`), '[null,true]')
+    // Ausdrücklich gespeichert zählt der Monat, auch ohne Tage
+    b.run('speichereMonat()')
+    assert.equal(b.run(`JSON.stringify([uebertragVon(12,2026).za, jahresDaten(2026)[10].erg.zaEnde])`), '[5,5]')
+  }
+})
+
 // Differenzlauf gegen 3.13.0; übersprungen, wenn die Git-Historie fehlt
 let alt = null
 try { alt = execFileSync('git', ['show', '055e6718091f512cede35287c15d6a84f5b20a43:index.html'], { maxBuffer: 1 << 25, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } catch {}
