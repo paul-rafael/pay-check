@@ -3302,10 +3302,10 @@ function curKey(){return monatKey(state.monat,state.jahr)}
 function getDayData(key){return state.dayMap[key]||{mode:'frei',stunden:8.25,fahrzeit:0}}
 function monatHatInhalt(d){return Object.values(d.dayMap||{}).some(x=>x.mode!=='frei')||(d.extras||[]).length>0||!!d.urlaubsgeldAktiv}
 // Nur Bundesland oder Häkchen gewählt: Die Auswahl bleibt gespeichert, der Monat zählt aber als nicht erfasst.
-// Ein von Hand geänderter Startsaldo (startVonHand) zählt, damit er in den Folgemonat übertragen wird
+// Ein von Hand geänderter Startsaldo (startVonHand: die Werte davor) wirkt nur auf den Übertrag in den Folgemonat
 function nurAuswahl(rec){
   const d=rec&&rec.status==='offen'&&!rec.saved&&!rec.ist&&rec.draft&&rec.draft.data
-  return!!d&&!!(d.bundesland||d.vollVersichert)&&!d.startVonHand&&!monatHatInhalt(d)
+  return!!d&&!!(d.bundesland||d.vollVersichert)&&!monatHatInhalt(d)
 }
 
 // ── Monatsdatensätze ─────────────────────────────────────────────────────────
@@ -3525,7 +3525,7 @@ function toggleAbgerechnet(key=curKey()){
 // Endstand der Zeitkonten im Vormonat (aus dem aktuellsten Eingabestand)
 function vormonatKey(m,j){return m===1?monatKey(12,j-1):monatKey(m-1,j)}
 function uebertragVon(m,j){
-  const key=vormonatKey(m,j),rec=erfassteMonate()[key];if(!rec)return null
+  const key=vormonatKey(m,j),rec=readMonate()[key];if(!rec||nurAuswahl(rec)&&!rec.draft.data.startVonHand)return null
   const res=rechneMonat(recDaten(rec),cfg())
   return{key,za:res.lz.zaTopfEnde,ruhe:res.ruhe.ruheEnde}
 }
@@ -3863,7 +3863,8 @@ function renderBoxen(){
 }
 function uebertragUebernehmen(){
   const ue=uebertragVon(state.monat,state.jahr);if(!ue)return
-  state.zaTopfStart=ue.za;state.ruheStart=ue.ruhe;state.startVonHand=true;syncInputs();render();toast('Endstand '+monatName(ue.key)+' übernommen')
+  state.startVonHand=state.startVonHand||{zaTopfStart:state.zaTopfStart,ruheStart:state.ruheStart}
+  state.zaTopfStart=ue.za;state.ruheStart=ue.ruhe;syncInputs();render();toast('Endstand '+monatName(ue.key)+' übernommen')
 }
 
 function renderKalender(){
@@ -4225,10 +4226,13 @@ const monatSel=$('monat'),jahrSel=$('jahr')
 MONATE.forEach((m,i)=>{const o=document.createElement('option');o.value=i+1;o.textContent=m;monatSel.appendChild(o)})
 monatSel.onchange=()=>ladeMonat(+monatSel.value,state.jahr)
 jahrSel.onchange=()=>ladeMonat(state.monat,+jahrSel.value)
-const numIn=(id,k)=>{$(id).oninput=function(){const v=parseFloat(this.value)||0
-  if((k==='zaTopfStart'||k==='ruheStart')&&v!==state[k])state.startVonHand=true
-  state[k]=v;render()}}
-numIn('grundgehalt','grundgehalt');numIn('taggeld','taggeld');numIn('zaTopfStart','zaTopfStart');numIn('ruheStart','ruheStart');numIn('urlaubsgeldBetrag','urlaubsgeldBetrag')
+const numIn=(id,k)=>{$(id).oninput=function(){state[k]=parseFloat(this.value)||0;render()}}
+// Startsalden: Werte vor der ersten Änderung merken; stehen beide wieder darauf, ist nichts von Hand geändert
+const saldoIn=id=>{$(id).oninput=function(){
+  const vor=state.startVonHand||{zaTopfStart:state.zaTopfStart,ruheStart:state.ruheStart}
+  state[id]=parseFloat(this.value)||0
+  state.startVonHand=state.zaTopfStart===vor.zaTopfStart&&state.ruheStart===vor.ruheStart?false:vor;render()}}
+numIn('grundgehalt','grundgehalt');numIn('taggeld','taggeld');saldoIn('zaTopfStart');saldoIn('ruheStart');numIn('urlaubsgeldBetrag','urlaubsgeldBetrag')
 $('vollVersichert').onchange=function(){state.vollVersichert=this.checked;render()}
 $('bundesland').onchange=function(){state.bundesland=this.value;render()}
 $('urlaubSatz').oninput=function(){const v=parseFloat(this.value);state.urlaubSatz=this.value.trim()===''||isNaN(v)?null:Math.max(0,v);render()}

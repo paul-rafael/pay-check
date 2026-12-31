@@ -201,15 +201,17 @@ test('Nur Bundesland oder Häkchen gewählt: zählt wie nicht erfasst, die Auswa
   }
 })
 
+const tippe = (a, id, v) => {
+  const e = a.dom.window.document.getElementById(id)
+  e.value = v
+  e.dispatchEvent(new a.dom.window.Event('input', { bubbles: true }))
+}
+
 // Monat ohne Tage mit Auswahl öffnen und Felder wie in der Bedienung ausfüllen
 function nurAuswahlMonat(auswahl, eingaben, storage = {}) {
   const a = app({ lzr_settings: { ...S, grundgehalt: 3000, taggeld: 20, zaTopfMax: 100 }, ...storage })
   oeffne(a, 11, 2026, auswahl)
-  for (const [id, v] of Object.entries(eingaben)) {
-    const e = a.dom.window.document.getElementById(id)
-    e.value = v
-    e.dispatchEvent(new a.dom.window.Event('input', { bubbles: true }))
-  }
+  for (const [id, v] of Object.entries(eingaben)) tippe(a, id, v)
   a.run('flushAutosave()')
   return a
 }
@@ -232,11 +234,11 @@ test('Nur Auswahl gewählt: Handänderungen bleiben, ohne Startsaldo zählt der 
   }
 })
 
-test('Nur Auswahl gewählt: ein von Hand geänderter Startsaldo zählt und wird übertragen', () => {
+test('Nur Auswahl gewählt: ein von Hand geänderter Startsaldo wird übertragen', () => {
   for (const auswahl of ["state.bundesland='W'", 'state.vollVersichert=true']) {
     for (const [eingabe, soll] of [[{ zaTopfStart: 5 }, [5, 0]], [{ ruheStart: 7 }, [0, 7]]]) {
       const a = nurAuswahlMonat(auswahl, eingabe)
-      assert.deepEqual(stand(a), [soll, false], auswahl + JSON.stringify(eingabe))
+      assert.deepEqual(stand(a), [soll, true], auswahl + JSON.stringify(eingabe))
       const b = ladeApp({ storage: a.storage() })
       oeffne(b, 12, 2026)
       assert.deepEqual(JSON.parse(b.run('JSON.stringify([state.zaTopfStart,state.ruheStart])')), soll, 'Folgemonat')
@@ -244,14 +246,14 @@ test('Nur Auswahl gewählt: ein von Hand geänderter Startsaldo zählt und wird 
   }
 })
 
-test('Nur Auswahl gewählt: vorbelegter Startsaldo zählt nicht, mit 0 überschrieben schon', () => {
+test('Nur Auswahl gewählt: vorbelegter Startsaldo zählt nicht, mit 0 überschrieben schon für den Übertrag', () => {
   const data = { monat: 10, jahr: 2026, grundgehalt: 3000, zaTopfStart: 4, ruheStart: 3, dayMap: { '2026-10-05': { mode: 'buero', stunden: 8.25, fahrzeit: 0 } }, extras: [] }
   const vormonat = () => ({ lzr_monate: { '2026-10': { status: 'offen', draft: { data, at: 1 }, history: [] } } })
   const vorbelegt = nurAuswahlMonat("state.bundesland='W'", {}, vormonat())
   assert.equal(vorbelegt.run('state.zaTopfStart+state.ruheStart'), 7)
   assert.deepEqual(stand(vorbelegt), [null, true])
   for (const [eingabe, soll] of [[{ zaTopfStart: 0 }, [0, 3]], [{ ruheStart: 0 }, [4, 0]]])
-    assert.deepEqual(stand(nurAuswahlMonat("state.bundesland='W'", eingabe, vormonat())), [soll, false], JSON.stringify(eingabe))
+    assert.deepEqual(stand(nurAuswahlMonat("state.bundesland='W'", eingabe, vormonat())), [soll, true], JSON.stringify(eingabe))
 })
 
 test('Nur Auswahl gewählt: nicht in der Jahresübersicht, aber in der Sicherung', () => {
@@ -260,6 +262,54 @@ test('Nur Auswahl gewählt: nicht in der Jahresübersicht, aber in der Sicherung
   assert.equal(a.dom.window.document.getElementById('jahr-coverage').textContent, 'Für dieses Jahr sind noch keine Monate erfasst.')
   a.run('var sicherung;download=(n,t)=>{sicherung=t};exportBackup()')
   assert.equal(JSON.parse(a.run('sicherung')).monate['2026-11']?.draft.data.bundesland, 'W')
+})
+
+test('Von Hand eingetragener Startsaldo ändert keine Jahressummen und keinen Urlaubssatz', () => {
+  const a = app({ lzr_settings: { ...S, grundgehalt: 3000, zaTopfMax: 100 } })
+  oeffne(a, 10, 2026, "state.dayMap={'2026-10-04':{mode:'buero',stunden:8,fahrzeit:0}}")
+  a.run('flushAutosave()')
+  const zahlen = () => JSON.parse(a.run(`JSON.stringify([r(jahresDaten(2026).filter(x=>!x.fehlt).reduce((s,x)=>s+x.erg.netto,0)),
+    urlaubDurchschnittFuer({monat:12,jahr:2026,dayMap:{'2026-12-01':{mode:'urlaub',stunden:8.25}}}).satz])`))
+  assert.deepEqual(zahlen(), [2416.95, 2])
+  oeffne(a, 11, 2026, "state.bundesland='W'")
+  tippe(a, 'zaTopfStart', 6)
+  a.run('flushAutosave()')
+  assert.deepEqual(zahlen(), [2416.95, 2])
+  assert.equal(a.run('uebertragVon(12,2026).za'), 6)
+})
+
+const saldo = (a) => JSON.parse(a.run(`JSON.stringify([state.zaTopfStart, state.ruheStart, !!readMonate()['2026-11']?.draft.data.startVonHand])`))
+const oktober = { monat: 10, jahr: 2026, grundgehalt: 3000, zaTopfMax: 100, zaTopfStart: 4, ruheStart: 3, dayMap: { '2026-10-05': { mode: 'buero', stunden: 8.25, fahrzeit: 0 } }, extras: [] }
+const mitOktober = (data) => ({ lzr_monate: { '2026-10': { status: 'offen', draft: { data, at: 1 }, history: [] } } })
+
+test('Startsaldo zurückgesetzt: der Monat überträgt wieder nichts', () => {
+  const a = nurAuswahlMonat("state.bundesland='W'", {}, mitOktober(oktober))
+  const schritt = (id, v) => { tippe(a, id, v); a.run('flushAutosave()'); return saldo(a)[2] }
+  assert.equal(schritt('zaTopfStart', 6), true)
+  assert.equal(schritt('ruheStart', 9), true)
+  assert.equal(schritt('zaTopfStart', 4), true, 'Ruhezeit noch geändert')
+  assert.equal(schritt('ruheStart', 3), false)
+  assert.deepEqual(stand(a), [null, true])
+})
+
+test('Endstand übernehmen gilt als Änderung von Hand', () => {
+  // Der Oktober wird erst erfasst, nachdem der November nur mit Auswahl angelegt ist
+  const a = nurAuswahlMonat("state.bundesland='W'", {})
+  a.run(`localStorage.setItem('lzr_monate', JSON.stringify({ ...readMonate(), ...${JSON.stringify(mitOktober(oktober).lzr_monate)} }))`)
+  oeffne(a, 11, 2026)
+  assert.deepEqual(saldo(a), [0, 0, false])
+  a.run('uebertragUebernehmen();flushAutosave()')
+  assert.deepEqual(saldo(a), [4, 3, true])
+  assert.deepEqual(stand(a), [[4, 3], true])
+})
+
+test('Das Kennzeichen wandert nicht in den nächsten geöffneten Monat', () => {
+  const a = nurAuswahlMonat("state.bundesland='W'", { zaTopfStart: 6 })
+  a.run('monatWechseln(1)')
+  assert.equal(a.run('!!state.startVonHand'), false)
+  a.run(`state.bundesland='W';render();flushAutosave()`)
+  assert.equal(a.run(`'startVonHand' in readMonate()['2026-12'].draft.data`), false)
+  assert.equal(a.run('uebertragVon(1,2027)'), null)
 })
 
 // Differenzlauf gegen 3.13.0; übersprungen, wenn die Git-Historie fehlt
