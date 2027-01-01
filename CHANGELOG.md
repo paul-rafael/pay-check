@@ -2,6 +2,13 @@
 
 Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
+## [3.14.1] – 2027-01-01
+
+### Behoben
+- „Alte Karfreitage prüfen“ bietet einen als „Frei“ eingetragenen Karfreitag nicht mehr als Zeitausgleich an, wenn du auf Montage in einem Land warst, in dem er Feiertag ist (z. B. Deutschland). Maßgeblich sind der nächste Montage-Tag davor und danach. Ist das Einsatzland nicht eindeutig (verschiedene Länder, Schweiz), steht dort nur ein Hinweis. Schon bestätigte und gespeicherte Monate ändern sich nicht.
+- Ein Monat, in dem nur Bundesland oder Häkchen gewählt ist, übernimmt Grundgehalt, Taggeld und Startsalden aus dem heutigen Stand. Die Auswahl und von Hand Eingetragenes bleiben.
+- Der Import fragt bei einem solchen Monat nicht mehr „schon vorhanden“, außer es steht etwas von Hand Eingetragenes darin.
+
 ## [3.14.0] – 2026-12-29
 
 ### Neu

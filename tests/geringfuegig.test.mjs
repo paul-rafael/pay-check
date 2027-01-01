@@ -296,7 +296,7 @@ test('Endstand übernehmen gilt als Änderung von Hand', () => {
   // Der Oktober wird erst erfasst, nachdem der November nur mit Auswahl angelegt ist
   const a = nurAuswahlMonat("state.bundesland='W'", {})
   a.run(`localStorage.setItem('lzr_monate', JSON.stringify({ ...readMonate(), ...${JSON.stringify(mitOktober(oktober).lzr_monate)} }))`)
-  oeffne(a, 11, 2026)
+  // ohne neu zu öffnen: Beim Öffnen käme der Endstand seit 3.14.1 von selbst
   assert.deepEqual(saldo(a), [0, 0, false])
   a.run('uebertragUebernehmen();flushAutosave()')
   assert.deepEqual(saldo(a), [4, 3, true])
