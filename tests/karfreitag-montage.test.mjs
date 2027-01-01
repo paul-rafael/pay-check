@@ -58,6 +58,26 @@ test('Kein Montage-Tag in der Nähe: ohne deutsche Montage wie bisher, mit ihr n
   assert.deepEqual(liste(weit('DE')), ['unklar'])
 })
 
+test('Grenze der Nähe: 7 Tage zählen, 8 nicht, davor und danach', () => {
+  // Auf der einen Seite ein Montage-Tag in Österreich direkt daneben, auf der anderen einer in Deutschland: zählt er, widersprechen sie sich
+  const ergebnis = (april, maerz = {}) => JSON.parse(app({ '2026-03': monat(maerz, 3), '2026-04': monat({ '2026-04-01': za, '2026-04-03': frei, ...april }) })
+    .run('JSON.stringify(karfreitageOhneStunden().map(x=>x.unklar?"unklar":"angebot"))'))
+  const davor = (tag) => ergebnis({ '2026-04-04': mo('AT') }, { [tag]: mo('DE') })
+  const danach = (tag) => ergebnis({ '2026-04-02': mo('AT'), [tag]: mo('DE') })
+  assert.deepEqual(davor('2026-03-27'), ['unklar'], '7 Tage davor')
+  assert.deepEqual(davor('2026-03-26'), ['angebot'], '8 Tage davor')
+  assert.deepEqual(danach('2026-04-10'), ['unklar'], '7 Tage danach')
+  assert.deepEqual(danach('2026-04-11'), ['angebot'], '8 Tage danach')
+})
+
+test('Orthodoxer Karfreitag 2025 bis 2027: Rumänien, Bulgarien, Griechenland, Zypern, Serbien', () => {
+  const a = app({})
+  for (const land of ['RO', 'BG', 'GR', 'CY', 'RS']) {
+    for (const [jahr, tag] of [[2025, '4-18'], [2026, '4-10'], [2027, '4-30']])
+      assert.deepEqual(JSON.parse(a.run(`JSON.stringify(Object.entries(landFeiertage(${jahr},'${land}','')).filter(([,n])=>n.startsWith('Karfreitag')))`)), [[tag, 'Karfreitag (orthodox)']], land + ' ' + jahr)
+  }
+})
+
 test('Fehlende Montage oder abgeschaltete Zeitausgleich-Option: weder Angebot noch Hinweis', () => {
   assert.deepEqual(liste(fall(DE, AT)), ['unklar'], 'Gegenprobe: mit Montage und Option')
   assert.deepEqual(liste({ '2026-04-02': za, '2026-04-03': frei }), [], 'ohne Montage')

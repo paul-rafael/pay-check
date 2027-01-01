@@ -3310,11 +3310,11 @@ function nurAuswahl(rec){
 }
 
 // In einem solchen Monat folgt Vorbelegtes dem heutigen Stand (Einstellungen, Vormonat); von Hand Eingetragenes bleibt
-// (vonHand: Grundgehalt, Taggeld; startVonHand je Startsaldo, der vom Wert davor abweicht)
+// (vonHand: Grundgehalt, Taggeld, Lehrling; startVonHand je Startsaldo, der vom Wert davor abweicht)
 function vorbelegtNeu(d){
   const n=neuerMonatDaten(d.monat,d.jahr),vor=d.startVonHand,neuVor=vor&&{...vor}
-  const out={...d,zaTopfMax:n.zaTopfMax,lehrling:n.lehrling}
-  for(const k of ['grundgehalt','taggeld'])if(!(d.vonHand&&d.vonHand[k]))out[k]=n[k]
+  const out={...d,zaTopfMax:n.zaTopfMax}
+  for(const k of ['grundgehalt','taggeld','lehrling'])if(!(d.vonHand&&d.vonHand[k]))out[k]=n[k]
   for(const k of ['zaTopfStart','ruheStart'])if(!vor||d[k]===vor[k]){out[k]=n[k];if(neuVor)neuVor[k]=n[k]}
   if(neuVor)out.startVonHand=neuVor
   return out
@@ -3322,7 +3322,7 @@ function vorbelegtNeu(d){
 // Reine Auswahl ohne jede Eingabe von Hand: Ein Import darf sie ohne Rückfrage ersetzen
 function nichtsVonHand(rec){
   if(!nurAuswahl(rec))return false
-  const d=rec.draft.data;return!d.startVonHand&&!d.vonHand&&typeof d.urlaubSatz!=='number'
+  const d=rec.draft.data;return!d.startVonHand&&!d.vonHand&&typeof d.urlaubSatz!=='number'&&!(d.urlaubsgeldBetrag>0)
 }
 
 // ── Monatsdatensätze ─────────────────────────────────────────────────────────
@@ -4211,7 +4211,7 @@ function vorlageAnwenden(srcKey){
     changes[dateKey(date)]=e
   }
   if(!uebernehmeTage(changes,'Vorlage '+monatName(srcKey)))return
-  state.grundgehalt=src.grundgehalt;state.taggeld=src.taggeld;state.lehrling=src.lehrling;state.vonHand={grundgehalt:true,taggeld:true}
+  state.grundgehalt=src.grundgehalt;state.taggeld=src.taggeld;state.lehrling=src.lehrling;state.vonHand={grundgehalt:true,taggeld:true,lehrling:true}
   state.extras=(src.extras||[]).map(e=>({...e,id:++extraIdCounter}))
   state.vorlageOffen=false
   syncInputs();renderExtrasList();render();toast('Vorlage aus '+monatName(srcKey)+' übernommen')
@@ -4277,7 +4277,7 @@ $('urlaubStart').oninput=function(){
   settings.urlaubStaende=st;persistSettings();render()
 }
 $('urlaubsgeldAktiv').onchange=function(){state.urlaubsgeldAktiv=this.checked;$('urlaubsgeld-fields').hidden=!this.checked;render()}
-function toggleLehrling(){state.lehrling=!state.lehrling;render()}
+function toggleLehrling(){state.lehrling=!state.lehrling;state.vonHand={...state.vonHand,lehrling:true};render()}
 function syncInputs(){
   const jahre=new Set([2024,2025,2026,2027,2028,new Date().getFullYear(),state.jahr])
   jahrSel.innerHTML=[...jahre].sort().map(y=>`<option value="${y}">${y}</option>`).join('')

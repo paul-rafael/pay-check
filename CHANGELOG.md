@@ -9,6 +9,9 @@ Alle wichtigen Änderungen an diesem Projekt. Format nach [Keep a Changelog](htt
 - Ein Monat, in dem nur Bundesland oder Häkchen gewählt ist, übernimmt Grundgehalt, Taggeld und Startsalden aus dem heutigen Stand. Die Auswahl und von Hand Eingetragenes bleiben.
 - Der Import fragt bei einem solchen Monat nicht mehr „schon vorhanden“, außer es steht etwas von Hand Eingetragenes darin.
 
+### Bitte prüfen
+- Grundgehalt, Taggeld und „Lehrling“, die in 3.14.0 in einem Monat gesetzt wurden, in dem nur das Bundesland oder „voll versichert“ gewählt und sonst nichts erfasst war: 3.14.1 kann sie nicht von Vorbelegtem unterscheiden und übernimmt den heutigen Stand.
+
 ## [3.14.0] – 2026-12-29
 
 ### Neu

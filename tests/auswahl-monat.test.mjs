@@ -79,6 +79,59 @@ test('A3: von Hand Eingetragenes wird nie still überschrieben', () => {
   }
 })
 
+const knopf = (a) => { a.dom.window.document.getElementById('lehrling-btn').click(); a.run('flushAutosave()') }
+const lehrling = (a) => a.run('state.lehrling')
+
+test('Lehrling von Hand ein- und ausgeschaltet bleibt beim Blättern, der Import fragt', () => {
+  for (const standard of [false, true]) {
+    for (const auswahl of ["state.bundesland='W'", 'state.vollVersichert=true']) {
+      const a = app({ lehrling: standard })
+      oeffne(a, 6, auswahl)
+      knopf(a)
+      oeffne(a, 5, mai)
+      oeffne(a, 6)
+      assert.equal(lehrling(a), !standard, auswahl + ' Standard ' + standard)
+      const b = ladeApp({ storage: a.storage() })
+      oeffne(b, 6)
+      assert.equal(lehrling(b), !standard, 'nach Neuladen')
+      for (const art of ['monat', 'sicherung']) assert.match(importiere(b, art), /schon vorhanden/, art)
+    }
+  }
+})
+
+test('Lehrling aus den Einstellungen folgt dem heutigen Stand, solange nichts von Hand gesetzt ist', () => {
+  const a = leer()
+  einstellen(a, { lehrling: true })
+  oeffne(a, 5, mai)
+  oeffne(a, 6)
+  assert.equal(lehrling(a), true)
+})
+
+test('Vorlage ohne übernommene Tage: Grundgehalt, Taggeld und Lehrling bleiben', () => {
+  const a = app()
+  oeffne(a, 5, "state.dayMap={'2026-05-04':{mode:'urlaub',stunden:8.25,fahrzeit:0}};state.grundgehalt=2000;state.taggeld=11;state.lehrling=true")
+  oeffne(a, 6, "state.bundesland='W'")
+  a.run(`vorlageAnwenden('2026-05');flushAutosave()`)
+  oeffne(a, 5)
+  oeffne(a, 6)
+  assert.deepEqual(JSON.parse(a.run('JSON.stringify([state.grundgehalt,state.taggeld,state.lehrling])')), [2000, 11, true])
+  assert.match(importiere(a, 'monat'), /schon vorhanden/)
+})
+
+test('Urlaubsgeld-Betrag getippt und wieder ausgeschaltet: bleibt, der Import fragt', () => {
+  for (const art of ['monat', 'sicherung']) {
+    const a = leer(), haken = () => a.dom.window.document.getElementById('urlaubsgeldAktiv').click()
+    haken()
+    tippe(a, 'urlaubsgeldBetrag', 1234)
+    haken()
+    a.run('flushAutosave()')
+    oeffne(a, 5, mai)
+    oeffne(a, 6)
+    assert.equal(a.run('state.urlaubsgeldBetrag'), 1234)
+    assert.match(importiere(a, art), /schon vorhanden/, art)
+  }
+})
+
 // H2: Nur-Auswahl-Monate zählen beim Jahressechstel wie fehlende Monate (Grundgehalt des nächsten erfassten Monats), nicht mit ihren 0 €
 test('H2: Auswahl in Jänner bis Mai, Urlaubsgeld 9.000 € im Juni → 1.481,20 € Lohnsteuer', () => {
   const a = app({ grundgehalt: 0, taggeld: 0 })
